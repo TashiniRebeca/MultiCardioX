@@ -8,6 +8,7 @@ import PatientList from "./pages/DoctorController/PatientList";
 import Analytics from "./pages/DoctorController/Analytics";
 import PatientDashboard from "./pages/PatientController/Dashboard";
 import InputData from "./pages/PatientController/InputData";
+import PatientVisualizations from "./pages/PatientController/Visulizations";
 
 function App() {
   return (
@@ -21,6 +22,10 @@ function App() {
 
         <Route path="/patient-dashboard" element={<PatientDashboard />} />
         <Route path="/input-data" element={<InputData />} />
+        <Route
+          path="/patient-visualizations"
+          element={<PatientVisualizations />}
+        />
       </Routes>
     </BrowserRouter>
   );

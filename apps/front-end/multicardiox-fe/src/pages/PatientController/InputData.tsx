@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import PatientSidebar from "../../components/PatientSidebar";
 import { UploadCloud, Activity, Save, CheckCircle2 } from "lucide-react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const InputData = () => {
   const [formData, setFormData] = useState({
@@ -16,11 +17,22 @@ const InputData = () => {
   });
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const navigate = useNavigate();
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   console.log("Sending Data to AI:", formData);
+
+  //   const payload = {
+  //     age: parseInt(formData.age),
+  //     gender: formData.gender,
+  //     cp_value: formData.cp === "Typical Angina" ? 0 : 1,
+  //   };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log("Sending Data to AI:", formData);
@@ -34,27 +46,67 @@ const InputData = () => {
       chol: parseInt(formData.chol),
       fbs: formData.fbs,
       thalach: parseInt(formData.thalach),
-      exang: formData.exang === "Yes" ? 1 : 0,
+      exang: formData.exang,
     };
+
+    // try {
+    //   // 1. Send to Java Backend
+    //   exang: formData.exang === "Yes" ? 1 : 0,
+    // };
 
     try {
       // 2. Send to Java Backend
       const response = await axios.post(
         "http://localhost:8080/api/ai/predict",
-        payload
+        payload,
       );
 
-      console.log("AI Result:", response.data);
+      console.log("✅ Full AI Response:", response.data);
 
-      // 3. Show the Real Prediction from Python!
+      // 2. Handle the New Multi-Disease Report
+      if (response.data.detailed_report) {
+        console.log("Saving to storage...");
+        localStorage.setItem(
+          "latestPatientReport",
+          JSON.stringify(response.data.detailed_report),
+        );
+        localStorage.setItem("latestPatientInputs", JSON.stringify(payload));
+        if (response.data.shap_data) {
+          localStorage.setItem(
+            "latestPatientShap",
+            JSON.stringify(response.data.shap_data),
+          );
+        }
+        navigate("/patient-visualizations", {
+          state: {
+            report: response.data.detailed_report,
+            inputs: payload, // Pass inputs too (for showing "Your Data")
+          },
+        });
+      } else if (response.data.prediction) {
+        // Fallback for the old format (just in case)
+        alert(
+          `Prediction: ${response.data.prediction}\nConfidence: ${response.data.confidence}`,
+        );
+      } else {
+        alert(
+          "⚠️ Received response, but format was unexpected. Check console.",
+        );
+      }
       alert(
-        `✅ Analysis Complete!\n\nPrediction: ${response.data.prediction}\nConfidence: ${response.data.confidence}`
+        `✅ Analysis Complete!\n\nPrediction: ${response.data.prediction}\nConfidence: ${response.data.confidence}`,
       );
     } catch (error) {
       console.error("Error connecting to AI:", error);
-      alert("❌ Connection Failed. Is the Backend running?");
+      alert("❌ Connection Failed. Check console for details.");
+      console.log("AI Result:", error);
     }
+    // 3. Show the Real Prediction from Python!
+    // } catch (error) {
+    //   console.error("Error connecting to AI:", error);
+    //   alert("❌ Connection Failed. Is the Backend running?");
   };
+  // };
 
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">
