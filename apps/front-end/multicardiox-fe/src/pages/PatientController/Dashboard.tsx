@@ -22,10 +22,12 @@ const PatientDashboard = () => {
             <div className="bg-[#00cba9] w-12 h-12 rounded-full flex items-center justify-center mb-4 text-[#005f87]">
               <UploadCloud size={24} />
             </div>
-            <h3 className="text-xl font-bold mb-2">Input Health Data</h3>
-            <p className="opacity-80 text-sm">
-              Upload your latest ECG readings or enter vitals manually.
-            </p>
+            <a href="/input-data">
+              <h3 className="text-xl font-bold mb-2">Input Health Data</h3>
+              <p className="opacity-80 text-sm">
+                Upload your latest ECG readings or enter vitals manually.
+              </p>
+            </a>
           </div>
 
           {/* Card 2: View Results */}
@@ -33,10 +35,12 @@ const PatientDashboard = () => {
             <div className="bg-blue-500/20 w-12 h-12 rounded-full flex items-center justify-center mb-4 text-blue-200">
               <Activity size={24} />
             </div>
-            <h3 className="text-xl font-bold mb-2">My Visualizations</h3>
-            <p className="opacity-80 text-sm">
-              View AI-generated charts of your heart health trends.
-            </p>
+            <a href="/patient-visualizations">
+              <h3 className="text-xl font-bold mb-2">My Visualizations</h3>
+              <p className="opacity-80 text-sm">
+                View AI-generated charts of your heart health trends.
+              </p>
+            </a>
           </div>
 
           {/* Card 3: Reports */}
