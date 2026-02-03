@@ -3,6 +3,7 @@ import Navbar from "../components/NavBar";
 import { User, Lock, UserCircle2 } from "lucide-react"; // Icons
 import axios from "axios";
 import { useNavigate } from "react-router-dom"; // Import Navigation
+import API_BASE_URL from "../config/config";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -26,13 +27,10 @@ const Login = () => {
     try {
       // 1. Send Data to Java Backend
       // Note: We map 'username' to 'email' because your Backend expects an email to login
-      const response = await axios.post(
-        "http://localhost:8080/api/auth/login",
-        {
-          username: formData.username,
-          password: formData.password,
-        }
-      );
+      const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
+        username: formData.username,
+        password: formData.password,
+      });
 
       // 2. Handle Success
       console.log("Backend Response:", response.data);
