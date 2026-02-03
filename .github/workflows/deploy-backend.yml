@@ -13,6 +13,6 @@ jobs:
       - name: Install Railway CLI
         run: npm install -g @railway/cli
       - name: Deploy
-        run: railway up --service=YOUR_SERVICE_NAME --detach
+        run: railway up --service=MultiCardioX --detach
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
