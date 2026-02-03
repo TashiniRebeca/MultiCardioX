@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 public class PredictionResponse {
     private List<DiseaseResult> report; // Matches 'report' in your Visulizations.tsx
-    private List<ShapItem> xaiData;     // Used for the BarCharts
+    private List<ShapItem> xaiData;     //BarCharts
 
     @Data
     public static class DiseaseResult {
