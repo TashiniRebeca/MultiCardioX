@@ -3,7 +3,7 @@ import Navbar from "../components/NavBar";
 import { User, Lock, UserCircle2 } from "lucide-react"; // Icons
 import axios from "axios";
 import { useNavigate } from "react-router-dom"; // Import Navigation
-import API_BASE_URL from "../config/config";
+import { API_BASE_URL } from "../config/config";
 
 const Login = () => {
   const navigate = useNavigate();
