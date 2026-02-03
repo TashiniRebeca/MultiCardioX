@@ -30,7 +30,7 @@ const Home = () => {
           </h1>
 
           <button className="bg-[#FFFDD0] text-[#005f87] px-10 py-4 rounded-full font-bold text-xl hover:bg-white hover:scale-105 transition-all shadow-lg cursor-pointer">
-            Choose Your Path Wisely
+            Choose Your Path
           </button>
         </div>
       </div>
