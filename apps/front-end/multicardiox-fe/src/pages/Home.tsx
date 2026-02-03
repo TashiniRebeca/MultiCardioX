@@ -20,7 +20,6 @@ const Home = () => {
           />
         </div>
 
-        {/* --- CONTENT LAYER (The Text) --- */}
         {/* z-10 brings this to the front so it sits ON TOP of the heart */}
         <div className="z-10 max-w-4xl relative">
           <h1 className="text-white text-2xl md:text-4xl font-normal leading-relaxed mb-10 tracking-wide drop-shadow-md">
