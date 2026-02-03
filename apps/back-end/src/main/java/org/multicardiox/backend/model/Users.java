@@ -12,7 +12,7 @@ public class Users {
         private String username;
         private String email;
         private String password;
-        private String role; // e.g., "DOCTOR", "PATIENT"
+        private String role; 
 
         // Default Constructor
         public void User() {}
