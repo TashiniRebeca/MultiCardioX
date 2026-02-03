@@ -13,7 +13,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "https://multi-cardiox-frontend.vercel.app/") // http://localhost:5173
 public class PredictionController {
 
     @Autowired

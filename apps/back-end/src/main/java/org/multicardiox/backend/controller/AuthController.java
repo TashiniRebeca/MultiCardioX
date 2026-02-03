@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173") // Allows your React app to talk to this
+@CrossOrigin(origins = "https://multi-cardiox-frontend.vercel.app/") // http://localhost:5173
 public class AuthController {
 
     @Autowired
