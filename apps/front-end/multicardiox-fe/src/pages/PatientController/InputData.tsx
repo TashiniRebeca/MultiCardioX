@@ -80,7 +80,8 @@ const InputData = () => {
         navigate("/patient-visualizations", {
           state: {
             report: response.data.detailed_report,
-            inputs: payload, // Pass inputs too (for showing "Your Data")
+            xaiData: response.data.xaiData,
+            inputs: formData, // Pass inputs too (for showing "Your Data")
           },
         });
       } else if (response.data.prediction) {

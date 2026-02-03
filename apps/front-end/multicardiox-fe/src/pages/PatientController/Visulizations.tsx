@@ -52,8 +52,7 @@ const PatientVisualizations = () => {
 
   const [shapData] = useState<ShapItem[]>(() => {
     // If passed via navigation
-    if (location.state?.shap_data)
-      return location.state.shap_data as ShapItem[];
+    if (location.state?.xaiData) return location.state.xaiData as ShapItem[];
     // If saved in storage
     const saved = localStorage.getItem("latestPatientShap");
     return saved ? (JSON.parse(saved) as ShapItem[]) : [];
@@ -168,7 +167,7 @@ const PatientVisualizations = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     layout="vertical"
-                    data={shapData}
+                    data={shapData} //location.state?.xaiData || []
                     margin={{ left: 20 }}
                   >
                     <XAxis type="number" hide />

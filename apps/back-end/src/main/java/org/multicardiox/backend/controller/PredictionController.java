@@ -1,44 +1,56 @@
 package org.multicardiox.backend.controller;
 
+import org.multicardiox.backend.dto.PredictionRequest;
+import org.multicardiox.backend.dto.PredictionResponse;
+import org.multicardiox.backend.service.PredictionService;
+import org.multicardiox.backend.service.XaiService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/ai") // <--- This matches your React axios call
-@CrossOrigin(origins = "http://localhost:5173") // <--- Allows React to talk to it
+@RequestMapping("/api/ai")
+@CrossOrigin(origins = "http://localhost:5173")
 public class PredictionController {
 
-    // The URL of your Python Flask Server
-    private final String PYTHON_API_URL = "http://127.0.0.1:5000/predict";
+    @Autowired
+    private PredictionService predictionService;
+
+    @Autowired
+    private XaiService xaiService;
 
     @PostMapping("/predict")
-    public ResponseEntity<?> getPrediction(@RequestBody Map<String, Object> patientData) {
+    public ResponseEntity<?> getPrediction(@RequestBody PredictionRequest request) {
 
-        System.out.println("⚡ Java received patient data: " + patientData);
-
-        // 1. Create a "Messenger" (RestTemplate)
-        RestTemplate restTemplate = new RestTemplate();
+        System.out.println("⚡ Java received structured data for patient: " + request.getAge());
 
         try {
-            // 2. Send the data to Python (Port 5000) and wait for the answer
-            // postForObject(URL, DataToSend, ResponseType)
-            Map<String, Object> aiResponse = restTemplate.postForObject(
-                    PYTHON_API_URL,
-                    patientData,
-                    Map.class
-            );
+            // 1. Call the service (which talks to Python app.py)
+            // This now returns a structured PredictionResponse instead of a raw Map
+            PredictionResponse aiResponse = predictionService.getMultiLabelPrediction(request);
 
-            System.out.println("✅ AI Response from Python: " + aiResponse);
+            if (aiResponse == null) {
+                return ResponseEntity.status(500).body(Map.of("error", "AI Service returned empty response"));
+            }
 
-            // 3. Send Python's answer back to React
+            // 2. (Optional) If you want the Java Backend to format the XAI data
+            // specifically for the frontend before sending it:
+            List<Map<String, Object>> formattedXai = xaiService.formatXaiData(aiResponse.getXaiData());
+
+            System.out.println("✅ AI Response Processed: " + aiResponse.getReport().size() + " diseases detected.");
+
+            // 3. Send the structured object back to React
+            // React can now access: data.report and data.xaiData directly
             return ResponseEntity.ok(aiResponse);
 
         } catch (Exception e) {
-            System.err.println("❌ Error communicating with Python AI: " + e.getMessage());
+            System.err.println("❌ Error in AI Pipeline: " + e.getMessage());
             return ResponseEntity.status(500).body(Map.of(
-                    "error", "AI Service is down. Is app.py running?"
+                    "error", "AI Pipeline failed",
+                    "details", e.getMessage()
             ));
         }
     }
