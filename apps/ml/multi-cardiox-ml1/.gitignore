@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+env/
+.env
+.ipynb_checkpoints/
+# Exclude large unused models if not needed
+# models/multi_cardiox_stacking_model.pkl

@@ -1,0 +1,23 @@
+# 1. Use Python 3.10 to match runtime.txt
+FROM python:3.10-slim
+
+# 2. Install system dependencies required for XGBoost and SHAP
+RUN apt-get update && apt-get install -y \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. Set the working directory inside the container
+WORKDIR /app
+
+# 4. Copy requirements first to leverage Docker caching
+COPY requirements.txt .
+
+# 5. Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 6. Copy the rest of your ML code and model files
+COPY . .
+
+# 7. Start the application using Gunicorn (Standard for Flask)
+# Using the PORT provided by Railway
+CMD gunicorn app:app --bind 0.0.0.0:$PORT

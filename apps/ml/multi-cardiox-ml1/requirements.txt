@@ -1,0 +1,11 @@
+Flask
+flask-cors
+gunicorn
+numpy
+pandas
+joblib
+scikit-learn
+torch
+pytorch-tabnet
+shap
+xgboost

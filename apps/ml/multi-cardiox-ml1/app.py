@@ -1,22 +1,30 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import numpy as np
+import pandas as pd
+import joblib
 import pickle
 import os
 import shap
 import torch
 import torch.nn as nn
+from pytorch_tabnet.tab_model import TabNetClassifier
+import sys
 import __main__
-import pandas as pd
-import pickle
-import os
-import pandas as pd
-import pickle
-import os
 
-# Initialize Flask
+# --- 1. SETUP DEPENDENCIES ---
+# Ensure ml_utils is available for pickle loading
+try:
+    import ml_utils
+    sys.modules['ml_utils'] = ml_utils
+    from ml_utils import HeartEnsemble
+except ImportError:
+    print("Warning: ml_utils.py not found. Model loading might fail.")
+
 app = Flask(__name__)
+CORS(app)
 
-# --- 1. DEFINE THE CLASS (Blueprint) ---
+# --- 2. DEFINE CLASSES (For safety, though now in ml_utils) ---
 class MultiLabelNN(nn.Module):
     def __init__(self, input_dim, hidden=256, dropout=0.4, n_labels=6):
         super().__init__()
@@ -32,307 +40,221 @@ class MultiLabelNN(nn.Module):
             nn.Linear(hidden // 2, n_labels),
             nn.Sigmoid()
         )
-
     def forward(self, x):
         return self.net(x)
 
-
-# Fix Pickle Namespace Issue
+# Inject into __main__ just in case
+__main__.MultiLabelNN = MultiLabelNN
 setattr(__main__, "MultiLabelNN", MultiLabelNN)
 
-# --- 2. LOAD MODEL ---
-MODEL_PATH = os.path.join('models', 'final_meta_model-1.pkl')
-ensemble = None
-
-
-# Look at your y_train.columns in the notebook to be sure!
-# DISEASE_LABELS = [
-#     'Acute Myocardial Infarction (Heart Attack)',
-#        'Chronic Ischemic Heart Disease (CAD)', 'Heart Failure',
-#        'Atrial Fibrillation / Flutter', 'Hypertension', 'Diabetes Mellitus',
-#        'Chronic Kidney Disease (CKD)', 'Hypertensive Heart Disease',
-#        'Cardiomyopathy', 'Angina Pectoris'
-# ]
+# --- 3. CONFIGURATION & DEFAULTS ---
 DISEASE_LABELS = ['Hypertension', 'Diabetes', 'CAD', 'Heart_Failure', 'CKD', 'Hyperlipidemia']
 
-FEATURE_NAMES = [
-    "Age", "Gender", "Chest Pain", "Resting BP", "Cholesterol",
-    "Fasting BS", "Max HR", "Exercise Angina",
-    "Rest ECG", "Oldpeak", "Slope", "CA", "Thal", # The Defaults
-    "CP_0", "CP_1", "CP_2", "CP_3", "RestECG_0", "RestECG_1", "RestECG_2" # The One-Hot Padding
+# The 18 features expected by the trained model (Order matters!)
+MODEL_FEATURES = [
+    'gender', 'anchor_age', 'HbA1c', 'Calcium', 'Total_Cholesterol', 
+    'Creatinine', 'Glucose', 'Magnesium', 'Potassium', 'Sodium', 'BUN', 
+    'Heart_Rate', 'Systolic_BP', 'Diastolic_BP', 'Mean_BP', 
+    'BUN_Creatinine_Ratio', 'Age_Glucose_Load', 'Cardiac_Workload'
 ]
 
-if os.path.exists(MODEL_PATH):
-    with open(MODEL_PATH, 'rb') as f:
-        ensemble = pickle.load(f)
-    print(f"✅ Ensemble loaded. Predicting for: {DISEASE_LABELS}")
-else:
-    print(f"❌ Error: Model not found at {MODEL_PATH}")
+# Clinical Defaults for missing data (Standard normal values)
+CLINICAL_DEFAULTS = {
+    'gender': 0,                # Male
+    'anchor_age': 50,
+    'HbA1c': 5.5,               # %
+    'Calcium': 9.5,             # mg/dL
+    'Total_Cholesterol': 200,   # mg/dL
+    'Creatinine': 1.0,          # mg/dL
+    'Glucose': 100,             # mg/dL
+    'Magnesium': 2.0,           # mg/dL
+    'Potassium': 4.0,           # mEq/L
+    'Sodium': 140,              # mEq/L
+    'BUN': 15,                  # mg/dL
+    'Heart_Rate': 75,           # bpm
+    'Systolic_BP': 120,         # mmHg
+    'Diastolic_BP': 80,         # mmHg
+    'Mean_BP': 93               # mmHg ((120 + 2*80)/3)
+}
 
+# --- 4. LOAD MODEL ---
+MODEL_PATH = os.path.join('models', 'full_ensemble_model.pkl')
+ensemble_model = None
 
-@app.route('/', methods=['GET'])
-def home():
-    return "<h1>✅ Python Multi-Disease AI is Running!</h1>"
+try:
+    if os.path.exists(MODEL_PATH):
+        print(f"Loading model from {MODEL_PATH}...")
+        # Use joblib as that's how it was saved
+        ensemble_model = joblib.load(MODEL_PATH)
+        print("✅ Model loaded successfully!")
+    else:
+        print(f"❌ Error: Model file not found at {MODEL_PATH}")
+except Exception as e:
+    print(f"❌ Error loading model: {str(e)}")
+    import traceback
+    traceback.print_exc()
 
-# --- CONFIGURATION ---
-# MODEL_PATH = os.path.join('models', 'random_forest_model.pkl')
-
-# Global variable for the model
-model = None
-
-
-def load_model():
-    global ensemble
+# --- 5. HELPER FUNCTIONS ---
+def map_frontend_to_model(data):
+    """
+    Maps 6 frontend features to the 18 model features using defaults.
+    """
+    # 1. Parse Input
     try:
-        # Check if model exists
-        if os.path.exists(MODEL_PATH):
-            with open(MODEL_PATH, 'rb') as f:
-                ensemble = pickle.load(f)
-            print(f"✅ Model loaded successfully from {MODEL_PATH}")
-        else:
-            print(f"⚠️ Warning: Model not found at {MODEL_PATH}. Using Dummy Logic for testing.")
-    except Exception as e:
-        print(f"❌ Error loading model: {e}")
+        # Check if data is nested under 'features' (list) or direct dict
+        if 'features' in data and isinstance(data['features'], list):
+            # This is the OLD format, we likely won't see this with the new frontend logic
+            # But handling just in case of raw API testing
+            raw_list = data['features']
+            # Map loosely: Age, Gender, CP, BP, Chol, FBS...
+            # This is risky, better to assume dict input from new frontend
+            print("Warning: Received raw list input. Defaults might be inaccurate.")
+            # Basic mapping if list length < 18
+            age = float(raw_list[0]) if len(raw_list) > 0 else 50
+            gender = float(raw_list[1]) if len(raw_list) > 1 else 0
+            # ... skipping list logic for now, favoring dict input
+            
+        
+        # Dictionary Parsing (Frontend Vitals Form)
+        # "Age": "45"
+        age = float(data.get('Age', CLINICAL_DEFAULTS['anchor_age']))
+        
+        gender_str = data.get('Gender', 'Male')
+        gender = 1 if str(gender_str).lower().startswith('f') else 0
+        
+        rest_bp = float(data.get('Resting BP', CLINICAL_DEFAULTS['Systolic_BP']))
+        chol = float(data.get('Cholesterol', CLINICAL_DEFAULTS['Total_Cholesterol']))
+        max_hr = float(data.get('Max HR', CLINICAL_DEFAULTS['Heart_Rate']))
+        
+        sugar_str = data.get('Blood Sugar > 120?', 'No')
+        glucose = 150 if str(sugar_str).lower().startswith('y') else 90
+        
+    except ValueError as e:
+        print(f"Input parsing error: {e}")
+        # Fallback to defaults
+        age = CLINICAL_DEFAULTS['anchor_age']
+        gender = CLINICAL_DEFAULTS['gender']
+        rest_bp = CLINICAL_DEFAULTS['Systolic_BP']
+        chol = CLINICAL_DEFAULTS['Total_Cholesterol']
+        max_hr = CLINICAL_DEFAULTS['Heart_Rate']
+        glucose = CLINICAL_DEFAULTS['Glucose']
 
+    # 2. Build Feature Dictionary with Defaults
+    features = CLINICAL_DEFAULTS.copy()
+    
+    # Update with actual values
+    features['anchor_age'] = age
+    features['gender'] = gender
+    features['Systolic_BP'] = rest_bp
+    features['Total_Cholesterol'] = chol
+    features['Heart_Rate'] = max_hr
+    features['Glucose'] = glucose
+    
+    # Calculate Mean BP approximation (MAP ~= DP + 1/3(SP - DP))
+    # Using default Diastolic since we don't have it
+    diastolic = features['Diastolic_BP']
+    features['Mean_BP'] = diastolic + (rest_bp - diastolic) / 3.0
 
-# Load model on startup
-load_model()
+    # 3. Calculate Derived Interaction Features
+    # BUN_Creatinine_Ratio
+    features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
+    
+    # Age_Glucose_Load
+    features['Age_Glucose_Load'] = features['anchor_age'] * features['Glucose']
+    
+    # Cardiac_Workload
+    features['Cardiac_Workload'] = features['Heart_Rate'] * features['Systolic_BP']
 
-
-# @app.route('/predict', methods=['POST'])
-# def predict():
-#     try:
-#         data = request.json
-#         print("📥 Received Data:", data)
-#
-#         if ensemble:
-#             scaler = ensemble['scaler']
-#             tabnet = ensemble['tabnet']
-#             xgb = ensemble['xgb']
-#             nn_model = ensemble['nn']
-#             meta_learner = ensemble['meta_learner']
-#
-#             # --- STEP 1: PREPARE FEATURES (Fixing the 13 vs 20 crash) ---
-#             # We pad with zeros to match the One-Hot Encoding used during training
-#             features = [
-#                 # The 8 Inputs from React
-#                 int(data['age']),
-#                 1 if data['gender'] == 'Male' else 0,
-#                 int(data['cp_value']),
-#                 int(data['trestbps']),
-#                 int(data['chol']),
-#                 1 if data['fbs'] == 'True' else 0,
-#                 int(data['thalach']),
-#                 1 if data['exang'] == 'Yes' else 0,
-#
-#                 # Default values for missing medical columns (Standard 13 features)
-#                 0,  # restecg
-#                 0.0,  # oldpeak
-#                 1,  # slope
-#                 0,  # ca
-#                 2,  # thal
-#
-#                 # EXTRA PADDING for One-Hot Encoding (To reach 20 features)
-#                 0, 0, 0, 0, 0, 0, 0
-#             ]
-#
-#             # Convert to numpy array
-#             input_data = np.array([features])
-#
-#             # Scale Data
-#             data_scaled = scaler.transform(input_data)
-#
-#             # --- STEP 2: GET BASE MODEL PREDICTIONS ---
-#
-#             # TabNet
-#             tabnet_prob = np.array([p[:, 1] for p in tabnet.predict_proba(data_scaled)]).T
-#
-#             # XGBoost
-#             xgb_prob = np.array([est.predict_proba(data_scaled)[:, 1] for est in xgb.estimators_]).T
-#
-#             # Neural Network
-#             nn_model.eval()
-#             with torch.no_grad():
-#                 inputs = torch.FloatTensor(data_scaled)
-#                 nn_prob = nn_model(inputs).numpy()
-#
-#             # Stack them
-#             X_stack = np.hstack([tabnet_prob, xgb_prob, nn_prob])
-#
-#             # --- STEP 3: FINAL MULTI-LABEL PREDICTION ---
-#             # This returns a LIST of probability arrays (one for each disease)
-#             all_probs = meta_learner.predict_proba(X_stack)
-#
-#             results = []
-#             highest_risk_index = 0
-#             highest_risk_val = -1
-#
-#             # Loop through each disease and calculate risk
-#             for i, disease_name in enumerate(DISEASE_LABELS):
-#                 # Check if we have predictions for this label
-#                 if i < len(all_probs):
-#                     # Get probability of "Positive" (Class 1)
-#                     prob = all_probs[i][0][1]
-#                     risk_percentage = round(prob * 100, 2)
-#                     if prob > highest_risk_val:
-#                         highest_risk_val = prob
-#                         highest_risk_index = i
-#
-#                     # Determine Risk Level
-#                     risk = "High Risk" if prob > 0.75 else "Medium Risk" if prob > 0.4 else "Low Risk"
-#                     results.append({"disease": disease_name, "risk_level": risk, "probability": f"{round(prob * 100, 1)}%"})
-#
-#             # Send the detailed list back to React
-#             response = {
-#                 "status": "success",
-#                 "prediction_type": "Multi-Label",
-#                 "detailed_report": results
-#             }
-#
-#             try:
-#                 # Get the specific XGBoost estimator for the main disease
-#                 explainer_model = xgb.estimators_[highest_risk_index]
-#
-#                 # Create Explainer (TreeExplainer is fast)
-#                 explainer = shap.TreeExplainer(explainer_model)
-#                 shap_values = explainer.shap_values(data_scaled)
-#
-#                 # If shap returns a list (for binary class), take the "Positive" class (index 1) or just the array
-#                 # XGBoost usually returns raw margin values.
-#
-#                 # Zip values with feature names
-#                 # We only care about the top 8 inputs (the real data), not the padding
-#                 real_feature_count = 8
-#                 explanation_list = []
-#
-#                 for j in range(real_feature_count):
-#                     # Simple heuristic: Value * SHAP roughly equals contribution
-#                     explanation_list.append({
-#                         "feature": FEATURE_NAMES[j],
-#                         "impact": float(shap_values[0][j])  # Convert to float for JSON
-#                     })
-#
-#                 # Sort by absolute impact (biggest drivers first)
-#                 explanation_list.sort(key=lambda x: abs(x['impact']), reverse=True)
-#
-#             except Exception as shap_error:
-#                 print(f"SHAP Error: {shap_error}")
-#                 explanation_list = []
-#
-#             return jsonify({
-#                 "status": "success",
-#                 "detailed_report": results,
-#                 "shap_data": explanation_list  # ✅ Sending SHAP to Frontend
-#             })
-#
-#         else:
-#             response = {"status": "error", "message": "Model not loaded"}
-#
-#         return jsonify(response)
-#
-#     except Exception as e:
-#         print("Error:", e)
-#         return jsonify({"error": str(e)})
+    # 4. Convert to Ordered Array
+    feature_vector = [features[col] for col in MODEL_FEATURES]
+    return np.array(feature_vector).reshape(1, -1)
 
 @app.route('/predict', methods=['POST'])
 def predict():
+    if ensemble_model is None:
+        return jsonify({"error": "Model not loaded"}), 500
+
     try:
-        data = request.json
-        print("📥 Received Patient Data:", data)
+        data = request.get_json()
+        print(f"DEBUG: Received data: {data}")
 
-        if not ensemble:
-            return jsonify({"error": "Model not loaded on server"}), 500
+        # Map input to model format
+        input_features = map_frontend_to_model(data)
+        print(f"DEBUG: Model Input Shape: {input_features.shape}")
+        
+        # Predict
+        # ensemble_model.predict_proba handles scaling internally if scaler exists
+        final_probs = ensemble_model.predict_proba(input_features)
+        
+        # Handle list output (MultiOutputClassifier) vs Array
+        if isinstance(final_probs, list):
+             # Ensure we extract the probability of the positive class (index 1)
+             probs_flat = [p[0][1] for p in final_probs] # Assuming batch size 1
+        elif final_probs.ndim == 2:
+             probs_flat = final_probs[0]
+        else:
+             probs_flat = final_probs
 
-        # --- STEP 1: PREPARE FEATURES ---
-        # Map frontend keys to the features used in your MIMIC-IV training
-        # Note: Ensure the order matches your X_train.columns
-        features = {
-            "age": int(data.get('age', 0)),
-            "gender": 1 if data.get('gender') == 'Male' else 0,
-            "trestbps": int(data.get('trestbps', 0)),
-            "chol": int(data.get('chol', 0)),
-            "thalach": int(data.get('thalach', 0)),
-            "fbs": 1 if data.get('fbs') == 'True' else 0,
-            # Add any other specific MIMIC features here
-        }
-
-        input_df = pd.DataFrame([features])
-
-        # --- STEP 2: PREDICTION ---
-        # final_meta_model.pkl is typically a MultiOutputClassifier(LogisticRegression)
-        # It expects the base learner predictions as input if manually stacked,
-        # or it handles them if it's a Pipeline/StackingClassifier.
-        probabilities = ensemble.predict_proba(input_df)
-
-        # probabilities is a list of arrays for MultiOutputClassifier
-        report = []
+        # Format Results
+        results = {}
+        
+        # Thresholds
+        LOW_THRESHOLD = 0.35
+        HIGH_THRESHOLD = 0.65
+        
+        risk_levels = []
+        
         for i, label in enumerate(DISEASE_LABELS):
-            # Extract probability of class '1' (disease present)
-            prob = float(probabilities[i][0][1])
-            report.append({
-                "disease": label,
-                "probability": round(prob * 100, 2),
-                "risk_level": "High" if prob > 0.5 else "Medium" if prob > 0.3 else "Low"
-            })
+            prob_val = float(probs_flat[i])
+            
+            if prob_val > HIGH_THRESHOLD:
+                prediction = 1
+                diagnosis = "High Risk"
+                detected = True
+            elif prob_val > LOW_THRESHOLD:
+                prediction = 1 
+                diagnosis = "Medium Risk"
+                detected = True 
+            else:
+                prediction = 0
+                diagnosis = "Low Risk"
+                detected = False
 
-        # --- STEP 3: XAI (SHAP) ---
-        # Note: SHAP can be slow on complex ensembles.
-        # Use KernelExplainer for general or LinearExplainer for the meta-learner.
-        explainer = shap.Explainer(ensemble.predict, input_df)
-        shap_values = explainer(input_df)
+            # Collect risk level for overall status
+            if prob_val > HIGH_THRESHOLD:
+                risk_levels.append(2)
+            elif prob_val > LOW_THRESHOLD:
+                risk_levels.append(1)
+            else:
+                risk_levels.append(0)
+            
+            results[label] = {
+                "prediction": prediction,
+                "detected": detected,
+                "probability": f"{prob_val:.2%}",
+                "diagnosis": diagnosis
+            }
 
-        xai_data = [
-            {"feature": col, "impact": float(val)}
-            for col, val in zip(input_df.columns, shap_values.values[0])
-        ]
+        # Determine Overall Status
+        max_risk = max(risk_levels) if risk_levels else 0
+        if max_risk == 2:
+            overall_status = "High Risk Detected"
+        elif max_risk == 1:
+            overall_status = "Medium Risk Detected"
+        else:
+            overall_status = "Healthy"
 
         return jsonify({
-            "report": report,
-            "xaiData": xai_data,
-            "status": "success"
+            "patient_results": results,
+            "overall_status": overall_status,
+            "feature_order_used": MODEL_FEATURES
         })
 
     except Exception as e:
-        print(f"❌ Prediction Error: {e}")
+        print(f"ERROR: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
 
-# if __name__ == '__main__':
-#     try:
-#         print("🚀 Starting Multi-Disease AI Server on Port 5001")
-#         app.run(port=5001, debug=True)
-#         # --- PREDICTION LOGIC ---
-#         if model:
-#             # 1. REAL AI PREDICTION (Once model is ready)
-#             # We need to convert JSON to the exact format your model expects (DataFrame or Array)
-#             # Example:
-#             # features = pd.DataFrame([data])
-#             # prediction = model.predict(features)[0]
-#
-#             # Placeholder for now until we map your specific columns:
-#             prediction = "High Risk"
-#             confidence = "92% (Model Loaded)"
-#         else:
-#             # 2. DUMMY LOGIC (To test connection if model is missing)
-#             risk_score = 0
-#             # Simple logic: Age > 50 or High BP increases risk
-#             if int(data.get('age', 0)) > 50: risk_score += 1
-#             if int(data.get('trestbps', 0)) > 140: risk_score += 1
-#
-#             prediction = "High Risk" if risk_score > 0 else "Low Risk"
-#             confidence = "Test Mode (No Model)"
-#
-#         # Send result back
-#         return jsonify({
-#             "prediction": prediction,
-#             "confidence": confidence,
-#             "status": "success"
-#         })
-#
-#     except Exception as e:
-#         print("Error:", e)
-#         return jsonify({"error": str(e), "status": "error"})
-
-
 if __name__ == '__main__':
-    print("🚀 Starting Python AI Server on port 5000...")
-    app.run(port=5000, debug=True)
+    app.run(debug=True, port=5000)

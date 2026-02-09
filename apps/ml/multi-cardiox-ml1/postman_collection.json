@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "Multi-Disease AI - Test Collection",
+    "description": "Test both 6-feature and 13-feature models",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Simple Model - Low Risk Patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 35,\n  \"gender\": \"Female\",\n  \"trestbps\": 110,\n  \"chol\": 180,\n  \"thalach\": 165,\n  \"fbs\": \"False\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/predict_simple",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["predict_simple"]
+        }
+      }
+    },
+    {
+      "name": "Simple Model - High Risk Patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 65,\n  \"gender\": \"Male\",\n  \"trestbps\": 160,\n  \"chol\": 280,\n  \"thalach\": 110,\n  \"fbs\": \"True\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/predict_simple",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["predict_simple"]
+        }
+      }
+    },
+    {
+      "name": "Full Model - 13 Features",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 55,\n  \"sex\": 1,\n  \"cp\": 2,\n  \"trestbps\": 140,\n  \"chol\": 220,\n  \"fbs\": 1,\n  \"restecg\": 0,\n  \"thalach\": 130,\n  \"exang\": 1,\n  \"oldpeak\": 2.3,\n  \"slope\": 2,\n  \"ca\": 1,\n  \"thal\": 3\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/predict_full",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["predict_full"]
+        }
+      }
+    }
+  ]
+}
