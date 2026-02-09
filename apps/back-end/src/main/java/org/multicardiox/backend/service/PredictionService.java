@@ -10,7 +10,7 @@ import org.springframework.web.client.RestTemplate;
 public class PredictionService {
 
     private final RestTemplate restTemplate;
-    private final String PYTHON_API_URL = "http://localhost:5001/predict";
+    private final String PYTHON_API_URL = "https://multicardiox-production-a339.up.railway.app/predict";
 
     public PredictionService(RestTemplateBuilder restTemplateBuilder) {
         this.restTemplate = restTemplateBuilder.build();
