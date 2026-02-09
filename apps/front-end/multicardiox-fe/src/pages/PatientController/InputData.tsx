@@ -3,6 +3,7 @@ import PatientSidebar from "../../components/PatientSidebar";
 import { UploadCloud, Activity, Save, CheckCircle2 } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../../config/config";
 
 const InputData = () => {
   const [formData, setFormData] = useState({
@@ -56,10 +57,7 @@ const InputData = () => {
 
     try {
       // 2. Send to Java Backend
-      const response = await axios.post(
-        "https://multicardiox-production.up.railway.app/predict",
-        payload,
-      );
+      const response = await axios.post(`${API_BASE_URL}/predict`, payload);
 
       console.log("✅ Full AI Response:", response.data);
 
