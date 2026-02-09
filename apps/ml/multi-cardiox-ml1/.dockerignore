@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+*.ipynb
+.ipynb_checkpoints
+# Exclude the large unused model to save space/time
+models/multi_cardiox_stacking_model.pkl
