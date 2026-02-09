@@ -57,7 +57,7 @@ const InputData = () => {
     try {
       // 2. Send to Java Backend
       const response = await axios.post(
-        "http://localhost:8080/api/ai/predict",
+        "https://multicardiox-production.up.railway.app/predict",
         payload,
       );
 
