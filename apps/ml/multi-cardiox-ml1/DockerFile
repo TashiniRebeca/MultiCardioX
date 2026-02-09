@@ -12,8 +12,14 @@ WORKDIR /app
 # 4. Copy requirements first to leverage Docker caching
 COPY requirements.txt .
 
+# Debug: Check if requirements.txt has content
+RUN cat requirements.txt
+
 # 5. Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Debug: List installed packages to confirm Flask exists
+RUN pip list
 
 # 6. Copy the rest of your ML code and model files
 COPY . .
