@@ -65,22 +65,22 @@ const InputData = () => {
       console.log("✅ Full AI Response:", response.data);
 
       // 2. Handle the New Multi-Disease Report
-      if (response.data.detailed_report) {
+      if (response.data.report) {
         console.log("Saving to storage...");
         localStorage.setItem(
           "latestPatientReport",
-          JSON.stringify(response.data.detailed_report),
+          JSON.stringify(response.data.report),
         );
         localStorage.setItem("latestPatientInputs", JSON.stringify(payload));
-        if (response.data.shap_data) {
+        if (response.data.xaiData) {
           localStorage.setItem(
             "latestPatientShap",
-            JSON.stringify(response.data.shap_data),
+            JSON.stringify(response.data.xaiData),
           );
         }
         navigate("/patient-visualizations", {
           state: {
-            report: response.data.detailed_report,
+            report: response.data.report,
             xaiData: response.data.xaiData,
             inputs: formData, // Pass inputs too (for showing "Your Data")
           },

@@ -139,7 +139,9 @@ const PatientVisualizations = () => {
                   <Icon />
                 </div>
                 <div className="text-3xl font-bold mb-1">
-                  {item.probability}
+                  {typeof item.probability === "number"
+                    ? `${(item.probability * 100).toFixed(1)}%`
+                    : item.probability}
                 </div>
                 <p className="text-sm font-medium uppercase tracking-wider">
                   {item.risk_level}
