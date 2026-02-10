@@ -57,7 +57,10 @@ const InputData = () => {
 
     try {
       // 2. Send to Java Backend
-      const response = await axios.post(`${API_BASE_URL}/predict`, payload);
+      const response = await axios.post(
+        `${API_BASE_URL}/api/ai/predict`,
+        payload,
+      );
 
       console.log("✅ Full AI Response:", response.data);
 
