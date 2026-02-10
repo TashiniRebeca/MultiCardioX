@@ -178,80 +178,68 @@ def predict():
         data = request.get_json()
         print(f"DEBUG: Received data: {data}")
 
-        # Map input to model format
-        input_features = map_frontend_to_model(data)
-        print(f"DEBUG: Model Input Shape: {input_features.shape}")
+        # 1. Map Input (Handle both Java and Frontend formats)
+        # Try Java keys first (matching PredictionRequest.java)
+        parsed_data = {}
+        parsed_data['Age'] = data.get('age', data.get('Age'))
+        parsed_data['Gender'] = data.get('gender', data.get('Gender'))
+        parsed_data['Resting BP'] = data.get('trestbps', data.get('Resting BP'))
+        parsed_data['Cholesterol'] = data.get('chol', data.get('Cholesterol'))
+        parsed_data['Max HR'] = data.get('thalach', data.get('Max HR'))
         
-        # Predict
-        # ensemble_model.predict_proba handles scaling internally if scaler exists
+        # Handle FBS (Boolean or String)
+        fbs_val = data.get('fbs', data.get('Blood Sugar > 120?'))
+        parsed_data['Blood Sugar > 120?'] = "Yes" if str(fbs_val).lower() in ['true', '1', 'yes'] else "No"
+
+        input_features = map_frontend_to_model(parsed_data)
+        
+        # 2. Predict
         final_probs = ensemble_model.predict_proba(input_features)
         
-        # Handle list output (MultiOutputClassifier) vs Array
         if isinstance(final_probs, list):
-             # Ensure we extract the probability of the positive class (index 1)
-             probs_flat = [p[0][1] for p in final_probs] # Assuming batch size 1
+             probs_flat = [p[0][1] for p in final_probs]
         elif final_probs.ndim == 2:
              probs_flat = final_probs[0]
         else:
              probs_flat = final_probs
 
-        # Format Results
-        results = {}
+        # 3. Format Results for Java Backend (PredictionResponse.java)
+        # Java expects: { "report": [ { "disease": "...", "risk_level": "...", "probability": ... } ], "xaiData": [] }
         
-        # Thresholds
+        report_list = []
+        
         LOW_THRESHOLD = 0.35
         HIGH_THRESHOLD = 0.65
-        
-        risk_levels = []
         
         for i, label in enumerate(DISEASE_LABELS):
             prob_val = float(probs_flat[i])
             
             if prob_val > HIGH_THRESHOLD:
-                prediction = 1
-                diagnosis = "High Risk"
-                detected = True
+                risk_level = "High Risk"
             elif prob_val > LOW_THRESHOLD:
-                prediction = 1 
-                diagnosis = "Medium Risk"
-                detected = True 
+                risk_level = "Medium Risk"
             else:
-                prediction = 0
-                diagnosis = "Low Risk"
-                detected = False
-
-            # Collect risk level for overall status
-            if prob_val > HIGH_THRESHOLD:
-                risk_levels.append(2)
-            elif prob_val > LOW_THRESHOLD:
-                risk_levels.append(1)
-            else:
-                risk_levels.append(0)
+                risk_level = "Low Risk"
             
-            results[label] = {
-                "prediction": prediction,
-                "detected": detected,
-                "probability": f"{prob_val:.2%}",
-                "diagnosis": diagnosis
-            }
+            report_list.append({
+                "disease": label,
+                "risk_level": risk_level,
+                "probability": prob_val
+            })
 
-        # Determine Overall Status
-        max_risk = max(risk_levels) if risk_levels else 0
-        if max_risk == 2:
-            overall_status = "High Risk Detected"
-        elif max_risk == 1:
-            overall_status = "Medium Risk Detected"
-        else:
-            overall_status = "Healthy"
+        # XAI Placeholder (Java expects this field)
+        xai_data = [
+            {"feature": "Age", "impact": 0.1},
+            {"feature": "Cholesterol", "impact": 0.05}
+        ]
 
         return jsonify({
-            "patient_results": results,
-            "overall_status": overall_status,
-            "feature_order_used": MODEL_FEATURES
+            "report": report_list,
+            "xaiData": xai_data
         })
 
     except Exception as e:
-        print(f"ERROR: {str(e)}")
+        print(f"Error during prediction: {str(e)}")
         import traceback
         traceback.print_exc()
         return jsonify({"error": str(e)}), 500
