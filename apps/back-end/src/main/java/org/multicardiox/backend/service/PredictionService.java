@@ -2,7 +2,7 @@ package org.multicardiox.backend.service;
 
 import org.multicardiox.backend.dto.PredictionRequest;
 import org.multicardiox.backend.dto.PredictionResponse;
-import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
