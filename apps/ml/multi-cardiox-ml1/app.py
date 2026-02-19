@@ -92,20 +92,16 @@ try:
         
         # Initialize SHAP Explainer
         print("Initializing SHAP Explainer...")
-        # Create synthetic background data (N=10) - FAST MODE
-        background_data = []
-        for _ in range(10):
-            sample = []
-            for feat in MODEL_FEATURES:
-                base_val = CLINICAL_DEFAULTS.get(feat, 0)
-                noise = np.random.normal(0, 0.1 * base_val) if base_val != 0 else 0
-                sample.append(base_val + noise)
-            background_data.append(sample)
-        background_data = np.array(background_data)
         
-        # Optimize background data using K-Means (Summarize to 3 centroids)
-        # This reduces calculation time by ~80% compared to N=20/50
-        background_summary = shap.kmeans(background_data, 3)
+        # Create a single baseline sample (median values) - ULTRA LIGHT MODE
+        # This uses minimal memory while still providing a valid reference point.
+        median_sample = []
+        for feat in MODEL_FEATURES:
+            base_val = CLINICAL_DEFAULTS.get(feat, 0)
+            median_sample.append(base_val)
+            
+        # Reshape to (1, n_features)
+        background_summary = np.array([median_sample])
         
         shap_explainer = TabularSHAPExplainer(
             model=ensemble_model,

@@ -42,7 +42,8 @@ class TabularSHAPExplainer(BaseExplainer):
         Generates SHAP explanation for a single instance.
         """
         # Calculate SHAP values
-        shap_values = self.explainer.shap_values(data)
+        # Calculate SHAP values with reduced samples (nsamples=100) to prevent OOM/Timeouts
+        shap_values = self.explainer.shap_values(data, nsamples=100)
         
         # Handle different return types from shap_values (list of arrays for multiclass, or single array)
         if isinstance(shap_values, list):
