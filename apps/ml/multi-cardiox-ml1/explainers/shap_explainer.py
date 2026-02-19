@@ -95,12 +95,12 @@ class TabularSHAPExplainer(BaseExplainer):
             feature_importance.append({
                 "feature": feature_name,
                 "value": float(feature_val),
-                "shap_value": float(shap_val),
-                "description": advice if advice else "Contributes to lower risk" if shap_val < 0 else "Neutral"
+                "impact": float(shap_val), # MATCHES Java 'impact'
+                "advice": advice if advice else "Contributes to lower risk" if shap_val < 0 else "Neutral" # MATCHES Java 'advice'
             })
 
         # Sort by absolute shap value magnitude (importance)
-        feature_importance.sort(key=lambda x: abs(x['shap_value']), reverse=True)
+        feature_importance.sort(key=lambda x: abs(x['impact']), reverse=True)
 
         # safe float conversion
         try:

@@ -27,7 +27,7 @@ def test_shap_explainer():
     try:
         explanation = explainer.explain(data)
         print("✅ Explanation generated successfully!")
-        print("Feature Importances:", explanation['feature_importances'])
+        print("Feature Importances:", explanation['feature_importances'][:2])
         print("Actionable Advice:", explanation['actionable_advice'])
         
         # Check if advice is generated for 'high' shap values
@@ -36,6 +36,12 @@ def test_shap_explainer():
         assert 'feature_importances' in explanation
         assert 'actionable_advice' in explanation
         
+        if len(explanation['feature_importances']) > 0:
+            first = explanation['feature_importances'][0]
+            assert 'impact' in first, "❌ Key Mismatch: Expected 'impact', found something else."
+            assert 'advice' in first, "❌ Key Mismatch: Expected 'advice', found something else."
+            print("✅ JSON Keys ('impact', 'advice') are CORRECT!")
+
     except Exception as e:
         print(f"❌ Error during explanation: {e}")
         raise e
