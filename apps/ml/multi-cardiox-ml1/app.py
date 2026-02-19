@@ -267,12 +267,13 @@ def predict():
                 # or send a separate 'advice' list.
                 
                 # Let's populate xaiData with the standard structure
+                # shap_explainer now returns 'impact' and 'advice' keys directly
                 for item in explanation['feature_importances']:
                     xai_data.append({
                         "feature": item['feature'], 
-                        "impact": item['shap_value'],
+                        "impact": item['impact'],       # Fixed key
                         "value": item['value'],
-                        "advice": item['description'] # Sending advice here
+                        "advice": item['advice']        # Fixed key
                     })
                 
                 actionable_advice = explanation['actionable_advice']

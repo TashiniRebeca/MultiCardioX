@@ -40,7 +40,16 @@ public class PredictionController {
             // specifically for the frontend before sending it:
             List<Map<String, Object>> formattedXai = xaiService.formatXaiData(aiResponse.getXaiData());
 
-            System.out.println("✅ AI Response Processed: " + aiResponse.getReport().size() + " diseases detected.");
+            System.out.println("✅ AI Response Processed: " + (aiResponse.getReport() != null ? aiResponse.getReport().size() : 0) + " diseases detected.");
+            
+            if (aiResponse.getXaiData() != null) {
+                System.out.println("✅ XAI Data Size: " + aiResponse.getXaiData().size());
+                if (!aiResponse.getXaiData().isEmpty()) {
+                     System.out.println("🔎 First Item Impact: " + aiResponse.getXaiData().get(0).getImpact());
+                }
+            } else {
+                System.out.println("⚠️ XAI Data is NULL from Python Service");
+            }
 
             // 3. Send the structured object back to React
             // React can now access: data.report and data.xaiData directly
