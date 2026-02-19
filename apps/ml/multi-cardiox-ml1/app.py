@@ -92,10 +92,10 @@ try:
         
         # Initialize SHAP Explainer
         print("Initializing SHAP Explainer...")
-        # Create synthetic background data (N=50) based on defaults + noise
+        # Create synthetic background data (N=20) based on defaults + noise
         # This approximates the "average" patient to compare against
         background_data = []
-        for _ in range(50):
+        for _ in range(20):
             sample = []
             for feat in MODEL_FEATURES:
                 base_val = CLINICAL_DEFAULTS.get(feat, 0)
@@ -105,13 +105,17 @@ try:
             background_data.append(sample)
         background_data = np.array(background_data)
         
+        # Optimize background data using K-Means (Summarize to 5 centroids)
+        # This drastically speeds up KernelExplainer
+        background_summary = shap.kmeans(background_data, 5)
+        
         shap_explainer = TabularSHAPExplainer(
             model=ensemble_model,
-            background_data=background_data,
+            background_data=background_summary,
             feature_names=MODEL_FEATURES,
             class_names=DISEASE_LABELS
         )
-        print("✅ SHAP Explainer initialized!")
+        print("✅ SHAP Explainer initialized using K-Means summary!")
         
     else:
         print(f"❌ Error: Model file not found at {MODEL_PATH}")
