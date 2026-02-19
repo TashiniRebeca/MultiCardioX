@@ -7,6 +7,7 @@ import lombok.Data;
 public class PredictionResponse {
     private List<DiseaseResult> report; // Matches 'report' in your Visulizations.tsx
     private List<ShapItem> xaiData;     //BarCharts
+    private List<String> advice;        // Actionable advice strings
 
     @Data
     public static class DiseaseResult {
@@ -19,5 +20,7 @@ public class PredictionResponse {
     public static class ShapItem {
         private String feature;
         private double impact;
+        private double value;
+        private String advice;
     }
 }

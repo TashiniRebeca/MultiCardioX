@@ -25,16 +25,8 @@ const InputData = () => {
 
   const navigate = useNavigate();
 
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   console.log("Sending Data to AI:", formData);
-
-  //   const payload = {
-  //     age: parseInt(formData.age),
-  //     gender: formData.gender,
-  //     cp_value: formData.cp === "Typical Angina" ? 0 : 1,
-  //   };
   const handleSubmit = async (e: React.FormEvent) => {
+
     e.preventDefault();
     console.log("Sending Data to AI:", formData);
     alert("Data submitted for AI Analysis! (We will connect this next)");
@@ -42,7 +34,7 @@ const InputData = () => {
     const payload = {
       age: parseInt(formData.age),
       gender: formData.gender, // Python handles the text conversion
-      cp_value: formData.cp === "Typical Angina" ? 0 : 1, // Example mapping
+      cp: formData.cp, // Match Java DTO (String)
       trestbps: parseInt(formData.trestbps),
       chol: parseInt(formData.chol),
       fbs: formData.fbs,
@@ -50,13 +42,9 @@ const InputData = () => {
       exang: formData.exang,
     };
 
-    // try {
-    //   // 1. Send to Java Backend
-    //   exang: formData.exang === "Yes" ? 1 : 0,
-    // };
-
     try {
-      // 2. Send to Java Backend
+      // 1. Send to Java Backend
+
       const response = await axios.post(
         `${API_BASE_URL}/api/ai/predict`,
         payload,
@@ -78,10 +66,17 @@ const InputData = () => {
             JSON.stringify(response.data.xaiData),
           );
         }
+        if (response.data.advice) {
+          localStorage.setItem(
+            "latestPatientAdvice",
+            JSON.stringify(response.data.advice),
+          );
+        }
         navigate("/patient-visualizations", {
           state: {
             report: response.data.report,
             xaiData: response.data.xaiData,
+            advice: response.data.advice,
             inputs: formData, // Pass inputs too (for showing "Your Data")
           },
         });

@@ -25,6 +25,8 @@ public class XaiService {
             Map<String, Object> chartData = new HashMap<>();
             chartData.put("feature", item.getFeature());
             chartData.put("impact", item.getImpact());
+            chartData.put("value", item.getValue());
+            chartData.put("advice", item.getAdvice());
             // Clinical XAI Standard: Red for high risk factors, Green for protective factors
             chartData.put("fill", item.getImpact() > 0 ? "#FF4D4D" : "#00CBA9");
             return chartData;

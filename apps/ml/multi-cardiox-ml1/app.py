@@ -11,6 +11,7 @@ import torch.nn as nn
 from pytorch_tabnet.tab_model import TabNetClassifier
 import sys
 import __main__
+from explainers import TabularSHAPExplainer
 
 # --- 1. SETUP DEPENDENCIES ---
 # Ensure ml_utils is available for pickle loading
@@ -80,6 +81,7 @@ CLINICAL_DEFAULTS = {
 # --- 4. LOAD MODEL ---
 MODEL_PATH = os.path.join('models', 'full_ensemble_model.pkl')
 ensemble_model = None
+shap_explainer = None
 
 try:
     if os.path.exists(MODEL_PATH):
@@ -87,6 +89,30 @@ try:
         # Use joblib as that's how it was saved
         ensemble_model = joblib.load(MODEL_PATH)
         print("✅ Model loaded successfully!")
+        
+        # Initialize SHAP Explainer
+        print("Initializing SHAP Explainer...")
+        # Create synthetic background data (N=50) based on defaults + noise
+        # This approximates the "average" patient to compare against
+        background_data = []
+        for _ in range(50):
+            sample = []
+            for feat in MODEL_FEATURES:
+                base_val = CLINICAL_DEFAULTS.get(feat, 0)
+                # Add 10% random noise
+                noise = np.random.normal(0, 0.1 * base_val) if base_val != 0 else 0
+                sample.append(base_val + noise)
+            background_data.append(sample)
+        background_data = np.array(background_data)
+        
+        shap_explainer = TabularSHAPExplainer(
+            model=ensemble_model,
+            background_data=background_data,
+            feature_names=MODEL_FEATURES,
+            class_names=DISEASE_LABELS
+        )
+        print("✅ SHAP Explainer initialized!")
+        
     else:
         print(f"❌ Error: Model file not found at {MODEL_PATH}")
 except Exception as e:
@@ -228,14 +254,40 @@ def predict():
             })
 
         # XAI Placeholder (Java expects this field)
-        xai_data = [
-            {"feature": "Age", "impact": 0.1},
-            {"feature": "Cholesterol", "impact": 0.05}
-        ]
+        xai_data = []
+        actionable_advice = []
+        
+        if shap_explainer:
+            try:
+                explanation = shap_explainer.explain(input_features)
+                # Map explanation to the format expected by frontend/Java
+                # The 'feature_importances' list from explainer contains: {feature, value, shap_value, description}
+                # We can use this directly or adapt it.
+                
+                # Java expects: [{"feature": "Name", "impact": 0.12}, ...]
+                # We can add 'description' (advice) to this if the frontend supports it, 
+                # or send a separate 'advice' list.
+                
+                # Let's populate xaiData with the standard structure
+                for item in explanation['feature_importances']:
+                    xai_data.append({
+                        "feature": item['feature'], 
+                        "impact": item['shap_value'],
+                        "value": item['value'],
+                        "advice": item['description'] # Sending advice here
+                    })
+                
+                actionable_advice = explanation['actionable_advice']
+                
+            except Exception as e:
+                print(f"Error generating SHAP explanation: {e}")
+                import traceback
+                traceback.print_exc()
 
         return jsonify({
             "report": report_list,
-            "xaiData": xai_data
+            "xaiData": xai_data,
+            "advice": actionable_advice # Explicit separate advice list
         })
 
     except Exception as e:

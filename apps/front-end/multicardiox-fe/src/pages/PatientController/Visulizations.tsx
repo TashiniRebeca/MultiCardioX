@@ -58,6 +58,12 @@ const PatientVisualizations = () => {
     return saved ? (JSON.parse(saved) as ShapItem[]) : [];
   });
 
+  const [advice] = useState<string[]>(() => {
+      if (location.state?.advice) return location.state.advice as string[];
+      const saved = localStorage.getItem("latestPatientAdvice");
+      return saved ? (JSON.parse(saved) as string[]) : [];
+  });
+
   const handlePrint = () => {
     window.print();
   };
@@ -201,7 +207,7 @@ const PatientVisualizations = () => {
             </div>
 
             {/* RIGHT: TEXT EXPLANATION */}
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-col justify-center gap-6">
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                 <h4 className="font-bold mb-2 flex items-center gap-2">
                   <Info size={18} className="text-blue-500" /> Clinical
@@ -222,6 +228,23 @@ const PatientVisualizations = () => {
                   Sugar).
                 </p>
               </div>
+
+              {/* ACTIONABLE ADVICE */}
+              {advice && advice.length > 0 && (
+                 <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 shadow-sm">
+                    <h4 className="font-bold mb-3 flex items-center gap-2 text-[#005f87]">
+                       <CheckCircle size={18} className="text-[#00cba9]" /> Recommended Actions
+                    </h4>
+                    <ul className="space-y-2">
+                       {advice.map((tip, idx) => (
+                          <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
+                             <span className="text-[#00cba9] font-bold">•</span>
+                             {tip}
+                          </li>
+                       ))}
+                    </ul>
+                 </div>
+              )}
             </div>
           </div>
           <div className="bg-white/50 p-6 rounded-xl border border-[#005f87]/10 print:border-gray-300 print:bg-gray-50">
