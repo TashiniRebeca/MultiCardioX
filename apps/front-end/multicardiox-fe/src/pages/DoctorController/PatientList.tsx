@@ -1,6 +1,8 @@
 // import React from 'react';
 import Sidebar from "../../components/SideBar";
 import { Search, Filter, Eye } from "lucide-react";
+// import DoctorPatientAnalysis from "./DoctorPatientAnalysis";
+import { useNavigate } from "react-router-dom";
 
 const PatientList = () => {
   // Dummy data for prototype
@@ -52,6 +54,8 @@ const PatientList = () => {
     },
   ];
 
+  const navigate = useNavigate();
+
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans">
       <Sidebar />
@@ -67,12 +71,20 @@ const PatientList = () => {
         {/* --- NEW: QUICK ACCESS TO LATEST ANALYSIS --- */}
         <div className="bg-[#00cba9]/20 border border-[#00cba9] p-4 rounded-xl mb-8 flex justify-between items-center">
           <div>
-            <h3 className="font-bold text-white text-lg">Detailed Analysis Available</h3>
-            <p className="text-blue-100 text-sm">View SHAP explanations and risk assessment for the most recently processed patient.</p>
+            <h3 className="font-bold text-white text-lg">
+              Detailed Analysis Available
+            </h3>
+            <p className="text-blue-100 text-sm">
+              View SHAP explanations and risk assessment for the most recently
+              processed patient.
+            </p>
           </div>
-          <a href="/doctor/patient-analysis" className="bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-lg font-bold hover:bg-white transition cursor-pointer">
+          <button
+            onClick={() => navigate("/doctor/patient-analysis")}
+            className="bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-lg font-bold hover:bg-white transition cursor-pointer"
+          >
             View Latest Analysis →
-          </a>
+          </button>
         </div>
 
         {/* Search & Filter Bar */}
@@ -122,12 +134,13 @@ const PatientList = () => {
                   <td className="p-4">
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-bold 
-                      ${p.risk === "High"
+                      ${
+                        p.risk === "High"
                           ? "bg-red-100 text-red-600"
                           : p.risk === "Medium"
                             ? "bg-yellow-100 text-yellow-700"
                             : "bg-green-100 text-green-700"
-                        }`}
+                      }`}
                     >
                       {p.risk.toUpperCase()}
                     </span>
