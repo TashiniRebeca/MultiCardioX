@@ -18,9 +18,9 @@ public class PredictionService {
 
     public PredictionResponse getMultiLabelPrediction(PredictionRequest request) {
         try {
-            // Send patient data to Python model
-//            RestTemplate restTemplate = new RestTemplate();
             return restTemplate.postForObject(PYTHON_API_URL, request, PredictionResponse.class);
+        } catch (org.springframework.web.client.HttpStatusCodeException e) {
+            throw new RuntimeException("ML Model Service Error (" + e.getStatusCode() + "): " + e.getResponseBodyAsString());
         } catch (Exception e) {
             throw new RuntimeException("ML Model Service is unreachable: " + e.getMessage());
         }
