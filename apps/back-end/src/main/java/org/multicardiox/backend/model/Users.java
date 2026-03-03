@@ -1,8 +1,8 @@
-package org.multicardiox.backend.model;
-import jakarta.persistence.*;
+import lombok.Data;
 
 @Entity
 @Table(name = "users")
+@Data
 public class Users {
 
         @Id
@@ -15,7 +15,7 @@ public class Users {
         private String role; 
 
         // Default Constructor
-        public void User() {}
+        public Users() {}
 
         // Getters and Setters
         public Long getId() { return id; }
