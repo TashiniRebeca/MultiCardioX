@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../../config/config";
 import Sidebar from "../../components/SideBar";
 import {
   AlertTriangle,
@@ -32,6 +33,7 @@ type PredictionResult = {
   timestamp: string;
   inputData: string; // JSON string
   shapData: string; // JSON string
+  report: string; // JSON string
   advice: string; // JSON string
 };
 
@@ -63,7 +65,7 @@ const DoctorPatientAnalysis = () => {
       setLoading(true);
       // Fetch the absolute latest prediction from the DB
       const response = await fetch(
-        "http://localhost:8080/api/ai/predictions/latest",
+        `${API_BASE_URL}/api/ai/predictions/latest`,
       );
 
       if (!response.ok) {
@@ -81,30 +83,14 @@ const DoctorPatientAnalysis = () => {
       // Parse the JSON strings stored in DB
       const parsedInputs = JSON.parse(data.inputData);
       const parsedShap = JSON.parse(data.shapData);
+      const parsedReport = data.report ? JSON.parse(data.report) : [];
       const parsedAdvice = JSON.parse(data.advice);
-
-      // Use the inputData/shapData to reconstruct the report (or if we stored report in DB)
-      // Since we didn't explicitly store 'report' structure in PredictionResult entity,
-      // we might construct it from input or rely on what's available.
-      // WAIT: The previous 'report' was part of Python response but NOT saved to DB explicitly in my entity plan.
-      // Quick Fix: The 'shapData' and 'advice' are saved. The 'report' (disease probabilities)
-      // wasn't in the entity I created (Oversight).
-      // However, we can display the SHAP and Advice which is the core request.
-      // For now, let's just use empty report or Mock it, OR infer risk from the stored 'riskLevel'.
 
       setPatientId(data.patientId);
       setInputs(parsedInputs);
       setShapData(parsedShap);
       setAdvice(parsedAdvice);
-
-      // Temporary: Create a simple report based on the overall risk stored
-      setReport([
-        {
-          disease: "Cardiovascular Risk",
-          risk_level: data.riskLevel,
-          probability: data.riskLevel === "High" ? "High" : "Low",
-        },
-      ]);
+      setReport(parsedReport);
 
       setLoading(false);
     } catch (err) {

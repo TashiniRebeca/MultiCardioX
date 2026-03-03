@@ -26,18 +26,22 @@ public class PredictionResult {
     private String shapData; // JSON string of XAI data
 
     @Column(columnDefinition = "TEXT")
+    private String report; // JSON string of disease probabilities
+
+    @Column(columnDefinition = "TEXT")
     private String advice; // JSON string of actionable advice
     
     // Default Constructor
     public PredictionResult() {}
 
     // Constructor
-    public PredictionResult(String patientId, String riskLevel, String inputData, String shapData, String advice) {
+    public PredictionResult(String patientId, String riskLevel, String inputData, String shapData, String report, String advice) {
         this.patientId = patientId;
         this.riskLevel = riskLevel;
         this.timestamp = LocalDateTime.now();
         this.inputData = inputData;
         this.shapData = shapData;
+        this.report = report;
         this.advice = advice;
     }
 
@@ -59,6 +63,9 @@ public class PredictionResult {
 
     public String getShapData() { return shapData; }
     public void setShapData(String shapData) { this.shapData = shapData; }
+
+    public String getReport() { return report; }
+    public void setReport(String report) { this.report = report; }
     
     public String getAdvice() { return advice; }
     public void setAdvice(String advice) { this.advice = advice; }

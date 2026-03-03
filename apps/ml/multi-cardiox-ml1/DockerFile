@@ -25,5 +25,5 @@ RUN pip list
 COPY . .
 
 # 7. Start the application using Gunicorn (Standard for Flask)
-# Using the PORT provided by Railway
-CMD gunicorn app:app --bind 0.0.0.0:$PORT
+# Using port 7860 for Hugging Face
+CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:7860"]

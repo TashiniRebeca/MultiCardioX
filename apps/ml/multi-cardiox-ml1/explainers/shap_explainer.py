@@ -24,15 +24,28 @@ class TabularSHAPExplainer(BaseExplainer):
             return None
 
         advice_map = {
-            'HbA1c': "Your HbA1c levels are contributing to higher risk. Consider reducing sugar intake and monitoring blood sugar levels.",
-            'Glucose': "Elevated glucose levels are a risk factor. A low-glycemic diet and regular exercise can help.",
-            'Total_Cholesterol': "Cholesterol levels are high. Limit saturated fats and increase fiber intake.",
-            'Systolic_BP': "Systolic blood pressure is contributing to risk. Reduce sodium intake and manage stress.",
-            'Diastolic_BP': "Diastolic blood pressure is a factor. Regular cardiovascular exercise is recommended.",
-            'Heart_Rate': "Resting heart rate usage indicates risk. Consult a doctor about cardiovascular fitness.",
-            'BUN': "BUN levels suggest check-up on kidney function and hydration.",
-            'Creatinine': "Creatinine levels are a factor. Ensure potential kidney health monitoring.",
-            'Sodium': "Sodium levels contribute to risk. Monitor salt intake."
+            # Core lab markers
+            'HbA1c': "Your HbA1c levels are contributing to higher risk. Consider reducing sugar intake and monitoring blood sugar levels regularly.",
+            'Glucose': "Elevated glucose levels are a risk factor. A low-glycemic diet and regular exercise can help manage blood sugar.",
+            'Total_Cholesterol': "Cholesterol levels are high. Limit saturated fats, increase fiber intake, and consider a lipid panel follow-up.",
+            'Creatinine': "Creatinine levels are elevated, suggesting reduced kidney function. Ensure adequate hydration and monitor kidney health.",
+            'BUN': "Elevated BUN levels suggest impaired kidney function or dehydration. Increase water intake and consult a nephrologist.",
+            'Sodium': "Abnormal sodium levels contribute to cardiovascular risk. Monitor salt intake and maintain proper hydration.",
+            'Calcium': "Abnormal calcium levels can affect heart rhythm and bone health. Consult a doctor to assess parathyroid and vitamin D status.",
+            'Magnesium': "Low magnesium is associated with arrhythmias and hypertension. Consider magnesium-rich foods like nuts, seeds, and leafy greens.",
+            'Potassium': "Abnormal potassium levels can disrupt heart rhythm. Avoid excessive potassium supplements or depletion from diuretics without medical guidance.",
+            # Vitals
+            'Systolic_BP': "Systolic blood pressure is elevated. Reduce sodium intake, manage stress, and consider antihypertensive therapy if persistent.",
+            'Diastolic_BP': "Elevated diastolic blood pressure is a factor. Regular cardiovascular exercise and stress reduction are recommended.",
+            'Mean_BP': "Mean arterial pressure is elevated, indicating sustained cardiovascular strain. A comprehensive BP management plan is advised.",
+            'Heart_Rate': "Resting heart rate indicates cardiovascular stress. Consult a doctor about heart rate management and cardiovascular fitness.",
+            # Demographics
+            'anchor_age': "Age is a non-modifiable risk factor. Focus on managing controllable risk factors such as diet, exercise, and blood pressure.",
+            'gender': "Biological sex influences cardiovascular risk profiles. Ensure gender-specific screening guidelines are followed.",
+            # Derived interaction features
+            'BUN_Creatinine_Ratio': "An elevated BUN-to-Creatinine ratio suggests dehydration or pre-renal kidney stress. Increase fluid intake and monitor kidney function.",
+            'Age_Glucose_Load': "The combined effect of age and glucose levels is increasing your risk. Prioritize blood sugar control, especially as you age.",
+            'Cardiac_Workload': "High cardiac workload (heart rate × systolic BP) puts strain on the heart. Managing both blood pressure and heart rate is critical."
         }
         
         return advice_map.get(feature_name, f"The feature '{feature_name}' is contributing to the risk. Consult a healthcare provider.")

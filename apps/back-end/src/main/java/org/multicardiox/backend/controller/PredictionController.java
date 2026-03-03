@@ -54,6 +54,7 @@ public class PredictionController {
                 try {
                     String inputJson = objectMapper.writeValueAsString(request);
                     String shapJson = objectMapper.writeValueAsString(aiResponse.getXaiData());
+                    String reportJson = objectMapper.writeValueAsString(aiResponse.getReport());
                     String adviceJson = objectMapper.writeValueAsString(aiResponse.getAdvice());
                     
                     // Determine overall risk level (simple logic: if any High, then High, else if any Medium, etc.)
@@ -74,6 +75,7 @@ public class PredictionController {
                         overallRisk, 
                         inputJson, 
                         shapJson, 
+                        reportJson,
                         adviceJson
                     );
                     
