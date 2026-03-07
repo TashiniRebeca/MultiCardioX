@@ -26,7 +26,6 @@ const InputData = () => {
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
-
     e.preventDefault();
     console.log("Sending Data to AI:", formData);
     alert("Data submitted for AI Analysis! (We will connect this next)");
@@ -182,7 +181,7 @@ const InputData = () => {
               {/* Max Heart Rate */}
               <div>
                 <label className="block text-sm font-bold mb-1">
-                  Max Heart Rate
+                  Heart Rate
                 </label>
                 <input
                   type="number"
