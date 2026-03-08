@@ -59,10 +59,14 @@ public class PredictionController {
                     String adviceJson = objectMapper.writeValueAsString(aiResponse.getAdvice());
 
                     // Determine overall risk level
+                    // ML service returns strings like "High Risk" / "Medium Risk" / "Low Risk"
+                    // so we use contains() instead of equalsIgnoreCase() for a robust match
                     String overallRisk = "Low";
                     if (aiResponse.getReport() != null) {
-                        boolean hasHigh   = aiResponse.getReport().stream().anyMatch(r -> "High".equalsIgnoreCase(r.getRisk_level()));
-                        boolean hasMedium = aiResponse.getReport().stream().anyMatch(r -> "Medium".equalsIgnoreCase(r.getRisk_level()));
+                        boolean hasHigh = aiResponse.getReport().stream().anyMatch(r ->
+                                r.getRisk_level() != null && r.getRisk_level().toLowerCase().contains("high"));
+                        boolean hasMedium = aiResponse.getReport().stream().anyMatch(r ->
+                                r.getRisk_level() != null && r.getRisk_level().toLowerCase().contains("medium"));
                         if (hasHigh)        overallRisk = "High";
                         else if (hasMedium) overallRisk = "Medium";
                     }
