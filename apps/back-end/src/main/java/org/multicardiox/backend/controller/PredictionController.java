@@ -199,4 +199,25 @@ public class PredictionController {
         return result.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/my-latest/{username}
+    //  Patient's OWN latest prediction (for Visualizations page)
+    // ─────────────────────────────────────────────────────────────
+    @GetMapping("/predictions/my-latest/{username}")
+    public ResponseEntity<?> getMyLatestPrediction(@PathVariable String username) {
+        Optional<PredictionResult> result = predictionRepository.findTopByPatientNameOrderByTimestampDesc(username);
+        return result.map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/my-history/{username}
+    //  All of a patient's own predictions (for history view)
+    // ─────────────────────────────────────────────────────────────
+    @GetMapping("/predictions/my-history/{username}")
+    public ResponseEntity<?> getMyPredictionHistory(@PathVariable String username) {
+        List<PredictionResult> results = predictionRepository.findAllByPatientNameOrderByTimestampDesc(username);
+        return ResponseEntity.ok(results);
+    }
 }

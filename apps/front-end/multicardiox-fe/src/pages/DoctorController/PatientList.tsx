@@ -45,13 +45,33 @@ const formatDate = (ts: string) => {
 const getPrimaryCondition = (reportJson: string): string => {
   try {
     const items: ParsedReport[] = JSON.parse(reportJson);
-    const high = items.find((i) => i.risk_level?.toLowerCase() === "high");
-    const medium = items.find((i) => i.risk_level?.toLowerCase() === "medium");
+    // ML service returns "High Risk", "Medium Risk", etc. — use includes()
+    const high = items.find((i) => i.risk_level?.toLowerCase().includes("high"));
+    const medium = items.find((i) => i.risk_level?.toLowerCase().includes("medium"));
     return high?.disease ?? medium?.disease ?? items[0]?.disease ?? "—";
   } catch {
     return "—";
   }
 };
+
+/**
+ * Derive the ACTUAL overall risk from the report JSON items.
+ * This overrides the stored riskLevel column which may be wrong for old records
+ * (the column was saved with an equalsIgnoreCase bug before the fix).
+ */
+const getOverallRiskFromReport = (reportJson: string): string => {
+  try {
+    const items: ParsedReport[] = JSON.parse(reportJson);
+    const hasHigh = items.some((i) => i.risk_level?.toLowerCase().includes("high"));
+    const hasMedium = items.some((i) => i.risk_level?.toLowerCase().includes("medium"));
+    if (hasHigh) return "High";
+    if (hasMedium) return "Medium";
+    return "Low";
+  } catch {
+    return "Low";
+  }
+};
+
 
 const PatientList = () => {
   const navigate = useNavigate();
@@ -174,11 +194,16 @@ const PatientList = () => {
                     <td className="p-4 font-mono text-gray-500 text-sm">{p.patientId}</td>
                     <td className="p-4 text-gray-700">{getPrimaryCondition(p.report)}</td>
                     <td className="p-4">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${riskBadge(p.riskLevel)}`}
-                      >
-                        {p.riskLevel?.toUpperCase() ?? "—"}
-                      </span>
+                      {(() => {
+                        const risk = getOverallRiskFromReport(p.report);
+                        return (
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-bold ${riskBadge(risk)}`}
+                          >
+                            {risk.toUpperCase()}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="p-4 text-gray-500 text-sm">{formatDate(p.timestamp)}</td>
                     <td className="p-4 text-center">

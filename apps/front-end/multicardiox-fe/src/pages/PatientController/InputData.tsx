@@ -54,30 +54,14 @@ const InputData = () => {
 
       // 2. Handle the New Multi-Disease Report
       if (response.data.report) {
-        console.log("Saving to storage...");
-        localStorage.setItem(
-          "latestPatientReport",
-          JSON.stringify(response.data.report),
-        );
-        localStorage.setItem("latestPatientInputs", JSON.stringify(payload));
-        if (response.data.xaiData) {
-          localStorage.setItem(
-            "latestPatientShap",
-            JSON.stringify(response.data.xaiData),
-          );
-        }
-        if (response.data.advice) {
-          localStorage.setItem(
-            "latestPatientAdvice",
-            JSON.stringify(response.data.advice),
-          );
-        }
+        // Navigate directly to visualizations — pass data via state (no localStorage)
+        // The backend has already saved this to the DB under the patient's username
         navigate("/patient-visualizations", {
           state: {
             report: response.data.report,
             xaiData: response.data.xaiData,
             advice: response.data.advice,
-            inputs: formData, // Pass inputs too (for showing "Your Data")
+            inputs: payload,
           },
         });
       } else if (response.data.prediction) {

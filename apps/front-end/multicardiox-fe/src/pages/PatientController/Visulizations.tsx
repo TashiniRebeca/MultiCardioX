@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../../config/config";
 import PatientSidebar from "../../components/PatientSidebar";
 import {
   AlertTriangle,
@@ -7,6 +8,9 @@ import {
   Activity,
   Printer,
   Info,
+  Loader2,
+  ChevronDown,
+  Clock,
 } from "lucide-react";
 import {
   BarChart,
@@ -33,62 +37,170 @@ type ShapItem = {
   [key: string]: unknown;
 };
 
+type PredictionRecord = {
+  id: number;
+  patientId: string;
+  patientName: string;
+  riskLevel: string;
+  timestamp: string;
+  inputData: string;
+  shapData: string;
+  report: string;
+  advice: string;
+};
+
+const formatDate = (ts: string) => {
+  try {
+    return new Date(ts).toLocaleString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return ts;
+  }
+};
+
 const PatientVisualizations = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // ✅ 1. LAZY LOAD DATA (Fixes the "No Records" bug)
-  const [report] = useState<ReportItem[]>(() => {
-    if (location.state?.report) return location.state.report as ReportItem[];
-    const saved = localStorage.getItem("latestPatientReport");
-    return saved ? (JSON.parse(saved) as ReportItem[]) : [];
-  });
+  const username = localStorage.getItem("username") ?? "";
 
-  const [inputs] = useState<PatientInputs | null>(() => {
-    if (location.state?.inputs) return location.state.inputs as PatientInputs;
-    const saved = localStorage.getItem("latestPatientInputs");
-    return saved ? (JSON.parse(saved) as PatientInputs) : null;
-  });
+  // ── State ──────────────────────────────────────────────────────
+  const [history, setHistory] = useState<PredictionRecord[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const [shapData] = useState<ShapItem[]>(() => {
-    // If passed via navigation
-    if (location.state?.xaiData) return location.state.xaiData as ShapItem[];
-    // If saved in storage
-    const saved = localStorage.getItem("latestPatientShap");
-    return saved ? (JSON.parse(saved) as ShapItem[]) : [];
-  });
+  const [report, setReport] = useState<ReportItem[]>([]);
+  const [inputs, setInputs] = useState<PatientInputs | null>(null);
+  const [shapData, setShapData] = useState<ShapItem[]>([]);
+  const [advice, setAdvice] = useState<string[]>([]);
 
-  const [advice] = useState<string[]>(() => {
-      if (location.state?.advice) return location.state.advice as string[];
-      const saved = localStorage.getItem("latestPatientAdvice");
-      return saved ? (JSON.parse(saved) as string[]) : [];
-  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
 
-  const handlePrint = () => {
-    window.print();
+  // ── On mount: if coming straight from InputData via navigation state,
+  //   use that (fastest path). Either way, also load history from DB.
+  useEffect(() => {
+    if (location.state?.report) {
+      // Fresh submission — data passed directly via navigation
+      loadFromState(location.state);
+    }
+    fetchHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const loadFromState = (state: {
+    report: ReportItem[];
+    xaiData: ShapItem[];
+    advice: string[];
+    inputs: PatientInputs;
+  }) => {
+    setReport(state.report ?? []);
+    setShapData(state.xaiData ?? []);
+    setAdvice(state.advice ?? []);
+    setInputs(state.inputs ?? null);
+    setLoading(false);
   };
 
-  // Empty State
-  if (!report || report.length === 0) {
+  const fetchHistory = async () => {
+    if (!username) {
+      if (!location.state?.report) {
+        setError("You are not logged in. Please log in to view your results.");
+        setLoading(false);
+      }
+      return;
+    }
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/api/ai/predictions/my-history/${encodeURIComponent(username)}`
+      );
+      if (!res.ok) throw new Error("Failed to load history");
+      const data: PredictionRecord[] = await res.json();
+      setHistory(data);
+
+      // If we were NOT given fresh data via navigation state, load the most recent from DB
+      if (!location.state?.report) {
+        if (data.length === 0) {
+          setLoading(false);
+          return; // No records yet — show empty state
+        }
+        loadRecord(data[0]); // Newest first
+        setSelectedId(data[0].id);
+      }
+    } catch (err) {
+      console.error(err);
+      if (!location.state?.report) {
+        setError("Could not load your health records from the server.");
+        setLoading(false);
+      }
+    }
+  };
+
+  const loadRecord = (record: PredictionRecord) => {
+    try {
+      setReport(record.report ? JSON.parse(record.report) : []);
+      setShapData(record.shapData ? JSON.parse(record.shapData) : []);
+      setAdvice(record.advice ? JSON.parse(record.advice) : []);
+      setInputs(record.inputData ? JSON.parse(record.inputData) : null);
+      setSelectedId(record.id);
+      setShowHistory(false);
+      setLoading(false);
+    } catch {
+      setError("Could not parse the health record data.");
+      setLoading(false);
+    }
+  };
+
+  const handlePrint = () => window.print();
+
+  // ── Loading ────────────────────────────────────────────────────
+  if (loading) {
     return (
       <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
         <PatientSidebar />
-        <div className="flex-1 ml-64 flex flex-col items-center justify-center">
-          <h2 className="text-2xl font-bold mb-4">No Health Records Found</h2>
+        <div className="flex-1 ml-64 flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="animate-spin h-12 w-12 mx-auto mb-4 text-[#00cba9]" />
+            <h2 className="text-xl font-bold">Loading your health records...</h2>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Error / Empty ──────────────────────────────────────────────
+  if (error || !report || report.length === 0) {
+    return (
+      <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
+        <PatientSidebar />
+        <div className="flex-1 ml-64 flex flex-col items-center justify-center gap-4 text-center p-8">
+          <Activity className="h-16 w-16 text-[#00cba9] opacity-60" />
+          <h2 className="text-2xl font-bold">
+            {error ?? "No Health Records Found"}
+          </h2>
+          <p className="text-blue-200 max-w-md">
+            {error
+              ? ""
+              : "You haven't submitted any health data yet. Submit your first analysis to see your personalised results here."}
+          </p>
           <button
             onClick={() => navigate("/input-data")}
-            className="bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-full font-bold shadow-lg hover:bg-white transition"
+            className="mt-2 bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-full font-bold shadow-lg hover:bg-white transition"
           >
-            Generate Your First Report
+            Submit Health Data
           </button>
         </div>
       </div>
     );
   }
 
+  // ── Main View ──────────────────────────────────────────────────
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">
-      {/* Hide Sidebar when printing */}
       <div className="print:hidden">
         <PatientSidebar />
       </div>
@@ -96,37 +208,80 @@ const PatientVisualizations = () => {
       <main className="flex-1 ml-64 p-8 md:p-12 print:ml-0 print:p-8 print:bg-white print:text-black">
         <header className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold mb-2 print:text-[#005f87]">
+            <h1 className="text-3xl font-bold mb-1 print:text-[#005f87]">
               Health Analysis Results
             </h1>
             <p className="text-blue-200 print:text-gray-500">
-              AI-Powered Risk Assessment & Explanations
+              AI-Powered Risk Assessment &amp; Explanations
             </p>
           </div>
 
-          {/* HIDE BUTTON IN PDF */}
-          <button
-            onClick={handlePrint}
-            className="print:hidden flex items-center gap-2 bg-[#FFFDD0] text-[#005f87] px-5 py-3 rounded-xl font-bold hover:bg-white transition shadow-lg cursor-pointer"
-          >
-            <Printer size={20} /> Print / Save as PDF
-          </button>
+          <div className="flex items-center gap-3 print:hidden">
+            {/* History picker */}
+            {history.length > 1 && (
+              <div className="relative">
+                <button
+                  onClick={() => setShowHistory((v) => !v)}
+                  className="flex items-center gap-2 bg-white/10 border border-white/20 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-white/20 transition"
+                >
+                  <Clock size={16} />
+                  Past Results ({history.length})
+                  <ChevronDown size={14} />
+                </button>
+
+                {showHistory && (
+                  <div className="absolute right-0 top-full mt-2 bg-white text-[#005f87] rounded-2xl shadow-2xl z-50 w-72 overflow-hidden border border-gray-100">
+                    <p className="px-4 py-3 text-xs font-bold uppercase text-gray-400 border-b">
+                      Your Submission History
+                    </p>
+                    <ul className="max-h-72 overflow-y-auto">
+                      {history.map((rec) => (
+                        <li key={rec.id}>
+                          <button
+                            onClick={() => loadRecord(rec)}
+                            className={`w-full text-left px-4 py-3 hover:bg-blue-50 transition flex justify-between items-center ${selectedId === rec.id ? "bg-blue-50 font-bold" : ""}`}
+                          >
+                            <span className="text-sm">{formatDate(rec.timestamp)}</span>
+                            <span
+                              className={`text-xs px-2 py-0.5 rounded-full font-bold ${rec.riskLevel?.toLowerCase() === "high"
+                                  ? "bg-red-100 text-red-600"
+                                  : rec.riskLevel?.toLowerCase() === "medium"
+                                    ? "bg-yellow-100 text-yellow-700"
+                                    : "bg-green-100 text-green-700"
+                                }`}
+                            >
+                              {rec.riskLevel?.toUpperCase() ?? "—"}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              onClick={handlePrint}
+              className="flex items-center gap-2 bg-[#FFFDD0] text-[#005f87] px-5 py-3 rounded-xl font-bold hover:bg-white transition shadow-lg cursor-pointer"
+            >
+              <Printer size={20} /> Print / Save as PDF
+            </button>
+          </div>
         </header>
 
         {/* --- RISK CARDS --- */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 print:grid-cols-2">
           {report.map((item: ReportItem, index: number) => {
-            const isHigh = item.risk_level.includes("High");
-            const isMedium = item.risk_level.includes("Medium");
+            const isHigh = item.risk_level?.includes("High");
+            const isMedium = item.risk_level?.includes("Medium");
 
-            // SCREEN COLORS (Glassmorphism)
             const screenClasses = isHigh
               ? "bg-red-500/20 border-red-500/50 text-red-100"
               : isMedium
                 ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-100"
                 : "bg-green-500/20 border-green-500/50 text-green-100";
 
-            // PRINT COLORS (High Contrast for Paper/PDF)
             const printClasses = isHigh
               ? "print:bg-red-50 print:border-red-600 print:text-red-900"
               : isMedium
@@ -160,22 +315,21 @@ const PatientVisualizations = () => {
         {/* --- SHAP SECTION --- */}
         <div className="bg-[#FFFDD0] text-[#005f87] p-8 rounded-2xl shadow-xl print:bg-white print:border print:border-gray-300 print:shadow-none break-inside-avoid">
           <h3 className="text-2xl font-bold mb-6 flex items-center gap-2">
-            <Activity className="text-[#00cba9] print:text-[#005f87]" /> Why did
-            the AI predict this? (SHAP Analysis)
+            <Activity className="text-[#00cba9] print:text-[#005f87]" /> Why
+            did the AI predict this? (SHAP Analysis)
           </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {/* LEFT: THE CHART */}
+            {/* LEFT: Chart */}
             <div className="h-64 bg-white/50 rounded-xl p-4 border border-gray-200">
               <h4 className="font-bold mb-4 text-sm opacity-70 uppercase tracking-wide">
                 Feature Impact Analysis
               </h4>
-
               {shapData && shapData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     layout="vertical"
-                    data={shapData} //location.state?.xaiData || []
+                    data={shapData}
                     margin={{ left: 20 }}
                   >
                     <XAxis type="number" hide />
@@ -206,7 +360,7 @@ const PatientVisualizations = () => {
               )}
             </div>
 
-            {/* RIGHT: TEXT EXPLANATION */}
+            {/* RIGHT: Text */}
             <div className="flex flex-col justify-center gap-6">
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                 <h4 className="font-bold mb-2 flex items-center gap-2">
@@ -221,40 +375,43 @@ const PatientVisualizations = () => {
                   <span className="text-red-500 font-bold">Red Bars</span>{" "}
                   indicate factors increasing risk (e.g., High BP, Cholesterol).
                   <br />
-                  <span className="text-green-500 font-bold">
-                    Green Bars
-                  </span>{" "}
-                  indicate factors lowering risk (e.g., Younger Age, Normal
-                  Sugar).
+                  <span className="text-green-500 font-bold">Green Bars</span>{" "}
+                  indicate factors lowering risk (e.g., Younger Age, Normal Sugar).
                 </p>
               </div>
 
-              {/* ACTIONABLE ADVICE */}
               {advice && advice.length > 0 && (
-                 <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 shadow-sm">
-                    <h4 className="font-bold mb-3 flex items-center gap-2 text-[#005f87]">
-                       <CheckCircle size={18} className="text-[#00cba9]" /> Recommended Actions
-                    </h4>
-                    <ul className="space-y-2">
-                       {advice.map((tip, idx) => (
-                          <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
-                             <span className="text-[#00cba9] font-bold">•</span>
-                             {tip}
-                          </li>
-                       ))}
-                    </ul>
-                 </div>
+                <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 shadow-sm">
+                  <h4 className="font-bold mb-3 flex items-center gap-2 text-[#005f87]">
+                    <CheckCircle size={18} className="text-[#00cba9]" />{" "}
+                    Recommended Actions
+                  </h4>
+                  <ul className="space-y-2">
+                    {advice.map((tip, idx) => (
+                      <li
+                        key={idx}
+                        className="text-sm text-gray-700 flex items-start gap-2"
+                      >
+                        <span className="text-[#00cba9] font-bold">•</span>
+                        {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
           </div>
-          <div className="bg-white/50 p-6 rounded-xl border border-[#005f87]/10 print:border-gray-300 print:bg-gray-50">
+
+          {/* Vitals Summary */}
+          <div className="mt-8 bg-white/50 p-6 rounded-xl border border-[#005f87]/10 print:border-gray-300 print:bg-gray-50">
             <h4 className="font-bold mb-4 text-[#005f87]">
               Patient Vitals Summary:
             </h4>
             <ul className="grid grid-cols-2 gap-4 text-sm font-medium opacity-90">
               {inputs &&
-                Object.entries(inputs).map(
-                  ([key, val]: [string, string | number | boolean]) => (
+                Object.entries(inputs)
+                  .filter(([key]) => key !== "patientUsername") // hide internal field
+                  .map(([key, val]: [string, string | number | boolean]) => (
                     <li
                       key={key}
                       className="border-b border-gray-200 pb-2 flex justify-between"
@@ -262,10 +419,9 @@ const PatientVisualizations = () => {
                       <span className="uppercase text-gray-500 text-xs">
                         {key}
                       </span>
-                      <span className="text-lg font-bold">{val}</span>
+                      <span className="text-lg font-bold">{String(val)}</span>
                     </li>
-                  ),
-                )}
+                  ))}
             </ul>
           </div>
 

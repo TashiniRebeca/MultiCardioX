@@ -18,4 +18,11 @@ public interface PredictionRepository extends JpaRepository<PredictionResult, Lo
 
     // Count by risk level (case-insensitive) — for analytics stats
     long countByRiskLevelIgnoreCase(String riskLevel);
+
+    // Find the most recent prediction for a specific patient USERNAME (for patient's own visualizations)
+    Optional<PredictionResult> findTopByPatientNameOrderByTimestampDesc(String patientName);
+
+    // Find ALL predictions for a specific patient USERNAME (history)
+    List<PredictionResult> findAllByPatientNameOrderByTimestampDesc(String patientName);
 }
+
