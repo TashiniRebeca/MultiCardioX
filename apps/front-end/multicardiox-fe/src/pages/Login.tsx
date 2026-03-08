@@ -36,10 +36,12 @@ const Login = () => {
       console.log("Backend Response:", response.data);
 
       if (response.data.role === "DOCTOR") {
-        alert("Login Successful! Welcome, Doctor.");
+        localStorage.setItem("username", formData.username);
+        localStorage.setItem("userRole", "DOCTOR");
         navigate("/doctor-dashboard"); // Redirect to Doctor Dashboard
       } else {
-        alert("Login Successful! Welcome, Patient.");
+        localStorage.setItem("username", formData.username);
+        localStorage.setItem("userRole", "PATIENT");
         navigate("/patient-dashboard"); // Redirect to Patient Dashboard
       }
     } catch (err) {

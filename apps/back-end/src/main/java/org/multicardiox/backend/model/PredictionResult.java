@@ -13,9 +13,11 @@ public class PredictionResult {
 
     private String patientId;
 
+    private String patientName; // Display name / username of the patient
+
     // We store risk level as a comma-separated string if multiple diseases
     // Or just "High/Medium/Low" based on the highest risk found
-    private String riskLevel; 
+    private String riskLevel;
 
     private LocalDateTime timestamp;
 
@@ -34,9 +36,10 @@ public class PredictionResult {
     // Default Constructor
     public PredictionResult() {}
 
-    // Constructor
-    public PredictionResult(String patientId, String riskLevel, String inputData, String shapData, String report, String advice) {
+    // Constructor (with patientName)
+    public PredictionResult(String patientId, String patientName, String riskLevel, String inputData, String shapData, String report, String advice) {
         this.patientId = patientId;
+        this.patientName = patientName;
         this.riskLevel = riskLevel;
         this.timestamp = LocalDateTime.now();
         this.inputData = inputData;
@@ -51,6 +54,9 @@ public class PredictionResult {
 
     public String getPatientId() { return patientId; }
     public void setPatientId(String patientId) { this.patientId = patientId; }
+
+    public String getPatientName() { return patientName; }
+    public void setPatientName(String patientName) { this.patientName = patientName; }
     
     public String getRiskLevel() { return riskLevel; }
     public void setRiskLevel(String riskLevel) { this.riskLevel = riskLevel; }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { API_BASE_URL } from "../../config/config";
 import Sidebar from "../../components/SideBar";
 import {
@@ -29,6 +29,7 @@ type ReportItem = {
 type PredictionResult = {
   id: number;
   patientId: string;
+  patientName: string;
   riskLevel: string;
   timestamp: string;
   inputData: string; // JSON string
@@ -46,6 +47,9 @@ type ClinicalInputs = Record<string, string | number | boolean>;
 
 const DoctorPatientAnalysis = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const predictionId = searchParams.get("id"); // ?id=123 passed from PatientList
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,23 +58,27 @@ const DoctorPatientAnalysis = () => {
   const [shapData, setShapData] = useState<ShapEntry[]>([]);
   const [advice, setAdvice] = useState<string[]>([]);
   const [patientId, setPatientId] = useState<string>("");
+  const [patientName, setPatientName] = useState<string>("");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
-    fetchLatestAnalysis();
-  }, []);
+    fetchAnalysis();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [predictionId]);
 
-  const fetchLatestAnalysis = async () => {
+  const fetchAnalysis = async () => {
     try {
       setLoading(true);
-      // Fetch the absolute latest prediction from the DB
-      const response = await fetch(
-        `${API_BASE_URL}/api/ai/predictions/latest`,
-      );
+
+      // Use specific ID endpoint if available, otherwise fall back to latest
+      const url = predictionId
+        ? `${API_BASE_URL}/api/ai/predictions/${predictionId}`
+        : `${API_BASE_URL}/api/ai/predictions/latest`;
+
+      const response = await fetch(url);
 
       if (!response.ok) {
         if (response.status === 404) {
-          setError("No patient records found.");
+          setError("No patient record found.");
         } else {
           setError("Failed to fetch analysis data.");
         }
@@ -80,13 +88,13 @@ const DoctorPatientAnalysis = () => {
 
       const data: PredictionResult = await response.json();
 
-      // Parse the JSON strings stored in DB
       const parsedInputs = JSON.parse(data.inputData);
       const parsedShap = JSON.parse(data.shapData);
       const parsedReport = data.report ? JSON.parse(data.report) : [];
       const parsedAdvice = JSON.parse(data.advice);
 
       setPatientId(data.patientId);
+      setPatientName(data.patientName ?? "");
       setInputs(parsedInputs);
       setShapData(parsedShap);
       setAdvice(parsedAdvice);
@@ -99,6 +107,7 @@ const DoctorPatientAnalysis = () => {
       setLoading(false);
     }
   };
+
 
   const handlePrint = () => {
     window.print();
@@ -155,7 +164,15 @@ const DoctorPatientAnalysis = () => {
               Patient Risk Analysis
             </h1>
             <p className="text-blue-200 print:text-gray-500">
-              Patient ID:{" "}
+              {patientName && (
+                <>
+                  Patient:{" "}
+                  <span className="font-bold text-white print:text-black mr-3">
+                    {patientName}
+                  </span>
+                </>
+              )}
+              ID:{" "}
               <span className="font-mono font-bold text-white print:text-black">
                 {patientId}
               </span>

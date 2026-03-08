@@ -12,4 +12,5 @@ public class PredictionRequest {
     private String fbs;        // Fasting Blood Sugar
     private int thalach;       // Max Heart Rate
     private String exang;      // Exercise Induced Angina
+    private String patientUsername; // Optional: username of the patient submitting data
 }

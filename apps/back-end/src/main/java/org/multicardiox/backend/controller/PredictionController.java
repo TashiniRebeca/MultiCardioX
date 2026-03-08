@@ -1,6 +1,8 @@
 package org.multicardiox.backend.controller;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.multicardiox.backend.dto.PatientAnalyticsDTO;
 import org.multicardiox.backend.dto.PredictionRequest;
 import org.multicardiox.backend.dto.PredictionResponse;
 import org.multicardiox.backend.model.PredictionResult;
@@ -11,9 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/ai")
@@ -31,63 +32,62 @@ public class PredictionController {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    // ─────────────────────────────────────────────────────────────
+    //  POST /api/ai/predict  –  Run ML pipeline and save to DB
+    // ─────────────────────────────────────────────────────────────
     @PostMapping("/predict")
     public ResponseEntity<?> getPrediction(@RequestBody PredictionRequest request) {
 
         System.out.println("⚡ Java received structured data for patient: " + request.getAge());
 
         try {
-            // 1. Call the service (which talks to Python app.py)
             PredictionResponse aiResponse = predictionService.getMultiLabelPrediction(request);
 
             if (aiResponse == null) {
                 return ResponseEntity.status(500).body(Map.of("error", "AI Service returned empty response"));
             }
 
-            // 2. Format XAI data (optional, currently passed as-is)
-            // List<Map<String, Object>> formattedXai = xaiService.formatXaiData(aiResponse.getXaiData());
+            System.out.println("✅ AI Response Processed: " +
+                    (aiResponse.getReport() != null ? aiResponse.getReport().size() : 0) + " diseases detected.");
 
-            System.out.println("✅ AI Response Processed: " + (aiResponse.getReport() != null ? aiResponse.getReport().size() : 0) + " diseases detected.");
-            
-            // 3. Save to Database
+            // Save to DB
             if (predictionRepository != null) {
                 try {
-                    String inputJson = objectMapper.writeValueAsString(request);
-                    String shapJson = objectMapper.writeValueAsString(aiResponse.getXaiData());
+                    String inputJson  = objectMapper.writeValueAsString(request);
+                    String shapJson   = objectMapper.writeValueAsString(aiResponse.getXaiData());
                     String reportJson = objectMapper.writeValueAsString(aiResponse.getReport());
                     String adviceJson = objectMapper.writeValueAsString(aiResponse.getAdvice());
-                    
-                    // Determine overall risk level (simple logic: if any High, then High, else if any Medium, etc.)
-                    String overallRisk = "Low"; 
+
+                    // Determine overall risk level
+                    String overallRisk = "Low";
                     if (aiResponse.getReport() != null) {
-                        boolean hasHigh = aiResponse.getReport().stream().anyMatch(r -> "High".equalsIgnoreCase(r.getRisk_level()));
+                        boolean hasHigh   = aiResponse.getReport().stream().anyMatch(r -> "High".equalsIgnoreCase(r.getRisk_level()));
                         boolean hasMedium = aiResponse.getReport().stream().anyMatch(r -> "Medium".equalsIgnoreCase(r.getRisk_level()));
-                        if (hasHigh) overallRisk = "High";
+                        if (hasHigh)        overallRisk = "High";
                         else if (hasMedium) overallRisk = "Medium";
                     }
 
-                    // Use a temporary Patient ID since we don't have Auth context for patient login yet
-                    // In a real app, get this from the session or the request
-                    String patientId = "P-" + (System.currentTimeMillis() % 10000); 
+                    // Use the username passed from the frontend, or fall back to a generated token
+                    String patientUsername = (request.getPatientUsername() != null && !request.getPatientUsername().isBlank())
+                            ? request.getPatientUsername()
+                            : "Patient";
+                    String patientId = "P-" + (System.currentTimeMillis() % 10000);
 
                     PredictionResult result = new PredictionResult(
-                        patientId, 
-                        overallRisk, 
-                        inputJson, 
-                        shapJson, 
-                        reportJson,
-                        adviceJson
+                            patientId,
+                            patientUsername,
+                            overallRisk,
+                            inputJson,
+                            shapJson,
+                            reportJson,
+                            adviceJson
                     );
-                    
+
                     PredictionResult saved = predictionRepository.save(result);
-                    System.out.println("💾 Saved Prediction to DB with ID: " + saved.getId() + " for Patient: " + patientId);
-                    
-                    // Attach the generated ID to the response so frontend can query it
-                    // We can add a field to PredictionResponse or just rely on 'latest' endpoint
-                
+                    System.out.println("💾 Saved to DB [id=" + saved.getId() + "] for patient: " + patientUsername);
+
                 } catch (Exception dbEx) {
                     System.err.println("⚠️ Failed to save to DB: " + dbEx.getMessage());
-                    // Don't fail the request just because DB save failed
                 }
             }
 
@@ -102,6 +102,83 @@ public class PredictionController {
         }
     }
 
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/stats  –  Aggregate analytics data
+    // ─────────────────────────────────────────────────────────────
+    @GetMapping("/predictions/stats")
+    public ResponseEntity<?> getAnalyticsStats() {
+        try {
+            long total  = predictionRepository.count();
+            long high   = predictionRepository.countByRiskLevelIgnoreCase("High");
+            long medium = predictionRepository.countByRiskLevelIgnoreCase("Medium");
+            long low    = predictionRepository.countByRiskLevelIgnoreCase("Low");
+
+            // Build comorbidity map: parse each prediction's report and count disease occurrences
+            Map<String, Integer> comorbidities = new LinkedHashMap<>();
+            List<PredictionResult> all = predictionRepository.findAllByOrderByTimestampDesc();
+
+            for (PredictionResult pr : all) {
+                if (pr.getReport() == null || pr.getReport().isBlank()) continue;
+                try {
+                    List<Map<String, Object>> reportItems = objectMapper.readValue(
+                            pr.getReport(), new TypeReference<>() {});
+                    for (Map<String, Object> item : reportItems) {
+                        String disease   = (String) item.get("disease");
+                        String riskLevel = (String) item.get("risk_level");
+                        // Count diseases flagged as High or Medium
+                        if (disease != null && riskLevel != null &&
+                                (riskLevel.equalsIgnoreCase("High") || riskLevel.equalsIgnoreCase("Medium"))) {
+                            comorbidities.merge(disease, 1, Integer::sum);
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+
+            // Sort by occurrence count descending, keep top 6
+            Map<String, Integer> topComorbidities = comorbidities.entrySet().stream()
+                    .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .limit(6)
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            Map.Entry::getValue,
+                            (e1, e2) -> e1,
+                            LinkedHashMap::new
+                    ));
+
+            PatientAnalyticsDTO dto = new PatientAnalyticsDTO(total, high, medium, low, topComorbidities);
+            return ResponseEntity.ok(dto);
+
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("error", "Failed to compute stats", "details", e.getMessage()));
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/all  –  All records for Patient List
+    // ─────────────────────────────────────────────────────────────
+    @GetMapping("/predictions/all")
+    public ResponseEntity<?> getAllPredictions() {
+        try {
+            List<PredictionResult> results = predictionRepository.findAllByOrderByTimestampDesc();
+            return ResponseEntity.ok(results);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("error", "Failed to fetch predictions"));
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/{id}  –  Single prediction by DB ID
+    // ─────────────────────────────────────────────────────────────
+    @GetMapping("/predictions/{id}")
+    public ResponseEntity<?> getPredictionById(@PathVariable Long id) {
+        return predictionRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/{patientId}/latest (kept for compat)
+    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/{patientId}/latest")
     public ResponseEntity<?> getLatestPrediction(@PathVariable String patientId) {
         Optional<PredictionResult> result = predictionRepository.findTopByPatientIdOrderByTimestampDesc(patientId);
@@ -109,6 +186,9 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // ─────────────────────────────────────────────────────────────
+    //  GET /api/ai/predictions/latest  –  Global latest
+    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/latest")
     public ResponseEntity<?> getGlobalLatestPrediction() {
         Optional<PredictionResult> result = predictionRepository.findTopByOrderByTimestampDesc();

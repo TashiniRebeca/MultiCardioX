@@ -39,6 +39,7 @@ const InputData = () => {
       fbs: formData.fbs,
       thalach: parseInt(formData.thalach),
       exang: formData.exang,
+      patientUsername: localStorage.getItem("username") ?? "Patient", // Include username for doctor view
     };
 
     try {

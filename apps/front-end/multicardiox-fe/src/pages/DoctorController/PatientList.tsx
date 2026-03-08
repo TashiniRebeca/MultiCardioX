@@ -1,60 +1,92 @@
-// import React from 'react';
+import { useState, useEffect } from "react";
 import Sidebar from "../../components/SideBar";
-import { Search, Filter, Eye } from "lucide-react";
-// import DoctorPatientAnalysis from "./DoctorPatientAnalysis";
+import { Search, Filter, Eye, Loader2, AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../../config/config";
+
+type PatientRecord = {
+  id: number;
+  patientId: string;
+  patientName: string;
+  riskLevel: string;
+  timestamp: string;
+  report: string; // JSON string – we parse for condition name
+};
+
+type ParsedReport = {
+  disease: string;
+  risk_level: string;
+};
+
+const riskBadge = (risk: string) => {
+  switch (risk?.toLowerCase()) {
+    case "high":
+      return "bg-red-100 text-red-600";
+    case "medium":
+      return "bg-yellow-100 text-yellow-700";
+    default:
+      return "bg-green-100 text-green-700";
+  }
+};
+
+const formatDate = (ts: string) => {
+  try {
+    return new Date(ts).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return ts;
+  }
+};
+
+/** Parse the report JSON string to get the primary (highest risk) condition name */
+const getPrimaryCondition = (reportJson: string): string => {
+  try {
+    const items: ParsedReport[] = JSON.parse(reportJson);
+    const high = items.find((i) => i.risk_level?.toLowerCase() === "high");
+    const medium = items.find((i) => i.risk_level?.toLowerCase() === "medium");
+    return high?.disease ?? medium?.disease ?? items[0]?.disease ?? "—";
+  } catch {
+    return "—";
+  }
+};
 
 const PatientList = () => {
-  // Dummy data for prototype
-  const patients = [
-    {
-      id: "P-1024",
-      name: "Sarah Jenkins",
-      age: 45,
-      gender: "Female",
-      risk: "High",
-      condition: "Hypertension",
-      date: "2024-01-20",
-    },
-    {
-      id: "P-1025",
-      name: "Michael Ross",
-      age: 52,
-      gender: "Male",
-      risk: "Medium",
-      condition: "Arrhythmia",
-      date: "2024-01-19",
-    },
-    {
-      id: "P-1026",
-      name: "Emily Blunt",
-      age: 38,
-      gender: "Female",
-      risk: "Low",
-      condition: "Healthy",
-      date: "2024-01-18",
-    },
-    {
-      id: "P-1027",
-      name: "David Goggins",
-      age: 41,
-      gender: "Male",
-      risk: "High",
-      condition: "CAD",
-      date: "2024-01-15",
-    },
-    {
-      id: "P-1028",
-      name: "Jessica Pearson",
-      age: 50,
-      gender: "Female",
-      risk: "Medium",
-      condition: "Elevated BP",
-      date: "2024-01-12",
-    },
-  ];
-
   const navigate = useNavigate();
+  const [patients, setPatients] = useState<PatientRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetchPatients();
+  }, []);
+
+  const fetchPatients = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE_URL}/api/ai/predictions/all`);
+      if (!res.ok) throw new Error("Failed to fetch patient list");
+      const data: PatientRecord[] = await res.json();
+      setPatients(data);
+    } catch (err) {
+      console.error(err);
+      setError("Could not load patient records from the server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = patients.filter((p) => {
+    const term = search.toLowerCase();
+    return (
+      p.patientName?.toLowerCase().includes(term) ||
+      p.patientId?.toLowerCase().includes(term) ||
+      p.riskLevel?.toLowerCase().includes(term)
+    );
+  });
 
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans">
@@ -63,20 +95,14 @@ const PatientList = () => {
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-white">Patient Registry</h1>
-          <button className="bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-full font-bold shadow-lg hover:bg-white transition">
-            + Add New Patient
-          </button>
         </div>
 
-        {/* --- NEW: QUICK ACCESS TO LATEST ANALYSIS --- */}
+        {/* Quick Access Banner */}
         <div className="bg-[#00cba9]/20 border border-[#00cba9] p-4 rounded-xl mb-8 flex justify-between items-center">
           <div>
-            <h3 className="font-bold text-white text-lg">
-              Detailed Analysis Available
-            </h3>
+            <h3 className="font-bold text-white text-lg">Detailed Analysis Available</h3>
             <p className="text-blue-100 text-sm">
-              View SHAP explanations and risk assessment for the most recently
-              processed patient.
+              View SHAP explanations and risk assessment for the most recently processed patient.
             </p>
           </div>
           <button
@@ -90,13 +116,12 @@ const PatientList = () => {
         {/* Search & Filter Bar */}
         <div className="bg-[#FFFDD0] p-4 rounded-xl shadow-md mb-6 flex gap-4">
           <div className="relative flex-1">
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-              size={18}
-            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
               type="text"
-              placeholder="Search by name or ID..."
+              placeholder="Search by username, ID, or risk level..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-10 w-full py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-[#005f87]"
             />
           </div>
@@ -105,56 +130,73 @@ const PatientList = () => {
           </button>
         </div>
 
-        {/* Patients Table */}
+        {/* Table */}
         <div className="bg-white rounded-2xl overflow-hidden shadow-xl">
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-gray-100 text-[#005f87]">
-              <tr>
-                <th className="p-4 font-bold border-b">Patient ID</th>
-                <th className="p-4 font-bold border-b">Name</th>
-                <th className="p-4 font-bold border-b">Age/Gender</th>
-                <th className="p-4 font-bold border-b">Diagnosis</th>
-                <th className="p-4 font-bold border-b">Risk Level</th>
-                <th className="p-4 font-bold border-b">Last Visit</th>
-                <th className="p-4 font-bold border-b text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {patients.map((p, index) => (
-                <tr
-                  key={index}
-                  className="border-b hover:bg-gray-50 transition"
-                >
-                  <td className="p-4 font-mono text-gray-600">{p.id}</td>
-                  <td className="p-4 font-bold text-gray-800">{p.name}</td>
-                  <td className="p-4 text-gray-600">
-                    {p.age} / {p.gender}
-                  </td>
-                  <td className="p-4 text-gray-700">{p.condition}</td>
-                  <td className="p-4">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold 
-                      ${
-                        p.risk === "High"
-                          ? "bg-red-100 text-red-600"
-                          : p.risk === "Medium"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
-                      }`}
-                    >
-                      {p.risk.toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="p-4 text-gray-500 text-sm">{p.date}</td>
-                  <td className="p-4 text-center">
-                    <button className="p-2 text-[#005f87] hover:bg-blue-50 rounded-full transition">
-                      <Eye size={20} />
-                    </button>
-                  </td>
+          {loading ? (
+            <div className="flex items-center justify-center py-20 gap-3 text-[#005f87]">
+              <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
+              <span className="font-semibold text-lg">Loading patients...</span>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-20 text-gray-500 gap-3">
+              <AlertTriangle className="h-10 w-10 text-yellow-500" />
+              <p>{error}</p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-2">
+              <p className="text-lg font-semibold">No patients found.</p>
+              <p className="text-sm">
+                {search
+                  ? "Try a different search term."
+                  : "No patient data has been submitted yet."}
+              </p>
+            </div>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-gray-100 text-[#005f87]">
+                <tr>
+                  <th className="p-4 font-bold border-b">#</th>
+                  <th className="p-4 font-bold border-b">Username</th>
+                  <th className="p-4 font-bold border-b">Patient ID</th>
+                  <th className="p-4 font-bold border-b">Primary Condition</th>
+                  <th className="p-4 font-bold border-b">Risk Level</th>
+                  <th className="p-4 font-bold border-b">Date</th>
+                  <th className="p-4 font-bold border-b text-center">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered.map((p, idx) => (
+                  <tr key={p.id} className="border-b hover:bg-gray-50 transition">
+                    <td className="p-4 text-gray-400 text-sm">{idx + 1}</td>
+                    <td className="p-4 font-bold text-gray-800">
+                      {p.patientName || "Unknown"}
+                    </td>
+                    <td className="p-4 font-mono text-gray-500 text-sm">{p.patientId}</td>
+                    <td className="p-4 text-gray-700">{getPrimaryCondition(p.report)}</td>
+                    <td className="p-4">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${riskBadge(p.riskLevel)}`}
+                      >
+                        {p.riskLevel?.toUpperCase() ?? "—"}
+                      </span>
+                    </td>
+                    <td className="p-4 text-gray-500 text-sm">{formatDate(p.timestamp)}</td>
+                    <td className="p-4 text-center">
+                      <button
+                        onClick={() =>
+                          navigate(`/doctor/patient-analysis?id=${p.id}`)
+                        }
+                        className="p-2 text-[#005f87] hover:bg-blue-50 rounded-full transition"
+                        title="View Analysis"
+                      >
+                        <Eye size={20} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </main>
     </div>
