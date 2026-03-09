@@ -113,7 +113,12 @@ public class PredictionController {
     public ResponseEntity<?> getAnalyticsStats() {
         try {
             List<PredictionResult> all = predictionRepository.findAllByOrderByTimestampDesc();
-            long total = all.size();
+            // Count DISTINCT patients (not total records — a patient may submit multiple times)
+            long total = all.stream()
+                    .map(PredictionResult::getPatientName)
+                    .filter(name -> name != null && !name.isBlank())
+                    .distinct()
+                    .count();
 
             // Compute risk counts and comorbidities by parsing each record's report JSON.
             // We use contains() (not equalsIgnoreCase) because the ML service returns

@@ -1,0 +1,14 @@
+# Performance Testing Dependencies for MultiCardioX
+# Install with: pip install -r requirements_perf_test.txt
+
+# Locust: load/stress testing framework with browser UI
+locust>=2.23.0
+
+# pytest-benchmark: measures function execution time with statistics
+pytest-benchmark>=4.0.0
+
+# requests: HTTP client for raw timing tests
+requests>=2.31.0
+
+# pytest: base test runner
+pytest>=7.4.0
