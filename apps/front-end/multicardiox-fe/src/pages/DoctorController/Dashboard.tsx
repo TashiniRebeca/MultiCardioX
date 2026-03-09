@@ -2,7 +2,13 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../config/config";
 import Sidebar from "../../components/SideBar";
-import { Users, AlertCircle, CheckCircle2, Search, Loader2 } from "lucide-react";
+import {
+  Users,
+  AlertCircle,
+  CheckCircle2,
+  Search,
+  Loader2,
+} from "lucide-react";
 
 type StatsData = {
   totalPatients: number;
@@ -47,7 +53,9 @@ const DoctorDashboard = () => {
             <h1 className="text-3xl font-bold text-white mb-1">
               Welcome back, Doctor
             </h1>
-            <p className="text-blue-100/80">Here is your daily activity overview.</p>
+            <p className="text-blue-100/80">
+              Here is your daily activity overview.
+            </p>
           </div>
 
           {/* Search Bar */}
@@ -81,7 +89,9 @@ const DoctorDashboard = () => {
             {loading ? (
               <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
             ) : (
-              <h3 className="text-4xl font-bold mb-1">{stats?.totalPatients ?? 0}</h3>
+              <h3 className="text-4xl font-bold mb-1">
+                {stats?.totalPatients ?? 0}
+              </h3>
             )}
             <p className="text-sm text-blue-200 opacity-80">Total Patients</p>
           </div>
@@ -103,7 +113,9 @@ const DoctorDashboard = () => {
                 {String(stats?.highRisk ?? 0).padStart(2, "0")}
               </h3>
             )}
-            <p className="text-sm text-blue-200 opacity-80">Critical CVD Risks</p>
+            <p className="text-sm text-blue-200 opacity-80">
+              Critical CVD Risks
+            </p>
           </div>
 
           {/* Card 3: Reviews Completed */}
@@ -116,9 +128,13 @@ const DoctorDashboard = () => {
             {loading ? (
               <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
             ) : (
-              <h3 className="text-4xl font-bold mb-1">{stats?.totalPatients ?? 0}</h3>
+              <h3 className="text-4xl font-bold mb-1">
+                {stats?.totalPatients ?? 0}
+              </h3>
             )}
-            <p className="text-sm text-blue-200 opacity-80">Reviews Completed</p>
+            <p className="text-sm text-blue-200 opacity-80">
+              Reviews Completed
+            </p>
           </div>
         </div>
 
@@ -143,7 +159,7 @@ const DoctorDashboard = () => {
               View Latest Analysis
             </button>
             <button
-              onClick={() => navigate("/doctor/analytics")}
+              onClick={() => navigate("/analytics")}
               className="bg-[#005f87] text-white p-4 rounded-xl font-semibold hover:bg-[#004a6b] transition text-left flex items-center gap-3"
             >
               <CheckCircle2 size={20} className="text-[#00cba9]" />

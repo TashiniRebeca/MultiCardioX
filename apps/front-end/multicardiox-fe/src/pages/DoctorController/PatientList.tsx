@@ -90,7 +90,18 @@ const PatientList = () => {
       const res = await fetch(`${API_BASE_URL}/api/ai/predictions/all`);
       if (!res.ok) throw new Error("Failed to fetch patient list");
       const data: PatientRecord[] = await res.json();
-      setPatients(data);
+
+      // ── Deduplicate: keep only the LATEST record per patient ──
+      // Records come sorted newest-first (highest id first) from the backend.
+      // We reduce to a map keyed by patientName, taking the first occurrence.
+      const seen = new Map<string, PatientRecord>();
+      data.forEach((record) => {
+        const key = record.patientName ?? record.patientId;
+        if (!seen.has(key)) {
+          seen.set(key, record); // First occurrence = latest (newest first)
+        }
+      });
+      setPatients(Array.from(seen.values()));
     } catch (err) {
       console.error(err);
       setError("Could not load patient records from the server.");

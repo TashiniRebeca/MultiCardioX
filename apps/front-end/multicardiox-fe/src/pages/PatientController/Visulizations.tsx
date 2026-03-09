@@ -12,15 +12,7 @@ import {
   ChevronDown,
   Clock,
 } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+
 
 type ReportItem = {
   disease: string;
@@ -244,10 +236,10 @@ const PatientVisualizations = () => {
                             <span className="text-sm">{formatDate(rec.timestamp)}</span>
                             <span
                               className={`text-xs px-2 py-0.5 rounded-full font-bold ${rec.riskLevel?.toLowerCase() === "high"
-                                  ? "bg-red-100 text-red-600"
-                                  : rec.riskLevel?.toLowerCase() === "medium"
-                                    ? "bg-yellow-100 text-yellow-700"
-                                    : "bg-green-100 text-green-700"
+                                ? "bg-red-100 text-red-600"
+                                : rec.riskLevel?.toLowerCase() === "medium"
+                                  ? "bg-yellow-100 text-yellow-700"
+                                  : "bg-green-100 text-green-700"
                                 }`}
                             >
                               {rec.riskLevel?.toUpperCase() ?? "—"}
@@ -320,42 +312,72 @@ const PatientVisualizations = () => {
           </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {/* LEFT: Chart */}
-            <div className="h-64 bg-white/50 rounded-xl p-4 border border-gray-200">
-              <h4 className="font-bold mb-4 text-sm opacity-70 uppercase tracking-wide">
+            {/* LEFT: Custom SHAP Chart */}
+            <div className="bg-white/60 rounded-2xl p-5 border border-gray-200 overflow-auto">
+              <h4 className="font-bold mb-4 text-sm uppercase tracking-wide opacity-70">
                 Feature Impact Analysis
               </h4>
-              {shapData && shapData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    layout="vertical"
-                    data={shapData}
-                    margin={{ left: 20 }}
-                  >
-                    <XAxis type="number" hide />
-                    <YAxis
-                      dataKey="feature"
-                      type="category"
-                      width={100}
-                      tick={{ fontSize: 12, fill: "#005f87" }}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "transparent" }}
-                      contentStyle={{ borderRadius: "8px" }}
-                    />
-                    <Bar dataKey="impact" radius={[0, 4, 4, 0]} barSize={20}>
-                      {shapData.map((entry: ShapItem, index: number) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={entry.impact > 0 ? "#ef4444" : "#22c55e"}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-500 italic">
-                  Processing explanation...
+              {shapData && shapData.length > 0 ? (() => {
+                const maxAbs = Math.max(...shapData.map((d) => Math.abs(d.impact)), 0.001);
+                return (
+                  <div className="space-y-2">
+                    {[...shapData]
+                      .sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
+                      .map((entry, i) => {
+                        const pct = Math.min((Math.abs(entry.impact) / maxAbs) * 100, 100);
+                        const isPositive = entry.impact > 0;
+                        // Clean feature name: replace underscores with spaces
+                        const label = entry.feature.replace(/_/g, " ");
+                        return (
+                          <div key={i} className="flex items-center gap-2 min-w-0">
+                            {/* Feature label */}
+                            <span
+                              className="text-xs font-semibold text-[#005f87] shrink-0 text-right"
+                              style={{ width: "140px" }}
+                              title={label}
+                            >
+                              {label}
+                            </span>
+                            {/* Bar track */}
+                            <div className="flex-1 relative h-5 bg-gray-100 rounded-full overflow-hidden">
+                              {isPositive ? (
+                                /* Positive = risk-increasing = red — grows from left */
+                                <div
+                                  className="absolute left-0 top-0 h-full bg-red-400 rounded-full transition-all duration-500"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              ) : (
+                                /* Negative = risk-reducing = green — grows from right */
+                                <div
+                                  className="absolute right-0 top-0 h-full bg-green-500 rounded-full transition-all duration-500"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              )}
+                            </div>
+                            {/* Value */}
+                            <span
+                              className={`text-xs font-bold shrink-0 w-16 text-right ${isPositive ? "text-red-500" : "text-green-600"}`}
+                            >
+                              {isPositive ? "+" : ""}{entry.impact.toFixed(4)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    <div className="flex items-center gap-4 mt-3 pt-3 border-t border-gray-200">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-3 h-3 bg-red-400 rounded-sm" />
+                        <span className="text-xs text-gray-500">Increases Risk</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-3 h-3 bg-green-500 rounded-sm" />
+                        <span className="text-xs text-gray-500">Reduces Risk</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })() : (
+                <div className="flex items-center justify-center h-40 text-gray-400 italic text-sm">
+                  Processing explanation…
                 </div>
               )}
             </div>
