@@ -1,11 +1,11 @@
 import { expect, afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
-import * as jestDomMatchers from "@testing-library/jest-dom/matchers";
+import "@testing-library/jest-dom/vitest";
+import "vitest-axe/extend-expect";
 // @ts-ignore
 import * as axeMatchers from "vitest-axe/matchers";
 
-// Extend Vitest matchers
-expect.extend(jestDomMatchers);
+// Extend Vitest matchers with accessibility tests
 expect.extend(axeMatchers);
 
 // Automatically clean up the DOM after each test to prevent memory leaks
