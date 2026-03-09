@@ -3,6 +3,10 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import AboutCVD from "./pages/AboutCVD";
+import ProcessFlow from "./pages/ProcessFlow";
+import Paths from "./pages/Paths";
+import Contact from "./pages/Contact";
 import DoctorDashboard from "./pages/DoctorController/Dashboard";
 import PatientList from "./pages/DoctorController/PatientList";
 import Analytics from "./pages/DoctorController/Analytics";
@@ -15,13 +19,21 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Public pages */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/about" element={<AboutCVD />} />
+        <Route path="/process" element={<ProcessFlow />} />
+        <Route path="/paths" element={<Paths />} />
+        <Route path="/contact" element={<Contact />} />
+
+        {/* Doctor pages */}
         <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
         <Route path="/patients" element={<PatientList />} />
         <Route path="/doctor/patient-analysis" element={<DoctorPatientAnalysis />} />
         <Route path="/analytics" element={<Analytics />} />
 
+        {/* Patient pages */}
         <Route path="/patient-dashboard" element={<PatientDashboard />} />
         <Route path="/input-data" element={<InputData />} />
         <Route
@@ -34,3 +46,4 @@ function App() {
 }
 
 export default App;
+

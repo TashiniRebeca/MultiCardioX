@@ -1,4 +1,5 @@
 // import React from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/NavBar";
 import heartbg from "../assets/heart-bg.jpg";
 
@@ -28,9 +29,12 @@ const Home = () => {
             you can trust.
           </h1>
 
-          <button className="bg-[#FFFDD0] text-[#005f87] px-10 py-4 rounded-full font-bold text-xl hover:bg-white hover:scale-105 transition-all shadow-lg cursor-pointer">
+          <Link
+            to="/paths"
+            className="inline-block bg-[#FFFDD0] text-[#005f87] px-10 py-4 rounded-full font-bold text-xl hover:bg-white hover:scale-105 transition-all shadow-lg"
+          >
             Choose Your Path
-          </button>
+          </Link>
         </div>
       </div>
 

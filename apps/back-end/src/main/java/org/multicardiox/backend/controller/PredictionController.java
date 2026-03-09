@@ -112,33 +112,54 @@ public class PredictionController {
     @GetMapping("/predictions/stats")
     public ResponseEntity<?> getAnalyticsStats() {
         try {
-            long total  = predictionRepository.count();
-            long high   = predictionRepository.countByRiskLevelIgnoreCase("High");
-            long medium = predictionRepository.countByRiskLevelIgnoreCase("Medium");
-            long low    = predictionRepository.countByRiskLevelIgnoreCase("Low");
-
-            // Build comorbidity map: parse each prediction's report and count disease occurrences
-            Map<String, Integer> comorbidities = new LinkedHashMap<>();
             List<PredictionResult> all = predictionRepository.findAllByOrderByTimestampDesc();
+            long total = all.size();
+
+            // Compute risk counts and comorbidities by parsing each record's report JSON.
+            // We use contains() (not equalsIgnoreCase) because the ML service returns
+            // "High Risk" / "Medium Risk" / "Low Risk" — not just "High" / "Medium" / "Low".
+            long high = 0, medium = 0, low = 0;
+            Map<String, Integer> comorbidities = new LinkedHashMap<>();
 
             for (PredictionResult pr : all) {
-                if (pr.getReport() == null || pr.getReport().isBlank()) continue;
+                if (pr.getReport() == null || pr.getReport().isBlank()) {
+                    low++; // treat missing report as low
+                    continue;
+                }
                 try {
                     List<Map<String, Object>> reportItems = objectMapper.readValue(
                             pr.getReport(), new TypeReference<>() {});
+
+                    boolean recordHasHigh   = false;
+                    boolean recordHasMedium = false;
+
                     for (Map<String, Object> item : reportItems) {
                         String disease   = (String) item.get("disease");
                         String riskLevel = (String) item.get("risk_level");
-                        // Count diseases flagged as High or Medium
-                        if (disease != null && riskLevel != null &&
-                                (riskLevel.equalsIgnoreCase("High") || riskLevel.equalsIgnoreCase("Medium"))) {
-                            comorbidities.merge(disease, 1, Integer::sum);
+                        if (riskLevel == null) continue;
+                        String rl = riskLevel.toLowerCase();
+
+                        if (rl.contains("high")) {
+                            recordHasHigh = true;
+                            // Count as comorbidity
+                            if (disease != null) comorbidities.merge(disease, 1, Integer::sum);
+                        } else if (rl.contains("medium")) {
+                            recordHasMedium = true;
+                            if (disease != null) comorbidities.merge(disease, 1, Integer::sum);
                         }
                     }
-                } catch (Exception ignored) {}
+
+                    // Determine overall risk for this record from the report
+                    if (recordHasHigh)        high++;
+                    else if (recordHasMedium) medium++;
+                    else                      low++;
+
+                } catch (Exception ignored) {
+                    low++;
+                }
             }
 
-            // Sort by occurrence count descending, keep top 6
+            // Sort comorbidities by occurrence count descending, keep top 6
             Map<String, Integer> topComorbidities = comorbidities.entrySet().stream()
                     .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                     .limit(6)
@@ -151,6 +172,7 @@ public class PredictionController {
 
             PatientAnalyticsDTO dto = new PatientAnalyticsDTO(total, high, medium, low, topComorbidities);
             return ResponseEntity.ok(dto);
+
 
         } catch (Exception e) {
             return ResponseEntity.status(500).body(Map.of("error", "Failed to compute stats", "details", e.getMessage()));
