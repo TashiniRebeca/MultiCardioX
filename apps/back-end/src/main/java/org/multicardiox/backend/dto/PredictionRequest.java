@@ -12,5 +12,4 @@ public class PredictionRequest {
     private double glucose;         // Fasting Blood Glucose (mg/dL) — continuous
     private int thalach;            // Max Heart Rate (bpm)
     private String patientUsername; // Username of the patient submitting data
-    //private String exang;      // Exercise Induced Angina
 }
