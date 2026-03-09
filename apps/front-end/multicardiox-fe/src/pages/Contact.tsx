@@ -1,4 +1,5 @@
 import Navbar from "../components/NavBar";
+import Footer from "../components/Footer";
 import { Mail, Github, Linkedin, MapPin, GraduationCap, Heart } from "lucide-react";
 
 const Contact = () => {
@@ -135,7 +136,8 @@ const Contact = () => {
                 </div>
             </section>
 
-            <div className="h-12 bg-[#FFFDD0]" />
+            <Footer />
+
         </div>
     );
 };

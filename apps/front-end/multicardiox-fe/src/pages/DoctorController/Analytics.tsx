@@ -54,7 +54,8 @@ const Analytics = () => {
   const buildInsight = () => {
     if (!stats) return "";
     const { totalPatients, highRisk, topComorbidities } = stats;
-    const topDisease = Object.keys(topComorbidities)[0] ?? "cardiovascular conditions";
+    const topDisease =
+      Object.keys(topComorbidities)[0] ?? "cardiovascular conditions";
     const topCount = Object.values(topComorbidities)[0] ?? 0;
     return `Out of ${totalPatients} analysed patient${totalPatients !== 1 ? "s" : ""}, ${highRisk} are at High risk. 
 The most prevalent flagged condition is "${topDisease}" (${topCount} occurrence${topCount !== 1 ? "s" : ""}). 
@@ -66,7 +67,9 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
       <Sidebar />
       <main className="flex-1 ml-64 p-8 md:p-12 text-white">
         <h1 className="text-3xl font-bold mb-2">Health Analytics</h1>
-        <p className="text-blue-200 mb-8">AI-Powered Insights &amp; Predictions</p>
+        <p className="text-blue-200 mb-8">
+          AI-Powered Insights &amp; Predictions
+        </p>
 
         {loading ? (
           <div className="flex items-center justify-center h-64">
@@ -84,9 +87,26 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
             {/* Summary Metric Pills */}
             <div className="grid grid-cols-3 gap-4 mb-8">
               {[
-                { label: "Total Patients", value: stats.totalPatients, color: "bg-blue-500/20 border-blue-400/30" },
-                { label: "High Risk", value: stats.highRisk, color: "bg-red-500/20 border-red-400/30" },
-                { label: "Low Risk", value: stats.lowRisk, color: "bg-green-500/20 border-green-400/30" },
+                {
+                  label: "Total Patients",
+                  value: stats.totalPatients,
+                  color: "bg-blue-500/20 border-blue-400/30",
+                },
+                {
+                  label: "High Risk",
+                  value: stats.highRisk,
+                  color: "bg-red-500/20 border-red-400/30",
+                },
+                {
+                  label: "Medium Risk",
+                  value: stats.mediumRisk,
+                  color: "bg-yellow-500/20 border-yellow-400/30",
+                },
+                {
+                  label: "Low Risk",
+                  value: stats.lowRisk,
+                  color: "bg-green-500/20 border-green-400/30",
+                },
               ].map((pill) => (
                 <div
                   key={pill.label}
@@ -103,20 +123,41 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
               <div className="bg-white/10 backdrop-blur-md border border-white/10 p-6 rounded-2xl">
                 <div className="flex items-center gap-3 mb-6">
                   <PieChart className="text-[#00cba9]" />
-                  <h3 className="text-xl font-bold">Patient Risk Distribution</h3>
+                  <h3 className="text-xl font-bold">
+                    Patient Risk Distribution
+                  </h3>
                 </div>
                 <div className="space-y-5">
                   {[
-                    { label: "High Risk", count: stats.highRisk, barClass: "bg-red-500", textClass: "text-red-300" },
-                    { label: "Medium Risk", count: stats.mediumRisk, barClass: "bg-yellow-500", textClass: "text-yellow-300" },
-                    { label: "Low Risk", count: stats.lowRisk, barClass: "bg-green-500", textClass: "text-green-300" },
+                    {
+                      label: "High Risk",
+                      count: stats.highRisk,
+                      barClass: "bg-red-500",
+                      textClass: "text-red-300",
+                    },
+                    {
+                      label: "Medium Risk",
+                      count: stats.mediumRisk,
+                      barClass: "bg-yellow-500",
+                      textClass: "text-yellow-300",
+                    },
+                    {
+                      label: "Low Risk",
+                      count: stats.lowRisk,
+                      barClass: "bg-green-500",
+                      textClass: "text-green-300",
+                    },
                   ].map((item) => {
                     const percent = pct(item.count);
                     return (
                       <div key={item.label}>
-                        <div className={`flex justify-between text-sm mb-1 ${item.textClass}`}>
+                        <div
+                          className={`flex justify-between text-sm mb-1 ${item.textClass}`}
+                        >
                           <span>{item.label}</span>
-                          <span>{percent}% ({item.count})</span>
+                          <span>
+                            {percent}% ({item.count})
+                          </span>
                         </div>
                         <div className="w-full bg-black/20 rounded-full h-3">
                           <div
@@ -134,30 +175,48 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
               <div className="bg-white/10 backdrop-blur-md border border-white/10 p-6 rounded-2xl">
                 <div className="flex items-center gap-3 mb-6">
                   <Activity className="text-[#00cba9]" />
-                  <h3 className="text-xl font-bold">Top Detected Comorbidities</h3>
+                  <h3 className="text-xl font-bold">
+                    Top Detected Comorbidities
+                  </h3>
                 </div>
 
                 {Object.keys(stats.topComorbidities).length === 0 ? (
-                  <p className="text-blue-200 italic text-sm">No comorbidity data available yet.</p>
+                  <p className="text-blue-200 italic text-sm">
+                    No comorbidity data available yet.
+                  </p>
                 ) : (
                   <div className="flex flex-col gap-4">
-                    {Object.entries(stats.topComorbidities).map(([disease, count], i) => {
-                      // Scale bar relative to the highest comorbidity count
-                      const maxCount = Math.max(...Object.values(stats.topComorbidities));
-                      const barWidth = maxCount > 0 ? Math.round((count / maxCount) * 100) : 0;
-                      return (
-                        <div key={disease} className="flex items-center gap-4">
-                          <span className="w-36 text-sm text-blue-100 truncate">{disease}</span>
-                          <div className="flex-1 bg-black/20 rounded-full h-4 relative">
-                            <div
-                              className={`h-4 rounded-full ${COMORBIDITY_COLORS[i % COMORBIDITY_COLORS.length]} transition-all duration-700`}
-                              style={{ width: `${barWidth}%` }}
-                            />
+                    {Object.entries(stats.topComorbidities).map(
+                      ([disease, count], i) => {
+                        // Scale bar relative to the highest comorbidity count
+                        const maxCount = Math.max(
+                          ...Object.values(stats.topComorbidities),
+                        );
+                        const barWidth =
+                          maxCount > 0
+                            ? Math.round((count / maxCount) * 100)
+                            : 0;
+                        return (
+                          <div
+                            key={disease}
+                            className="flex items-center gap-4"
+                          >
+                            <span className="w-36 text-sm text-blue-100 truncate">
+                              {disease}
+                            </span>
+                            <div className="flex-1 bg-black/20 rounded-full h-4 relative">
+                              <div
+                                className={`h-4 rounded-full ${COMORBIDITY_COLORS[i % COMORBIDITY_COLORS.length]} transition-all duration-700`}
+                                style={{ width: `${barWidth}%` }}
+                              />
+                            </div>
+                            <span className="text-sm font-bold w-8 text-right">
+                              {count}
+                            </span>
                           </div>
-                          <span className="text-sm font-bold w-8 text-right">{count}</span>
-                        </div>
-                      );
-                    })}
+                        );
+                      },
+                    )}
                   </div>
                 )}
               </div>
@@ -170,7 +229,9 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
               </div>
               <div>
                 <h3 className="text-xl font-bold mb-1">AI System Insight</h3>
-                <p className="opacity-90 leading-relaxed whitespace-pre-line">{buildInsight()}</p>
+                <p className="opacity-90 leading-relaxed whitespace-pre-line">
+                  {buildInsight()}
+                </p>
               </div>
             </div>
           </>

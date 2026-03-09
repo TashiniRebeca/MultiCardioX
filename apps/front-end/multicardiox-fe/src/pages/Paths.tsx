@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navbar from "../components/NavBar";
+import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import {
     UserCircle2,
@@ -164,7 +165,8 @@ const Paths = () => {
                 </button>
             </section>
 
-            <div className="h-12 bg-[#FFFDD0]" />
+            <Footer />
+
         </div>
     );
 };

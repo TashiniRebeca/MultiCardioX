@@ -1,4 +1,5 @@
 import Navbar from "../components/NavBar";
+import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import {
     UserCircle2,
@@ -227,7 +228,8 @@ const ProcessFlow = () => {
                 </div>
             </section>
 
-            <div className="h-12 bg-[#FFFDD0]" />
+            <Footer />
+
         </div>
     );
 };

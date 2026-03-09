@@ -17,7 +17,7 @@ public class AuthController {
     @Autowired
     private UserRepository userRepository;
 
-    // Login Endpoint
+    // ── Login ────────────────────────────────────────────────────────────────
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> loginData) {
         String username = loginData.get("username");
@@ -26,11 +26,10 @@ public class AuthController {
         Optional<Users> user = userRepository.findByUsername(username);
 
         if (user.isPresent() && user.get().getPassword().equals(password)) {
-            // Success! Return the user role (Doctor/Patient)
             return ResponseEntity.ok(Map.of(
                     "message", "Login Successful",
-                    "role", user.get().getRole(),
-                    "email", user.get().getEmail()
+                    "role",    user.get().getRole(),
+                    "email",   user.get().getEmail()
             ));
         } else {
             System.out.println("Login failed. User found: " + user.isPresent());
@@ -38,9 +37,44 @@ public class AuthController {
         }
     }
 
-    // Quick test endpoint to create a dummy user for the demo
-    @PostMapping("/register-test")
-    public Users createTestUser(@RequestBody Users user) {
-        return userRepository.save(user);
+    // ── Register (Patient self-registration) ─────────────────────────────────
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
+        String email    = body.get("email");
+        String password = body.get("password");
+
+        // Basic validation
+        if (username == null || username.isBlank() ||
+            email    == null || email.isBlank()    ||
+            password == null || password.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Username, email and password are required."));
+        }
+
+        // Check for duplicate username
+        if (userRepository.findByUsername(username).isPresent()) {
+            return ResponseEntity.status(409)
+                    .body(Map.of("message", "Username already taken. Please choose another."));
+        }
+
+        // Check for duplicate email
+        if (userRepository.findByEmail(email).isPresent()) {
+            return ResponseEntity.status(409)
+                    .body(Map.of("message", "An account with this email already exists."));
+        }
+
+        // Create and save new patient user
+        Users newUser = new Users();
+        newUser.setUsername(username);
+        newUser.setEmail(email);
+        newUser.setPassword(password);  // Plain text — matches existing login logic
+        newUser.setRole("PATIENT");     // Self-registration always creates a patient
+
+        userRepository.save(newUser);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Account created successfully. You can now log in."
+        ));
     }
 }
