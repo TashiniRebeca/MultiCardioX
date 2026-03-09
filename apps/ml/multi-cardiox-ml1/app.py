@@ -121,75 +121,54 @@ except Exception as e:
 # --- 5. HELPER FUNCTIONS ---
 def map_frontend_to_model(data):
     """
-    Maps 6 frontend features to the 18 model features using defaults.
+    Maps frontend vitals to the 18 model features.
+    Now accepts real Systolic BP, Diastolic BP, and continuous Glucose (mg/dL).
     """
-    # 1. Parse Input
     try:
-        # Check if data is nested under 'features' (list) or direct dict
-        if 'features' in data and isinstance(data['features'], list):
-            # This is the OLD format, we likely won't see this with the new frontend logic
-            # But handling just in case of raw API testing
-            raw_list = data['features']
-            # Map loosely: Age, Gender, CP, BP, Chol, FBS...
-            # This is risky, better to assume dict input from new frontend
-            print("Warning: Received raw list input. Defaults might be inaccurate.")
-            # Basic mapping if list length < 18
-            age = float(raw_list[0]) if len(raw_list) > 0 else 50
-            gender = float(raw_list[1]) if len(raw_list) > 1 else 0
-            # ... skipping list logic for now, favoring dict input
-            
-        
-        # Dictionary Parsing (Frontend Vitals Form)
-        # "Age": "45"
         age = float(data.get('Age', CLINICAL_DEFAULTS['anchor_age']))
-        
+
         gender_str = data.get('Gender', 'Male')
         gender = 1 if str(gender_str).lower().startswith('f') else 0
-        
-        rest_bp = float(data.get('Resting BP', CLINICAL_DEFAULTS['Systolic_BP']))
-        chol = float(data.get('Cholesterol', CLINICAL_DEFAULTS['Total_Cholesterol']))
-        max_hr = float(data.get('Max HR', CLINICAL_DEFAULTS['Heart_Rate']))
-        
-        sugar_str = data.get('Blood Sugar > 120?', 'No')
-        glucose = 150 if str(sugar_str).lower().startswith('y') else 90
-        
-    except ValueError as e:
-        print(f"Input parsing error: {e}")
-        # Fallback to defaults
-        age = CLINICAL_DEFAULTS['anchor_age']
-        gender = CLINICAL_DEFAULTS['gender']
-        rest_bp = CLINICAL_DEFAULTS['Systolic_BP']
-        chol = CLINICAL_DEFAULTS['Total_Cholesterol']
-        max_hr = CLINICAL_DEFAULTS['Heart_Rate']
-        glucose = CLINICAL_DEFAULTS['Glucose']
 
-    # 2. Build Feature Dictionary with Defaults
+        # Real Systolic and Diastolic (no more single-BP fallback)
+        systolic  = float(data.get('Systolic_BP',  CLINICAL_DEFAULTS['Systolic_BP']))
+        diastolic = float(data.get('Diastolic_BP', CLINICAL_DEFAULTS['Diastolic_BP']))
+
+        chol   = float(data.get('Cholesterol', CLINICAL_DEFAULTS['Total_Cholesterol']))
+        max_hr = float(data.get('Max_HR',      CLINICAL_DEFAULTS['Heart_Rate']))
+
+        # Continuous glucose (mg/dL) — no more binary flag
+        glucose = float(data.get('Glucose', CLINICAL_DEFAULTS['Glucose']))
+
+    except (ValueError, TypeError) as e:
+        print(f"Input parsing error: {e}. Falling back to clinical defaults.")
+        age      = CLINICAL_DEFAULTS['anchor_age']
+        gender   = CLINICAL_DEFAULTS['gender']
+        systolic  = CLINICAL_DEFAULTS['Systolic_BP']
+        diastolic = CLINICAL_DEFAULTS['Diastolic_BP']
+        chol     = CLINICAL_DEFAULTS['Total_Cholesterol']
+        max_hr   = CLINICAL_DEFAULTS['Heart_Rate']
+        glucose  = CLINICAL_DEFAULTS['Glucose']
+
+    # Build feature dict from clinical defaults, then override with real values
     features = CLINICAL_DEFAULTS.copy()
-    
-    # Update with actual values
-    features['anchor_age'] = age
-    features['gender'] = gender
-    features['Systolic_BP'] = rest_bp
+    features['anchor_age']       = age
+    features['gender']           = gender
+    features['Systolic_BP']      = systolic
+    features['Diastolic_BP']     = diastolic
     features['Total_Cholesterol'] = chol
-    features['Heart_Rate'] = max_hr
-    features['Glucose'] = glucose
-    
-    # Calculate Mean BP approximation (MAP ~= DP + 1/3(SP - DP))
-    # Using default Diastolic since we don't have it
-    diastolic = features['Diastolic_BP']
-    features['Mean_BP'] = diastolic + (rest_bp - diastolic) / 3.0
+    features['Heart_Rate']       = max_hr
+    features['Glucose']          = glucose
 
-    # 3. Calculate Derived Interaction Features
-    # BUN_Creatinine_Ratio
+    # Accurate MAP = Diastolic + (Systolic - Diastolic) / 3
+    features['Mean_BP'] = diastolic + (systolic - diastolic) / 3.0
+
+    # Derived interaction features
     features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
-    
-    # Age_Glucose_Load
-    features['Age_Glucose_Load'] = features['anchor_age'] * features['Glucose']
-    
-    # Cardiac_Workload
-    features['Cardiac_Workload'] = features['Heart_Rate'] * features['Systolic_BP']
+    features['Age_Glucose_Load']     = features['anchor_age'] * features['Glucose']
+    features['Cardiac_Workload']     = features['Heart_Rate'] * features['Systolic_BP']
 
-    # 4. Convert to Ordered Array
+    # Convert to ordered array (order matches MODEL_FEATURES exactly)
     feature_vector = [features[col] for col in MODEL_FEATURES]
     return np.array(feature_vector).reshape(1, -1)
 
@@ -205,15 +184,15 @@ def predict():
         # 1. Map Input (Handle both Java and Frontend formats)
         # Try Java keys first (matching PredictionRequest.java)
         parsed_data = {}
-        parsed_data['Age'] = data.get('age', data.get('Age'))
-        parsed_data['Gender'] = data.get('gender', data.get('Gender'))
-        parsed_data['Resting BP'] = data.get('trestbps', data.get('Resting BP'))
-        parsed_data['Cholesterol'] = data.get('chol', data.get('Cholesterol'))
-        parsed_data['Max HR'] = data.get('thalach', data.get('Max HR'))
-        
-        # Handle FBS (Boolean or String)
-        fbs_val = data.get('fbs', data.get('Blood Sugar > 120?'))
-        parsed_data['Blood Sugar > 120?'] = "Yes" if str(fbs_val).lower() in ['true', '1', 'yes'] else "No"
+        # Map Java camelCase keys → Python internal keys
+        parsed_data['Age']         = data.get('age',         data.get('Age'))
+        parsed_data['Gender']      = data.get('gender',      data.get('Gender'))
+        parsed_data['Systolic_BP'] = data.get('systolicBp',  data.get('Systolic_BP',  120))
+        parsed_data['Diastolic_BP']= data.get('diastolicBp', data.get('Diastolic_BP', 80))
+        parsed_data['Cholesterol'] = data.get('chol',        data.get('Cholesterol',  200))
+        parsed_data['Max_HR']      = data.get('thalach',     data.get('Max_HR',       75))
+        # Continuous glucose (mg/dL) — real value from patient
+        parsed_data['Glucose']     = data.get('glucose',     data.get('Glucose',      100))
 
         input_features = map_frontend_to_model(parsed_data)
         

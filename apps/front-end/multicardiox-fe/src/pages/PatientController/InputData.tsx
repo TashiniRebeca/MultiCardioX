@@ -1,61 +1,143 @@
 import React, { useState } from "react";
 import PatientSidebar from "../../components/PatientSidebar";
-import { UploadCloud, Activity, Save, CheckCircle2 } from "lucide-react";
+import {
+  Heart, Droplets, Activity, Thermometer,
+  ClipboardList, CheckCircle2, Info
+} from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../config/config";
 
+interface VitalField {
+  key: string;
+  label: string;
+  unit: string;
+  placeholder: string;
+  normalRange: string;
+  icon: React.ReactNode;
+  iconBg: string;
+  type?: "number" | "select";
+  options?: string[];
+}
+
+const VITAL_FIELDS: VitalField[] = [
+  {
+    key: "age",
+    label: "Age",
+    unit: "years",
+    placeholder: "e.g. 45",
+    normalRange: "Typical range: 18 – 100",
+    icon: <ClipboardList size={18} />,
+    iconBg: "bg-purple-500",
+  },
+  {
+    key: "gender",
+    label: "Biological Gender",
+    unit: "",
+    placeholder: "",
+    normalRange: "As assigned at birth",
+    icon: <Info size={18} />,
+    iconBg: "bg-indigo-500",
+    type: "select",
+    options: ["Male", "Female"],
+  },
+  {
+    key: "systolicBp",
+    label: "Systolic Blood Pressure",
+    unit: "mmHg",
+    placeholder: "e.g. 120",
+    normalRange: "Normal: < 120 mmHg",
+    icon: <Heart size={18} />,
+    iconBg: "bg-red-500",
+  },
+  {
+    key: "diastolicBp",
+    label: "Diastolic Blood Pressure",
+    unit: "mmHg",
+    placeholder: "e.g. 80",
+    normalRange: "Normal: < 80 mmHg",
+    icon: <Heart size={18} />,
+    iconBg: "bg-rose-400",
+  },
+  {
+    key: "chol",
+    label: "Total Cholesterol",
+    unit: "mg/dL",
+    placeholder: "e.g. 190",
+    normalRange: "Normal: < 200 mg/dL",
+    icon: <Droplets size={18} />,
+    iconBg: "bg-yellow-500",
+  },
+  {
+    key: "glucose",
+    label: "Fasting Blood Glucose",
+    unit: "mg/dL",
+    placeholder: "e.g. 95",
+    normalRange: "Normal: 70 – 100 mg/dL",
+    icon: <Thermometer size={18} />,
+    iconBg: "bg-orange-500",
+  },
+  {
+    key: "thalach",
+    label: "Heart Rate (Resting)",
+    unit: "bpm",
+    placeholder: "e.g. 72",
+    normalRange: "Normal: 60 – 100 bpm at rest",
+    icon: <Activity size={18} />,
+    iconBg: "bg-teal-500",
+  },
+];
+
 const InputData = () => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<string, string>>({
     age: "",
     gender: "Male",
-    cp: "Typical Angina", // Chest Pain Type
-    trestbps: "", // Resting Blood Pressure
-    chol: "", // Cholesterol
-    fbs: "False", // Fasting Blood Sugar > 120
-    thalach: "", // Max Heart Rate
-    exang: "No", // Exercise Induced Angina
+    systolicBp: "",
+    diastolicBp: "",
+    chol: "",
+    glucose: "",
+    thalach: "",
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    setError("");
   };
-
-  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Sending Data to AI:", formData);
-    alert("Data submitted for AI Analysis! (We will connect this next)");
+
+    // Basic validation
+    const missing = VITAL_FIELDS.filter(
+      (f) => !f.options && !formData[f.key]?.trim()
+    ).map((f) => f.label);
+
+    if (missing.length > 0) {
+      setError(`Please fill in: ${missing.join(", ")}`);
+      return;
+    }
 
     const payload = {
       age: parseInt(formData.age),
-      gender: formData.gender, // Python handles the text conversion
-      cp: formData.cp, // Match Java DTO (String)
-      trestbps: parseInt(formData.trestbps),
+      gender: formData.gender,
+      systolicBp: parseInt(formData.systolicBp),
+      diastolicBp: parseInt(formData.diastolicBp),
       chol: parseInt(formData.chol),
-      fbs: formData.fbs,
+      glucose: parseFloat(formData.glucose),
       thalach: parseInt(formData.thalach),
-      exang: formData.exang,
-      patientUsername: localStorage.getItem("username") ?? "Patient", // Include username for doctor view
+      patientUsername: localStorage.getItem("username") ?? "Patient",
     };
 
+    setLoading(true);
     try {
-      // 1. Send to Java Backend
+      const response = await axios.post(`${API_BASE_URL}/api/ai/predict`, payload);
 
-      const response = await axios.post(
-        `${API_BASE_URL}/api/ai/predict`,
-        payload,
-      );
-
-      console.log("✅ Full AI Response:", response.data);
-
-      // 2. Handle the New Multi-Disease Report
       if (response.data.report) {
-        // Navigate directly to visualizations — pass data via state (no localStorage)
-        // The backend has already saved this to the DB under the patient's username
         navigate("/patient-visualizations", {
           state: {
             report: response.data.report,
@@ -64,169 +146,127 @@ const InputData = () => {
             inputs: payload,
           },
         });
-      } else if (response.data.prediction) {
-        // Fallback for the old format (just in case)
-        alert(
-          `Prediction: ${response.data.prediction}\nConfidence: ${response.data.confidence}`,
-        );
       } else {
-        alert(
-          "⚠️ Received response, but format was unexpected. Check console.",
-        );
+        setError("Received an unexpected response format. Please try again.");
       }
-      alert(
-        `✅ Analysis Complete!\n\nPrediction: ${response.data.prediction}\nConfidence: ${response.data.confidence}`,
-      );
-    } catch (error) {
-      console.error("Error connecting to AI:", error);
-      alert("❌ Connection Failed. Check console for details.");
-      console.log("AI Result:", error);
+    } catch (err) {
+      console.error("Error connecting to AI:", err);
+      setError("Connection failed. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
-    // 3. Show the Real Prediction from Python!
-    // } catch (error) {
-    //   console.error("Error connecting to AI:", error);
-    //   alert("❌ Connection Failed. Is the Backend running?");
   };
-  // };
 
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">
       <PatientSidebar />
 
       <main className="flex-1 ml-64 p-8 md:p-12">
-        <h1 className="text-3xl font-bold mb-2">Input Health Data</h1>
-        <p className="text-blue-200 mb-8">
-          Enter your latest vitals for AI analysis.
-        </p>
-
-        <form
-          onSubmit={handleSubmit}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-8"
-        >
-          {/* --- LEFT COLUMN: Manual Entry Form --- */}
-          <div className="bg-[#FFFDD0] text-[#005f87] p-8 rounded-2xl shadow-lg">
-            <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-              <Activity className="text-[#00cba9]" /> Manual Vitals Entry
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Age */}
-              <div>
-                <label className="block text-sm font-bold mb-1">Age</label>
-                <input
-                  type="number"
-                  name="age"
-                  onChange={handleChange}
-                  className="w-full p-2 rounded bg-white border border-gray-300 focus:outline-none focus:border-[#005f87]"
-                  placeholder="e.g. 45"
-                />
-              </div>
-
-              {/* Gender */}
-              <div>
-                <label className="block text-sm font-bold mb-1">Gender</label>
-                <select
-                  name="gender"
-                  onChange={handleChange}
-                  className="w-full p-2 rounded bg-white border border-gray-300 focus:outline-none focus:border-[#005f87]"
-                >
-                  <option>Male</option>
-                  <option>Female</option>
-                </select>
-              </div>
-
-              {/* Blood Pressure */}
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Resting BP (mm Hg)
-                </label>
-                <input
-                  type="number"
-                  name="trestbps"
-                  onChange={handleChange}
-                  className="w-full p-2 rounded bg-white border border-gray-300 focus:outline-none focus:border-[#005f87]"
-                  placeholder="e.g. 120"
-                />
-              </div>
-
-              {/* Cholesterol */}
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Cholesterol (mg/dl)
-                </label>
-                <input
-                  type="number"
-                  name="chol"
-                  onChange={handleChange}
-                  className="w-full p-2 rounded bg-white border border-gray-300 focus:outline-none focus:border-[#005f87]"
-                  placeholder="e.g. 200"
-                />
-              </div>
-
-              {/* Max Heart Rate */}
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Heart Rate
-                </label>
-                <input
-                  type="number"
-                  name="thalach"
-                  onChange={handleChange}
-                  className="w-full p-2 rounded bg-white border border-gray-300 focus:outline-none focus:border-[#005f87]"
-                  placeholder="e.g. 150"
-                />
-              </div>
-
-              {/* Fasting Blood Sugar */}
-              <div>
-                <label className="block text-sm font-bold mb-1">
-                  Blood Sugar &gt; 120?
-                </label>
-                <select
-                  name="fbs"
-                  onChange={handleChange}
-                  className="w-full p-2 rounded bg-white border border-gray-300 focus:outline-none focus:border-[#005f87]"
-                >
-                  <option value="False">No</option>
-                  <option value="True">Yes</option>
-                </select>
-              </div>
+        {/* Header */}
+        <div className="mb-10">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="bg-[#00cba9] p-3 rounded-xl">
+              <Heart size={24} className="text-[#005f87]" />
             </div>
+            <div>
+              <h1 className="text-3xl font-bold">Input Health Vitals</h1>
+              <p className="text-blue-200 text-sm mt-0.5">
+                Enter your clinical data below for AI-powered cardiovascular risk analysis
+              </p>
+            </div>
+          </div>
+        </div>
 
-            <button
-              type="submit"
-              className="mt-8 w-full bg-[#005f87] text-white font-bold py-3 rounded-xl hover:bg-[#004a6b] transition flex items-center justify-center gap-2 shadow-lg"
-            >
-              <Save size={20} /> Submit for Analysis
-            </button>
+        <form onSubmit={handleSubmit}>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            {VITAL_FIELDS.map((field) => (
+              <div
+                key={field.key}
+                className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 hover:border-[#00cba9]/50 hover:bg-white/15 transition-all group"
+              >
+                {/* Icon + Label */}
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`${field.iconBg} p-2.5 rounded-xl text-white group-hover:scale-110 transition-transform`}>
+                    {field.icon}
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm leading-tight">{field.label}</p>
+                    {field.unit && (
+                      <p className="text-[#00cba9] text-xs font-medium">{field.unit}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Input */}
+                {field.type === "select" ? (
+                  <select
+                    name={field.key}
+                    value={formData[field.key]}
+                    onChange={handleChange}
+                    className="w-full bg-white/20 text-white border border-white/30 rounded-xl p-3 text-sm focus:outline-none focus:border-[#00cba9] focus:bg-white/25 transition appearance-none cursor-pointer"
+                  >
+                    {field.options?.map((opt) => (
+                      <option key={opt} value={opt} className="text-[#005f87]">
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="number"
+                    name={field.key}
+                    value={formData[field.key]}
+                    onChange={handleChange}
+                    placeholder={field.placeholder}
+                    min={0}
+                    className="w-full bg-white/20 text-white placeholder-white/40 border border-white/30 rounded-xl p-3 text-sm focus:outline-none focus:border-[#00cba9] focus:bg-white/25 transition"
+                  />
+                )}
+
+                {/* Normal range hint */}
+                <p className="text-blue-300 text-xs mt-2">{field.normalRange}</p>
+              </div>
+            ))}
           </div>
 
-          {/* --- RIGHT COLUMN: File Upload --- */}
-          <div className="flex flex-col gap-6">
-            {/* Upload Box */}
-            <div className="bg-white/10 backdrop-blur-md p-8 rounded-2xl flex-1 flex flex-col items-center justify-center text-center border-dashed border-2 border-white/30 hover:bg-white/5 transition cursor-pointer">
-              <div className="bg-[#00cba9] p-4 rounded-full text-[#005f87] mb-4">
-                <UploadCloud size={32} />
-              </div>
-              <h3 className="text-xl font-bold mb-2">Upload ECG File</h3>
-              <p className="text-blue-200 text-sm mb-6">
-                Supported formats: .CSV, .PDF, .JPG
-              </p>
-              <button className="bg-white text-[#005f87] px-6 py-2 rounded-full font-bold hover:bg-gray-100 transition">
-                Choose File
-              </button>
+          {/* Error message */}
+          {error && (
+            <div className="bg-red-500/20 border border-red-400/50 text-red-200 rounded-2xl px-5 py-4 mb-6 text-sm">
+              ⚠️ {error}
             </div>
+          )}
 
-            {/* Info Card */}
-            <div className="bg-[#00cba9] text-[#005f87] p-6 rounded-2xl shadow-lg">
-              <h3 className="font-bold text-lg mb-2 flex items-center gap-2">
-                <CheckCircle2 size={20} /> How it works
-              </h3>
-              <p className="text-sm opacity-90 leading-relaxed">
-                Our Hybrid AI model processes both your numerical vitals and ECG
-                signal data to detect hidden comorbidities with 98% accuracy.
+          {/* Disclaimer + submit */}
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 flex flex-col md:flex-row items-start md:items-center gap-6">
+            <div className="flex items-start gap-3 flex-1">
+              <CheckCircle2 size={20} className="text-[#00cba9] flex-shrink-0 mt-0.5" />
+              <p className="text-blue-200 text-sm leading-relaxed">
+                Your data is processed securely by our AI model. Results are saved
+                privately to your account and never shared without your consent.
+                Normal ranges are shown as a guide only — consult your doctor for
+                clinical interpretation.
               </p>
             </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-[#00cba9] text-[#005f87] font-bold px-10 py-4 rounded-2xl hover:bg-white hover:scale-105 transition-all shadow-lg flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap text-lg"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  Analysing…
+                </>
+              ) : (
+                <>
+                  <Heart size={20} />
+                  Run AI Analysis
+                </>
+              )}
+            </button>
           </div>
         </form>
       </main>

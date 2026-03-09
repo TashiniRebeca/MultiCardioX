@@ -6,11 +6,11 @@ import lombok.Data;
 public class PredictionRequest {
     private int age;
     private String gender;
-    private String cp;          // Chest Pain Type
-    private int trestbps;      // Resting Blood Pressure
-    private int chol;          // Cholesterol
-    private String fbs;        // Fasting Blood Sugar
-    private int thalach;       // Max Heart Rate
-    private String exang;      // Exercise Induced Angina
-    private String patientUsername; // Optional: username of the patient submitting data
+    private int systolicBp;         // Systolic Blood Pressure (mmHg)
+    private int diastolicBp;        // Diastolic Blood Pressure (mmHg)
+    private int chol;               // Total Cholesterol (mg/dL)
+    private double glucose;         // Fasting Blood Glucose (mg/dL) — continuous
+    private int thalach;            // Max Heart Rate (bpm)
+    private String patientUsername; // Username of the patient submitting data
+    //private String exang;      // Exercise Induced Angina
 }
