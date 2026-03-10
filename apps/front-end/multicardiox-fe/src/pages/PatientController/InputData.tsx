@@ -178,19 +178,19 @@ const InputData = () => {
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {VITAL_FIELDS.map((field) => (
               <div
                 key={field.key}
-                className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 hover:border-[#00cba9]/50 hover:bg-white/15 transition-all group"
+                className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 hover:border-[#00cba9]/50 hover:bg-white/15 transition-all group shadow-sm"
               >
                 {/* Icon + Label */}
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`${field.iconBg} p-2.5 rounded-xl text-white group-hover:scale-110 transition-transform`}>
+                  <div className={`${field.iconBg} p-2.5 rounded-xl text-white group-hover:scale-110 transition-transform shrink-0`}>
                     {field.icon}
                   </div>
-                  <div>
-                    <p className="font-bold text-sm leading-tight">{field.label}</p>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm leading-tight truncate">{field.label}</p>
                     {field.unit && (
                       <p className="text-[#00cba9] text-xs font-medium">{field.unit}</p>
                     )}
@@ -224,7 +224,7 @@ const InputData = () => {
                 )}
 
                 {/* Normal range hint */}
-                <p className="text-blue-300 text-xs mt-2">{field.normalRange}</p>
+                <p className="text-blue-200/60 text-[10px] md:text-sm mt-2 italic">{field.normalRange}</p>
               </div>
             ))}
           </div>
@@ -237,10 +237,10 @@ const InputData = () => {
           )}
 
           {/* Disclaimer + submit */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 flex flex-col md:flex-row items-start md:items-center gap-6">
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 flex flex-col xl:flex-row items-center gap-6 shadow-lg">
             <div className="flex items-start gap-3 flex-1">
               <CheckCircle2 size={20} className="text-[#00cba9] flex-shrink-0 mt-0.5" />
-              <p className="text-blue-200 text-sm leading-relaxed">
+              <p className="text-blue-100 text-xs md:text-sm leading-relaxed text-center lg:text-left">
                 Your data is processed securely by our AI model. Results are saved
                 privately to your account and never shared without your consent.
                 Normal ranges are shown as a guide only — consult your doctor for
@@ -250,7 +250,7 @@ const InputData = () => {
             <button
               type="submit"
               disabled={loading}
-              className="bg-[#00cba9] text-[#005f87] font-bold px-10 py-4 rounded-2xl hover:bg-white hover:scale-105 transition-all shadow-lg flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap text-lg"
+              className="w-full xl:w-auto bg-[#00cba9] text-[#005f87] font-bold px-10 py-4 rounded-2xl hover:bg-white hover:scale-105 transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap text-lg"
             >
               {loading ? (
                 <>

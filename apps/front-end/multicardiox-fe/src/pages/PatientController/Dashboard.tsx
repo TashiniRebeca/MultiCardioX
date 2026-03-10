@@ -139,20 +139,20 @@ const PatientDashboard = () => {
                   <button
                     key={rec.id}
                     onClick={() => navigate("/patient-visualizations")}
-                    className="w-full flex items-center justify-between border-b border-white/10 pb-3 hover:opacity-80 transition text-left"
+                    className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 hover:opacity-80 transition text-left"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${risk === "High" ? "bg-red-400" : risk === "Medium" ? "bg-yellow-400" : "bg-green-400"
+                    <div className="flex items-start gap-4">
+                      <div className={`w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${risk === "High" ? "bg-red-400" : risk === "Medium" ? "bg-yellow-400" : "bg-green-400"
                         }`} />
                       <div>
                         <p className="font-bold text-sm">AI Analysis Completed</p>
-                        <p className="text-xs text-blue-200">
+                        <p className="text-xs text-blue-200 leading-relaxed">
                           Primary finding: {condition} —{" "}
-                          <span className={`font-bold ${riskColor(risk)}`}>{risk} Risk</span>
+                          <span className={`font-bold ${riskColor(risk)} whitespace-nowrap`}>{risk} Risk</span>
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs opacity-60 whitespace-nowrap ml-4">
+                    <span className="text-xs opacity-60 self-end sm:self-center whitespace-nowrap ml-6 sm:ml-4">
                       {formatRelativeTime(rec.timestamp)}
                     </span>
                   </button>

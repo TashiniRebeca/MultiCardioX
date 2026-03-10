@@ -46,20 +46,20 @@ const DoctorDashboard = () => {
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans">
       <Sidebar />
-      <main className="flex-1 ml-64 p-8 md:p-12">
+      <main className="flex-1 lg:ml-64 p-6 md:p-12 pt-20 lg:pt-12">
         {/* Header Section */}
-        <header className="flex justify-between items-center mb-10">
+        <header className="flex flex-col lg:flex-row justify-between items-center gap-6 mb-10 text-center lg:text-left">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-1">
+            <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">
               Welcome back, Doctor
             </h1>
-            <p className="text-blue-100/80">
+            <p className="text-blue-100/80 text-sm">
               Here is your daily activity overview.
             </p>
           </div>
 
           {/* Search Bar */}
-          <div className="relative">
+          <div className="relative w-full max-w-md lg:w-64">
             <Search
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
               size={18}
@@ -69,13 +69,13 @@ const DoctorDashboard = () => {
               placeholder="Search patients..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 rounded-full bg-[#004a6b] text-white placeholder-blue-200/50 focus:outline-none focus:ring-2 focus:ring-[#00cba9] w-64 border border-white/10"
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-[#004a6b] text-white placeholder-blue-200/50 focus:outline-none focus:ring-2 focus:ring-[#00cba9] border border-white/10"
             />
           </div>
         </header>
 
         {/* --- STATS CARDS ROW --- */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
           {/* Card 1: Total Patients */}
           <div className="bg-white/10 backdrop-blur-md border border-white/10 p-6 rounded-2xl text-white hover:bg-white/15 transition-all">
             <div className="flex justify-between items-start mb-4">
@@ -89,7 +89,7 @@ const DoctorDashboard = () => {
             {loading ? (
               <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
             ) : (
-              <h3 className="text-4xl font-bold mb-1">
+              <h3 className="text-3xl md:text-4xl font-bold mb-1">
                 {stats?.totalPatients ?? 0}
               </h3>
             )}
@@ -109,7 +109,7 @@ const DoctorDashboard = () => {
             {loading ? (
               <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
             ) : (
-              <h3 className="text-4xl font-bold mb-1">
+              <h3 className="text-3xl md:text-4xl font-bold mb-1">
                 {String(stats?.highRisk ?? 0).padStart(2, "0")}
               </h3>
             )}
@@ -128,7 +128,7 @@ const DoctorDashboard = () => {
             {loading ? (
               <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
             ) : (
-              <h3 className="text-4xl font-bold mb-1">
+              <h3 className="text-3xl md:text-4xl font-bold mb-1">
                 {stats?.totalPatients ?? 0}
               </h3>
             )}
@@ -143,27 +143,27 @@ const DoctorDashboard = () => {
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-bold text-[#005f87]">Quick Actions</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
               onClick={() => navigate("/patients")}
               className="bg-[#005f87] text-white p-4 rounded-xl font-semibold hover:bg-[#004a6b] transition text-left flex items-center gap-3"
             >
               <Users size={20} className="text-[#00cba9]" />
-              View Patient Registry
+              <span className="truncate">View Patient Registry</span>
             </button>
             <button
               onClick={() => navigate("/doctor/patient-analysis")}
               className="bg-[#005f87] text-white p-4 rounded-xl font-semibold hover:bg-[#004a6b] transition text-left flex items-center gap-3"
             >
               <AlertCircle size={20} className="text-yellow-400" />
-              View Latest Analysis
+              <span className="truncate">View Latest Analysis</span>
             </button>
             <button
               onClick={() => navigate("/analytics")}
-              className="bg-[#005f87] text-white p-4 rounded-xl font-semibold hover:bg-[#004a6b] transition text-left flex items-center gap-3"
+              className="bg-[#005f87] text-white p-4 rounded-xl font-semibold hover:bg-[#004a6b] transition text-left flex items-center gap-3 md:col-span-2 lg:col-span-1"
             >
               <CheckCircle2 size={20} className="text-[#00cba9]" />
-              Open Health Analytics
+              <span className="truncate">Open Health Analytics</span>
             </button>
           </div>
         </div>

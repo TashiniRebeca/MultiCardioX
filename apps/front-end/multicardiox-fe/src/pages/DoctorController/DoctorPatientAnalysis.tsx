@@ -151,44 +151,46 @@ const DoctorPatientAnalysis = () => {
         <Sidebar />
       </div>
 
-      <main className="flex-1 ml-64 p-8 md:p-12 print:ml-0 print:p-8 print:bg-white print:text-black">
-        <header className="flex justify-between items-center mb-8">
+      <main className="flex-1 lg:ml-64 p-6 md:p-12 pt-20 lg:pt-12 print:ml-0 print:p-8 print:bg-white print:text-black">
+        <header className="flex flex-col lg:flex-row justify-between items-center gap-6 mb-8 text-center lg:text-left">
           <div>
             <button
               onClick={() => navigate("/patients")}
-              className="flex items-center gap-2 text-blue-200 hover:text-white mb-2 transition print:hidden"
+              className="flex items-center justify-center lg:justify-start gap-2 text-blue-200 hover:text-white mb-2 transition print:hidden w-full"
             >
               <ArrowLeft size={16} /> Back to Registry
             </button>
-            <h1 className="text-3xl font-bold mb-2 print:text-[#005f87]">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2 print:text-[#005f87]">
               Patient Risk Analysis
             </h1>
-            <p className="text-blue-200 print:text-gray-500">
+            <div className="text-blue-200 print:text-gray-500 text-sm md:text-base">
               {patientName && (
-                <>
+                <div className="mb-1">
                   Patient:{" "}
                   <span className="font-bold text-white print:text-black mr-3">
                     {patientName}
                   </span>
-                </>
+                </div>
               )}
-              ID:{" "}
-              <span className="font-mono font-bold text-white print:text-black">
-                {patientId}
-              </span>
-            </p>
+              <div>
+                ID:{" "}
+                <span className="font-mono font-bold text-white print:text-black">
+                  {patientId}
+                </span>
+              </div>
+            </div>
           </div>
 
           <button
             onClick={handlePrint}
-            className="print:hidden flex items-center gap-2 bg-[#FFFDD0] text-[#005f87] px-5 py-3 rounded-xl font-bold hover:bg-white transition shadow-lg cursor-pointer"
+            className="print:hidden flex items-center gap-2 bg-[#FFFDD0] text-[#005f87] px-5 py-3 rounded-xl font-bold hover:bg-white transition shadow-lg cursor-pointer w-full lg:w-auto justify-center"
           >
             <Printer size={20} /> Print Report
           </button>
         </header>
 
         {/* --- RISK CARDS --- */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 print:grid-cols-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 print:grid-cols-2">
           {report.map((item: ReportItem, index: number) => {
             const isHigh = item.risk_level.includes("High");
             const isMedium = item.risk_level.includes("Medium");
@@ -210,18 +212,17 @@ const DoctorPatientAnalysis = () => {
             return (
               <div
                 key={index}
-                className={`p-6 rounded-2xl border ${screenClasses} ${printClasses} backdrop-blur-md print:backdrop-blur-none print:shadow-none break-inside-avoid`}
+                className={`p-6 rounded-2xl border ${screenClasses} ${printClasses} backdrop-blur-md print:backdrop-blur-none print:shadow-none break-inside-avoid shadow-lg`}
               >
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="font-bold text-lg">{item.disease}</h3>
-                  <Icon />
+                  <Icon className="shrink-0" />
                 </div>
-                <div className="text-3xl font-bold mb-1">
-                  {/* Since we don't have probability stored in new entity, removing % if not available */}
+                <div className="text-2xl md:text-3xl font-bold mb-1">
                   {item.risk_level}
                 </div>
-                <p className="text-sm font-medium uppercase tracking-wider">
-                  Details
+                <p className="text-xs font-medium uppercase tracking-wider opacity-70">
+                  Risk Category
                 </p>
               </div>
             );
@@ -229,7 +230,7 @@ const DoctorPatientAnalysis = () => {
         </div>
 
         {/* --- SHAP SECTION --- */}
-        <div className="bg-[#FFFDD0] text-[#005f87] p-8 rounded-2xl shadow-xl print:bg-white print:border print:border-gray-300 print:shadow-none break-inside-avoid">
+        <div className="bg-[#FFFDD0] text-[#005f87] p-6 md:p-8 rounded-2xl shadow-xl print:bg-white print:border print:border-gray-300 print:shadow-none break-inside-avoid">
           <h3 className="text-2xl font-bold mb-6 flex items-center gap-2">
             <Activity className="text-[#00cba9] print:text-[#005f87]" /> AI
             Explainer (SHAP)
@@ -237,30 +238,30 @@ const DoctorPatientAnalysis = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             {/* LEFT: THE CHART */}
-            <div className="h-64 bg-white/50 rounded-xl p-4 border border-gray-200">
-              <h4 className="font-bold mb-4 text-sm opacity-70 uppercase tracking-wide">
+            <div className="h-72 md:h-80 bg-white/50 rounded-xl p-4 border border-gray-200">
+              <h4 className="font-bold mb-4 text-xs opacity-70 uppercase tracking-wide">
                 Feature Contributions
               </h4>
 
               {shapData && shapData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="85%">
                   <BarChart
                     layout="vertical"
                     data={shapData}
-                    margin={{ left: 20 }}
+                    margin={{ left: 10, right: 30 }}
                   >
                     <XAxis type="number" hide />
                     <YAxis
                       dataKey="feature"
                       type="category"
                       width={100}
-                      tick={{ fontSize: 12, fill: "#005f87" }}
+                      tick={{ fontSize: 10, fill: "#005f87" }}
                     />
                     <Tooltip
                       cursor={{ fill: "transparent" }}
-                      contentStyle={{ borderRadius: "8px" }}
+                      contentStyle={{ borderRadius: "8px", fontSize: "12px" }}
                     />
-                    <Bar dataKey="impact" radius={[0, 4, 4, 0]} barSize={20}>
+                    <Bar dataKey="impact" radius={[0, 4, 4, 0]} barSize={18}>
                       {shapData.map((entry: ShapEntry, index: number) => (
                         <Cell
                           key={`cell-${index}`}
@@ -271,25 +272,28 @@ const DoctorPatientAnalysis = () => {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex items-center justify-center h-full text-gray-500 italic">
+                <div className="flex items-center justify-center h-full text-gray-500 italic text-sm">
                   Processing explanation...
                 </div>
               )}
             </div>
 
             {/* RIGHT: TEXT EXPLANATION */}
-            <div className="flex flex-col justify-center gap-6">
+            <div className="flex flex-col gap-6">
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-                <h4 className="font-bold mb-2 flex items-center gap-2">
+                <h4 className="font-bold mb-3 flex items-center gap-2">
                   <Info size={18} className="text-blue-500" /> Interpretability
                 </h4>
-                <p className="text-sm leading-relaxed opacity-80">
-                  <span className="text-red-500 font-bold">Red Bars</span>:
-                  Factors increasing risk.
-                  <br />
-                  <span className="text-green-500 font-bold">Green Bars</span>:
-                  Factors decreasing risk.
-                </p>
+                <div className="text-sm leading-relaxed opacity-80">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-3 h-3 bg-red-500 rounded-sm"></div>
+                    <span><span className="font-bold text-red-500">Red Bars</span>: Factors increasing risk.</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-green-500 rounded-sm"></div>
+                    <span><span className="font-bold text-green-500">Green Bars</span>: Factors decreasing risk.</span>
+                  </div>
+                </div>
               </div>
 
               {/* ACTIONABLE ADVICE */}
@@ -315,20 +319,20 @@ const DoctorPatientAnalysis = () => {
             </div>
           </div>
 
-          <div className="mt-8 bg-white/50 p-6 rounded-xl border border-[#005f87]/10 print:border-gray-300 print:bg-gray-50">
+          <div className="mt-8 bg-white/50 p-5 md:p-6 rounded-xl border border-[#005f87]/10 print:border-gray-300 print:bg-gray-50">
             <h4 className="font-bold mb-4 text-[#005f87]">Clinical Inputs:</h4>
-            <ul className="grid grid-cols-2 gap-4 text-sm font-medium opacity-90">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 text-sm font-medium opacity-90">
               {inputs &&
                 Object.entries(inputs).map(
                   ([key, val]: [string, string | number | boolean]) => (
                     <li
                       key={key}
-                      className="border-b border-gray-200 pb-2 flex justify-between"
+                      className="border-b border-gray-200 pb-2 flex justify-between gap-4"
                     >
-                      <span className="uppercase text-gray-500 text-xs">
-                        {key}
+                      <span className="uppercase text-gray-500 text-xs truncate" title={key}>
+                        {key.replace(/_/g, ' ')}
                       </span>
-                      <span className="text-lg font-bold">{val}</span>
+                      <span className="text-base font-bold shrink-0">{String(val)}</span>
                     </li>
                   ),
                 )}
