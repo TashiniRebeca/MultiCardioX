@@ -154,7 +154,7 @@ const PatientVisualizations = () => {
     return (
       <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
         <PatientSidebar />
-        <div className="flex-1 ml-64 flex items-center justify-center">
+        <div className="flex-1 lg:ml-64 flex items-center justify-center p-8 pt-24">
           <div className="text-center">
             <Loader2 className="animate-spin h-12 w-12 mx-auto mb-4 text-[#00cba9]" />
             <h2 className="text-xl font-bold">Loading your health records...</h2>
@@ -169,7 +169,7 @@ const PatientVisualizations = () => {
     return (
       <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
         <PatientSidebar />
-        <div className="flex-1 ml-64 flex flex-col items-center justify-center gap-4 text-center p-8">
+        <div className="flex-1 lg:ml-64 flex flex-col items-center justify-center gap-4 text-center p-8 pt-24">
           <Activity className="h-16 w-16 text-[#00cba9] opacity-60" />
           <h2 className="text-2xl font-bold">
             {error ?? "No Health Records Found"}
@@ -197,13 +197,13 @@ const PatientVisualizations = () => {
         <PatientSidebar />
       </div>
 
-      <main className="flex-1 ml-64 p-8 md:p-12 print:ml-0 print:p-8 print:bg-white print:text-black">
-        <header className="flex justify-between items-center mb-8">
+      <main className="flex-1 lg:ml-64 p-8 md:p-12 pt-20 lg:pt-12 print:ml-0 print:p-8 print:bg-white print:text-black">
+        <header className="flex flex-col lg:flex-row justify-between items-center gap-6 mb-8 text-center lg:text-left">
           <div>
-            <h1 className="text-3xl font-bold mb-1 print:text-[#005f87]">
+            <h1 className="text-2xl md:text-3xl font-bold mb-1 print:text-[#005f87]">
               Health Analysis Results
             </h1>
-            <p className="text-blue-200 print:text-gray-500">
+            <p className="text-blue-200 print:text-gray-500 text-sm">
               AI-Powered Risk Assessment &amp; Explanations
             </p>
           </div>

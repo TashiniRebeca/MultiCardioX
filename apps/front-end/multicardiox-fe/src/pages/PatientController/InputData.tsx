@@ -161,16 +161,16 @@ const InputData = () => {
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">
       <PatientSidebar />
 
-      <main className="flex-1 ml-64 p-8 md:p-12">
+      <main className="flex-1 lg:ml-64 p-8 md:p-12 pt-20 lg:pt-12">
         {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="bg-[#00cba9] p-3 rounded-xl">
+        <div className="mb-10 text-center lg:text-left">
+          <div className="flex flex-col lg:flex-row items-center gap-3 mb-2">
+            <div className="bg-[#00cba9] p-3 rounded-xl shadow-lg">
               <Heart size={24} className="text-[#005f87]" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">Input Health Vitals</h1>
-              <p className="text-blue-200 text-sm mt-0.5">
+              <h1 className="text-2xl md:text-3xl font-bold text-[#FFFDD0]">Input Health Vitals</h1>
+              <p className="text-blue-100 opacity-90 text-sm mt-0.5">
                 Enter your clinical data below for AI-powered cardiovascular risk analysis
               </p>
             </div>

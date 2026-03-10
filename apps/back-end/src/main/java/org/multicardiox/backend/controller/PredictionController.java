@@ -126,7 +126,15 @@ public class PredictionController {
             long high = 0, medium = 0, low = 0;
             Map<String, Integer> comorbidities = new LinkedHashMap<>();
 
+            Set<String> processedPatients = new HashSet<>();
             for (PredictionResult pr : all) {
+                String patientName = pr.getPatientName();
+                if (patientName == null || patientName.isBlank()) continue;
+
+                // Only process the LATEST record for each unique patient
+                if (processedPatients.contains(patientName)) continue;
+                processedPatients.add(patientName);
+
                 if (pr.getReport() == null || pr.getReport().isBlank()) {
                     low++; // treat missing report as low
                     continue;
@@ -146,7 +154,7 @@ public class PredictionController {
 
                         if (rl.contains("high")) {
                             recordHasHigh = true;
-                            // Count as comorbidity
+                            // Count as comorbidity (latest state for this patient)
                             if (disease != null) comorbidities.merge(disease, 1, Integer::sum);
                         } else if (rl.contains("medium")) {
                             recordHasMedium = true;
@@ -154,7 +162,7 @@ public class PredictionController {
                         }
                     }
 
-                    // Determine overall risk for this record from the report
+                    // Determine overall risk for this patient from their latest record
                     if (recordHasHigh)        high++;
                     else if (recordHasMedium) medium++;
                     else                      low++;

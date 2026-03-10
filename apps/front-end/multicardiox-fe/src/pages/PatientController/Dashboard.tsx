@@ -74,24 +74,24 @@ const PatientDashboard = () => {
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">
       <PatientSidebar />
 
-      <main className="flex-1 ml-64 p-8 md:p-12">
-        <header className="mb-10">
-          <h1 className="text-3xl font-bold mb-2">Hello, {username} 👋</h1>
-          <p className="text-blue-200">Welcome to your personal health hub.</p>
+      <main className="flex-1 lg:ml-64 p-8 md:p-12 pt-20 lg:pt-12">
+        <header className="mb-10 text-center lg:text-left">
+          <h1 className="text-2xl md:text-3xl font-bold mb-2 text-[#FFFDD0]">Hello, {username} 👋</h1>
+          <p className="text-blue-100 opacity-90">Welcome to your personal health hub.</p>
         </header>
 
-        {/* Action Cards — 2 cards now */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        {/* Action Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 mb-10">
           {/* Card 1: Input Data */}
           <Link
             to="/input-data"
-            className="bg-[#FFFDD0] text-[#005f87] p-8 rounded-2xl shadow-lg hover:scale-105 transition-transform cursor-pointer block"
+            className="bg-[#FFFDD0] text-[#005f87] p-6 md:p-8 rounded-2xl shadow-lg hover:scale-105 transition-transform cursor-pointer block border-2 border-transparent hover:border-[#00cba9]"
           >
-            <div className="bg-[#00cba9] w-12 h-12 rounded-full flex items-center justify-center mb-4 text-[#005f87]">
+            <div className="bg-[#00cba9] w-12 h-12 rounded-full flex items-center justify-center mb-4 text-[#005f87] shadow-inner">
               <UploadCloud size={24} />
             </div>
-            <h3 className="text-xl font-bold mb-2">Input Health Data</h3>
-            <p className="opacity-80 text-sm">
+            <h2 className="text-xl font-bold mb-2">Input Health Data</h2>
+            <p className="opacity-80 text-sm leading-relaxed">
               Enter your latest vitals for AI-powered cardiovascular risk analysis.
             </p>
           </Link>
@@ -99,24 +99,24 @@ const PatientDashboard = () => {
           {/* Card 2: Visualizations */}
           <Link
             to="/patient-visualizations"
-            className="bg-white/10 backdrop-blur-md border border-white/10 p-8 rounded-2xl hover:bg-white/20 transition cursor-pointer block"
+            className="bg-white/10 backdrop-blur-md border border-white/20 p-6 md:p-8 rounded-2xl hover:bg-white/20 transition cursor-pointer block"
           >
-            <div className="bg-blue-500/20 w-12 h-12 rounded-full flex items-center justify-center mb-4 text-blue-200">
+            <div className="bg-blue-400/30 w-12 h-12 rounded-full flex items-center justify-center mb-4 text-white shadow-inner">
               <Activity size={24} />
             </div>
-            <h3 className="text-xl font-bold mb-2">My Visualizations</h3>
-            <p className="opacity-80 text-sm">
+            <h2 className="text-xl font-bold mb-2">My Visualizations</h2>
+            <p className="opacity-80 text-sm leading-relaxed">
               View AI-generated risk charts, SHAP explanations, and print your health report.
             </p>
           </Link>
         </div>
 
         {/* Recent Activity */}
-        <div className="bg-white/5 rounded-2xl p-8 border border-white/10">
-          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <Clock size={20} className="text-[#00cba9]" />
+        <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10 shadow-xl mb-6">
+          <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-[#00cba9]">
+            <Clock size={20} />
             Recent Activity
-          </h3>
+          </h2>
 
           {loadingHistory ? (
             <p className="text-blue-200 text-sm animate-pulse">Loading your activity…</p>
