@@ -1,4 +1,4 @@
-const CACHE_NAME = "multicardiox-cache-v1";
+const CACHE_NAME = "multicardiox-cache-v2";
 const urlsToCache = [
     "/",
     "/index.html",
