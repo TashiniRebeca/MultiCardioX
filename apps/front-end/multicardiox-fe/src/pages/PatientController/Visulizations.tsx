@@ -170,7 +170,7 @@ const PatientVisualizations = () => {
   }
 
   // ── Error / Empty ──────────────────────────────────────────────
-  if (error || !report || report.length === 0) {
+  if (!report || report.length === 0) {
     return (
       <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
         <PatientSidebar />
