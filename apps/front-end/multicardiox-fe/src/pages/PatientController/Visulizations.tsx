@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../config/config";
+import { useToast } from "../../context/ToastContext";
 import PatientSidebar from "../../components/PatientSidebar";
 import {
   AlertTriangle,
@@ -58,6 +59,7 @@ const formatDate = (ts: string) => {
 const PatientVisualizations = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const username = localStorage.getItem("username") ?? "";
 
@@ -71,7 +73,6 @@ const PatientVisualizations = () => {
   const [advice, setAdvice] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
 
   // ── On mount: if coming straight from InputData via navigation state,
@@ -80,6 +81,7 @@ const PatientVisualizations = () => {
     if (location.state?.report) {
       // Fresh submission — data passed directly via navigation
       loadFromState(location.state);
+      showToast("Your cardiovascular health analysis is complete.", "success", "Detection Completed");
     }
     fetchHistory();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -101,7 +103,7 @@ const PatientVisualizations = () => {
   const fetchHistory = async () => {
     if (!username) {
       if (!location.state?.report) {
-        setError("You are not logged in. Please log in to view your results.");
+        showToast("You are not logged in. Please log in to view your results.", "warning", "Authentication Required");
         setLoading(false);
       }
       return;
@@ -126,7 +128,7 @@ const PatientVisualizations = () => {
     } catch (err) {
       console.error(err);
       if (!location.state?.report) {
-        setError("Could not load your health records from the server.");
+        showToast("Could not load your health records from the server.", "error", "Network Error");
         setLoading(false);
       }
     }
@@ -142,12 +144,15 @@ const PatientVisualizations = () => {
       setShowHistory(false);
       setLoading(false);
     } catch {
-      setError("Could not parse the health record data.");
+      showToast("Could not parse the health record data.", "error", "Data Error");
       setLoading(false);
     }
   };
 
-  const handlePrint = () => window.print();
+  const handlePrint = () => {
+    showToast("Preparing document for printing...", "info", "Print System");
+    window.print();
+  };
 
   // ── Loading ────────────────────────────────────────────────────
   if (loading) {
@@ -172,12 +177,10 @@ const PatientVisualizations = () => {
         <div className="flex-1 lg:ml-64 flex flex-col items-center justify-center gap-4 text-center p-8 pt-24">
           <Activity className="h-16 w-16 text-[#00cba9] opacity-60" />
           <h2 className="text-2xl font-bold">
-            {error ?? "No Health Records Found"}
+            No Health Records Found
           </h2>
           <p className="text-blue-200 max-w-md">
-            {error
-              ? ""
-              : "You haven't submitted any health data yet. Submit your first analysis to see your personalised results here."}
+            You haven't submitted any health data yet or there was a problem retrieving your records. Submit your first analysis to see your personalised results here.
           </p>
           <button
             onClick={() => navigate("/input-data")}

@@ -4,16 +4,17 @@ import { User, Lock, Mail, Eye, EyeOff, CheckCircle } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config/config";
+import { useToast } from "../context/ToastContext";
 
 type Tab = "login" | "signup";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [tab, setTab] = useState<Tab>("login");
 
   // ── Login state ──────────────────────────────────────────────────────────
   const [loginData, setLoginData] = useState({ username: "", password: "" });
-  const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
   // ── Signup state ─────────────────────────────────────────────────────────
@@ -23,16 +24,13 @@ const Login = () => {
     password: "",
     confirmPassword: "",
   });
-  const [signupError, setSignupError] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
   const [signupSuccess, setSignupSuccess] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  // ── Login handlers ────────────────────────────────────────────────────────
   const handleLoginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLoginData({ ...loginData, [e.target.name]: e.target.value });
-    setLoginError("");
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -45,8 +43,9 @@ const Login = () => {
       localStorage.setItem("userRole", role);
       if (role === "DOCTOR") navigate("/doctor-dashboard");
       else navigate("/patient-dashboard");
+      showToast("Welcome back!", "success", "Login Successful");
     } catch {
-      setLoginError("Invalid username or password. Please try again.");
+      showToast("Invalid username or password. Please try again.", "error", "Login Failed");
     } finally {
       setLoginLoading(false);
     }
@@ -55,7 +54,6 @@ const Login = () => {
   // ── Signup handlers ───────────────────────────────────────────────────────
   const handleSignupChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSignupData({ ...signupData, [e.target.name]: e.target.value });
-    setSignupError("");
   };
 
   const validateSignup = (): string | null => {
@@ -73,7 +71,10 @@ const Login = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     const err = validateSignup();
-    if (err) { setSignupError(err); return; }
+    if (err) {
+      showToast(err, "warning", "Validation Error");
+      return;
+    }
     setSignupLoading(true);
     try {
       await axios.post(`${API_BASE_URL}/api/auth/register`, {
@@ -82,8 +83,10 @@ const Login = () => {
         password: signupData.password,
       });
       setSignupSuccess(true);
+      showToast("Your account has been created successfully.", "success", "Welcome to MultiCardioX!");
     } catch (err: any) {
-      setSignupError(err.response?.data?.message ?? "Registration failed. Please try again.");
+      const msg = err.response?.data?.message ?? "Registration failed. Please try again.";
+      showToast(msg, "error", "Registration Failed");
     } finally {
       setSignupLoading(false);
     }
@@ -144,7 +147,7 @@ const Login = () => {
                 {(["login", "signup"] as Tab[]).map((t) => (
                   <button
                     key={t}
-                    onClick={() => { setTab(t); setLoginError(""); setSignupError(""); }}
+                    onClick={() => { setTab(t); }}
                     className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all duration-200
                       ${tab === t
                         ? "bg-[#005f87] text-white shadow-md"
@@ -190,9 +193,6 @@ const Login = () => {
                       </div>
                     </div>
 
-                    {loginError && (
-                      <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3">{loginError}</div>
-                    )}
 
                     <button
                       type="submit" disabled={loginLoading}
@@ -304,10 +304,6 @@ const Login = () => {
                         </button>
                       </div>
                     </div>
-
-                    {signupError && (
-                      <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3">{signupError}</div>
-                    )}
 
                     <p className="text-xs text-gray-400 text-center pt-1">
                       🔒 Self-registered accounts are <strong>Patients</strong> only. Doctors are added by admin.

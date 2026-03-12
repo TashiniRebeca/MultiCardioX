@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { API_BASE_URL } from "../../config/config";
+import { useToast } from "../../context/ToastContext";
 import Sidebar from "../../components/SideBar";
 import {
   AlertTriangle,
@@ -48,10 +49,10 @@ type ClinicalInputs = Record<string, string | number | boolean>;
 const DoctorPatientAnalysis = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { showToast } = useToast();
   const predictionId = searchParams.get("id"); // ?id=123 passed from PatientList
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [report, setReport] = useState<ReportItem[]>([]);
   const [inputs, setInputs] = useState<ClinicalInputs>({});
@@ -78,9 +79,9 @@ const DoctorPatientAnalysis = () => {
 
       if (!response.ok) {
         if (response.status === 404) {
-          setError("No patient record found.");
+          showToast("No patient record found.", "info", "Record Missing");
         } else {
-          setError("Failed to fetch analysis data.");
+          showToast("Failed to fetch analysis data.", "error", "Data Error");
         }
         setLoading(false);
         return;
@@ -103,13 +104,14 @@ const DoctorPatientAnalysis = () => {
       setLoading(false);
     } catch (err) {
       console.error(err);
-      setError("Network error connecting to backend.");
+      showToast("Network error connecting to backend.", "error", "Connection Error");
       setLoading(false);
     }
   };
 
 
   const handlePrint = () => {
+    showToast("Preparing document for printing...", "info", "Print System");
     window.print();
   };
 
@@ -124,26 +126,6 @@ const DoctorPatientAnalysis = () => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
-        <Sidebar />
-        <div className="flex-1 ml-64 flex flex-col items-center justify-center p-8 text-center">
-          <AlertTriangle className="h-16 w-16 text-yellow-400 mb-4" />
-          <h2 className="text-2xl font-bold mb-4">{error}</h2>
-          <p className="text-blue-200 mb-6">
-            No analysis data could be retrieved from the database.
-          </p>
-          <button
-            onClick={() => navigate("/patients")}
-            className="bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-full font-bold shadow-lg hover:bg-white transition"
-          >
-            Back to Patient Registry
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">

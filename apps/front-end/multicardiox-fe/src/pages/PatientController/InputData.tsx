@@ -7,6 +7,7 @@ import {
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../config/config";
+import { useToast } from "../../context/ToastContext";
 
 interface VitalField {
   key: string;
@@ -99,14 +100,13 @@ const InputData = () => {
     thalach: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-    setError("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -118,7 +118,7 @@ const InputData = () => {
     ).map((f) => f.label);
 
     if (missing.length > 0) {
-      setError(`Please fill in: ${missing.join(", ")}`);
+      showToast(`Please fill in: ${missing.join(", ")}`, "warning", "Missing Information");
       return;
     }
 
@@ -147,11 +147,11 @@ const InputData = () => {
           },
         });
       } else {
-        setError("Received an unexpected response format. Please try again.");
+        showToast("Received an unexpected response format. Please try again.", "error", "Analysis Error");
       }
     } catch (err) {
       console.error("Error connecting to AI:", err);
-      setError("Connection failed. Please check your connection and try again.");
+      showToast("Connection failed. Please check your connection and try again.", "error", "Server Error");
     } finally {
       setLoading(false);
     }
@@ -229,12 +229,6 @@ const InputData = () => {
             ))}
           </div>
 
-          {/* Error message */}
-          {error && (
-            <div className="bg-red-500/20 border border-red-400/50 text-red-200 rounded-2xl px-5 py-4 mb-6 text-sm">
-              ⚠️ {error}
-            </div>
-          )}
 
           {/* Disclaimer + submit */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 flex flex-col xl:flex-row items-center gap-6 shadow-lg">
