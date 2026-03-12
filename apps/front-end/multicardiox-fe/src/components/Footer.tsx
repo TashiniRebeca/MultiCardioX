@@ -55,7 +55,7 @@ const Footer = () => {
                         multi-label clinical risk prediction.
                     </p>
                     <p className="text-blue-300 text-xs">
-                        Built with React · Spring Boot · Python (FastAPI) · SHAP
+                        Built with React · Spring Boot · Python (Flask) · SHAP
                     </p>
                 </div>
             </div>

@@ -123,7 +123,7 @@ const Contact = () => {
                                     stacked ensemble ML model trained on clinical cardiovascular data to
                                     perform multi-label classification across 6 comorbidities. SHAP values
                                     are computed for model explainability. Built with React, Spring Boot, and
-                                    Python (FastAPI).
+                                    Python (Flask).
                                 </p>
                             </div>
                         </div>

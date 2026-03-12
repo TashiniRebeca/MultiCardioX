@@ -105,7 +105,9 @@ const Login = () => {
   // ── Success state (after signup) ──────────────────────────────────────────
   if (signupSuccess) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FFFDD0]">
+      <div className="min-h-screen flex flex-col bg-[#005f87] relative overflow-hidden">
+        {/* Ambient background glow */}
+        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_50%_50%,#00cba9,transparent_70%)]" />
         <Navbar />
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-10 shadow-xl text-center max-w-sm w-full">
@@ -131,7 +133,9 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFDD0] font-sans">
+    <div className="min-h-screen flex flex-col bg-[#005f87] font-sans relative overflow-hidden">
+      {/* Ambient background glow */}
+      <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_30%,#00cba9,transparent_50%),radial-gradient(circle_at_80%_70%,#1a6fa0,transparent_50%)] pointer-events-none" />
       <Navbar />
 
       <div className="flex-1 flex items-center justify-center px-4 py-12">
@@ -333,7 +337,7 @@ const Login = () => {
         </div>
       </div>
 
-      <div className="h-12 bg-[#FFFDD0]" />
+      <div className="h-12" />
     </div>
   );
 };

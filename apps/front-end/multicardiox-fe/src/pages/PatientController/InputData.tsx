@@ -19,6 +19,7 @@ interface VitalField {
   iconBg: string;
   type?: "number" | "select";
   options?: string[];
+  required?: boolean;
 }
 
 const VITAL_FIELDS: VitalField[] = [
@@ -30,6 +31,7 @@ const VITAL_FIELDS: VitalField[] = [
     normalRange: "Typical range: 18 – 100",
     icon: <ClipboardList size={18} />,
     iconBg: "bg-purple-500",
+    required: true,
   },
   {
     key: "gender",
@@ -41,6 +43,7 @@ const VITAL_FIELDS: VitalField[] = [
     iconBg: "bg-indigo-500",
     type: "select",
     options: ["Male", "Female"],
+    required: true,
   },
   {
     key: "systolicBp",
@@ -50,6 +53,7 @@ const VITAL_FIELDS: VitalField[] = [
     normalRange: "Normal: < 120 mmHg",
     icon: <Heart size={18} />,
     iconBg: "bg-red-500",
+    required: true,
   },
   {
     key: "diastolicBp",
@@ -59,6 +63,7 @@ const VITAL_FIELDS: VitalField[] = [
     normalRange: "Normal: < 80 mmHg",
     icon: <Heart size={18} />,
     iconBg: "bg-rose-400",
+    required: true,
   },
   {
     key: "chol",
@@ -68,6 +73,7 @@ const VITAL_FIELDS: VitalField[] = [
     normalRange: "Normal: < 200 mg/dL",
     icon: <Droplets size={18} />,
     iconBg: "bg-yellow-500",
+    required: true,
   },
   {
     key: "glucose",
@@ -77,6 +83,7 @@ const VITAL_FIELDS: VitalField[] = [
     normalRange: "Normal: 70 – 100 mg/dL",
     icon: <Thermometer size={18} />,
     iconBg: "bg-orange-500",
+    required: true,
   },
   {
     key: "thalach",
@@ -86,6 +93,7 @@ const VITAL_FIELDS: VitalField[] = [
     normalRange: "Normal: 60 – 100 bpm at rest",
     icon: <Activity size={18} />,
     iconBg: "bg-teal-500",
+    required: true,
   },
   {
     key: "hba1c",
@@ -182,9 +190,9 @@ const InputData = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Basic validation
+    // Basic validation: only check required fields
     const missing = VITAL_FIELDS.filter(
-      (f) => !f.options && !formData[f.key]?.trim()
+      (f) => f.required && !formData[f.key]?.trim()
     ).map((f) => f.label);
 
     if (missing.length > 0) {
@@ -269,7 +277,7 @@ const InputData = () => {
                   <div className="min-w-0">
                     <p className="font-bold text-sm leading-tight truncate">
                       {field.label}
-                      {["age", "gender", "systolicBp", "diastolicBp", "chol", "glucose", "thalach"].includes(field.key) && (
+                      {field.required && (
                         <span className="text-red-400 ml-1">*</span>
                       )}
                     </p>
