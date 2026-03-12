@@ -7,30 +7,30 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="bg-[#FFFDD0] px-6 py-4 shadow-md sticky top-0 z-[100]">
+    <nav className="bg-[#FFFDD0]/90 backdrop-blur-md px-6 py-4 shadow-sm fixed top-0 left-0 right-0 z-[100] border-b border-[#005f87]/10">
       <div className="flex justify-between items-center max-w-7xl mx-auto">
         {/* Logo Section */}
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
           <img src={logo} alt="MultiCardioX Logo" className="h-10" />
           <span className="text-[#005f87] font-bold text-xl">MultiCardioX</span>
         </Link>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden md:flex gap-6 text-[#1a1a1a] font-medium">
-          <Link to="/" className="hover:text-[#008CBA] transition-colors">Home</Link>
-          <Link to="/about" className="hover:text-[#008CBA] transition-colors">About CVD</Link>
-          <Link to="/process" className="hover:text-[#008CBA] transition-colors">Process Flow</Link>
-          <Link to="/paths" className="hover:text-[#008CBA] transition-colors">Paths</Link>
-          <Link to="/contact" className="hover:text-[#008CBA] transition-colors">Contact</Link>
+        <div className="hidden md:flex gap-8 text-[#1a1a1a] font-semibold text-sm uppercase tracking-wide">
+          <Link to="/" className="hover:text-[#008CBA] transition-all hover:scale-105">Home</Link>
+          <Link to="/about" className="hover:text-[#008CBA] transition-all hover:scale-105">About CVD</Link>
+          <Link to="/process" className="hover:text-[#008CBA] transition-all hover:scale-105">Process Flow</Link>
+          <Link to="/paths" className="hover:text-[#008CBA] transition-all hover:scale-105">Paths</Link>
+          <Link to="/contact" className="hover:text-[#008CBA] transition-all hover:scale-105">Contact</Link>
         </div>
 
         {/* Desktop Login Button */}
         <div className="hidden md:block">
           <Link
             to="/login"
-            className="flex items-center gap-2 text-[#005f87] font-semibold hover:text-[#161718] transition-colors"
+            className="bg-[#005f87] text-white px-6 py-2.5 rounded-full font-bold text-sm hover:bg-[#00cba9] hover:text-[#005f87] transition-all transform hover:scale-105 shadow-md flex items-center gap-2"
           >
-            Login <span>➜</span>
+            Login <span className="text-lg">➜</span>
           </Link>
         </div>
 

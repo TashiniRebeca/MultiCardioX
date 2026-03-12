@@ -87,6 +87,69 @@ const VITAL_FIELDS: VitalField[] = [
     icon: <Activity size={18} />,
     iconBg: "bg-teal-500",
   },
+  {
+    key: "hba1c",
+    label: "HbA1c",
+    unit: "%",
+    placeholder: "e.g. 5.7",
+    normalRange: "Normal: < 5.7%",
+    icon: <Droplets size={18} />,
+    iconBg: "bg-red-400",
+  },
+  {
+    key: "creatinine",
+    label: "Creatinine",
+    unit: "mg/dL",
+    placeholder: "e.g. 1.0",
+    normalRange: "Normal: 0.7 – 1.3 mg/dL",
+    icon: <Activity size={18} />,
+    iconBg: "bg-blue-400",
+  },
+  {
+    key: "calcium",
+    label: "Calcium",
+    unit: "mg/dL",
+    placeholder: "e.g. 9.5",
+    normalRange: "Normal: 8.5 – 10.5 mg/dL",
+    icon: <Thermometer size={18} />,
+    iconBg: "bg-amber-500",
+  },
+  {
+    key: "magnesium",
+    label: "Magnesium",
+    unit: "mg/dL",
+    placeholder: "e.g. 2.0",
+    normalRange: "Normal: 1.7 – 2.2 mg/dL",
+    icon: <Activity size={18} />,
+    iconBg: "bg-emerald-500",
+  },
+  {
+    key: "potassium",
+    label: "Potassium",
+    unit: "mEq/L",
+    placeholder: "e.g. 4.0",
+    normalRange: "Normal: 3.5 – 5.1 mEq/L",
+    icon: <Droplets size={18} />,
+    iconBg: "bg-cyan-500",
+  },
+  {
+    key: "sodium",
+    label: "Sodium",
+    unit: "mEq/L",
+    placeholder: "e.g. 140",
+    normalRange: "Normal: 135 – 145 mEq/L",
+    icon: <Droplets size={18} />,
+    iconBg: "bg-sky-500",
+  },
+  {
+    key: "bun",
+    label: "BUN",
+    unit: "mg/dL",
+    placeholder: "e.g. 15",
+    normalRange: "Normal: 7 – 20 mg/dL",
+    icon: <ClipboardList size={18} />,
+    iconBg: "bg-slate-500",
+  },
 ];
 
 const InputData = () => {
@@ -98,6 +161,13 @@ const InputData = () => {
     chol: "",
     glucose: "",
     thalach: "",
+    hba1c: "",
+    creatinine: "",
+    calcium: "",
+    magnesium: "",
+    potassium: "",
+    sodium: "",
+    bun: "",
   });
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
@@ -130,6 +200,13 @@ const InputData = () => {
       chol: parseInt(formData.chol),
       glucose: parseFloat(formData.glucose),
       thalach: parseInt(formData.thalach),
+      hba1c: formData.hba1c ? parseFloat(formData.hba1c) : null,
+      creatinine: formData.creatinine ? parseFloat(formData.creatinine) : null,
+      calcium: formData.calcium ? parseFloat(formData.calcium) : null,
+      magnesium: formData.magnesium ? parseFloat(formData.magnesium) : null,
+      potassium: formData.potassium ? parseFloat(formData.potassium) : null,
+      sodium: formData.sodium ? parseFloat(formData.sodium) : null,
+      bun: formData.bun ? parseFloat(formData.bun) : null,
       patientUsername: localStorage.getItem("username") ?? "Patient",
     };
 
@@ -171,7 +248,7 @@ const InputData = () => {
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-[#FFFDD0]">Input Health Vitals</h1>
               <p className="text-blue-100 opacity-90 text-sm mt-0.5">
-                Enter your clinical data below for AI-powered cardiovascular risk analysis
+                Enter your clinical data below. Fields marked with <span className="text-white font-bold">*</span> are required.
               </p>
             </div>
           </div>
@@ -190,7 +267,12 @@ const InputData = () => {
                     {field.icon}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm leading-tight truncate">{field.label}</p>
+                    <p className="font-bold text-sm leading-tight truncate">
+                      {field.label}
+                      {["age", "gender", "systolicBp", "diastolicBp", "chol", "glucose", "thalach"].includes(field.key) && (
+                        <span className="text-red-400 ml-1">*</span>
+                      )}
+                    </p>
                     {field.unit && (
                       <p className="text-[#00cba9] text-xs font-medium">{field.unit}</p>
                     )}

@@ -11,15 +11,7 @@ import {
   Info,
   ArrowLeft,
 } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+// Removed recharts to use custom premium CSS bars
 
 type ReportItem = {
   disease: string;
@@ -174,8 +166,8 @@ const DoctorPatientAnalysis = () => {
         {/* --- RISK CARDS --- */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 print:grid-cols-2">
           {report.map((item: ReportItem, index: number) => {
-            const isHigh = item.risk_level.includes("High");
-            const isMedium = item.risk_level.includes("Medium");
+            const isHigh = item.risk_level?.includes("High");
+            const isMedium = item.risk_level?.includes("Medium");
 
             const screenClasses = isHigh
               ? "bg-red-500/20 border-red-500/50 text-red-100"
@@ -201,10 +193,12 @@ const DoctorPatientAnalysis = () => {
                   <Icon className="shrink-0" />
                 </div>
                 <div className="text-2xl md:text-3xl font-bold mb-1">
-                  {item.risk_level}
+                  {typeof item.probability === "number"
+                    ? `${(item.probability * 100).toFixed(1)}%`
+                    : item.probability}
                 </div>
                 <p className="text-xs font-medium uppercase tracking-wider opacity-70">
-                  Risk Category
+                  {item.risk_level}
                 </p>
               </div>
             );
@@ -219,43 +213,54 @@ const DoctorPatientAnalysis = () => {
           </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {/* LEFT: THE CHART */}
-            <div className="h-72 md:h-80 bg-white/50 rounded-xl p-4 border border-gray-200">
-              <h4 className="font-bold mb-4 text-xs opacity-70 uppercase tracking-wide">
-                Feature Contributions
+            {/* LEFT: Clinical SHAP Performance Chart */}
+            <div className="bg-white/60 rounded-2xl p-5 md:p-6 border border-gray-200 overflow-hidden min-h-[350px]">
+              <h4 className="font-bold mb-5 text-[10px] md:text-sm uppercase tracking-wide opacity-70 text-[#005f87]">
+                Key Risk Predictors (Weighted Impact)
               </h4>
-
-              {shapData && shapData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="85%">
-                  <BarChart
-                    layout="vertical"
-                    data={shapData}
-                    margin={{ left: 10, right: 30 }}
-                  >
-                    <XAxis type="number" hide />
-                    <YAxis
-                      dataKey="feature"
-                      type="category"
-                      width={100}
-                      tick={{ fontSize: 10, fill: "#005f87" }}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "transparent" }}
-                      contentStyle={{ borderRadius: "8px", fontSize: "12px" }}
-                    />
-                    <Bar dataKey="impact" radius={[0, 4, 4, 0]} barSize={18}>
-                      {shapData.map((entry: ShapEntry, index: number) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={entry.impact > 0 ? "#ef4444" : "#22c55e"}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-500 italic text-sm">
-                  Processing explanation...
+              {shapData && shapData.length > 0 ? (() => {
+                const maxAbs = Math.max(...shapData.map((d) => Math.abs(d.impact)), 0.001);
+                return (
+                  <div className="space-y-4">
+                    {[...shapData]
+                      .sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
+                      .map((entry, i) => {
+                        const pct = Math.min((Math.abs(entry.impact) / maxAbs) * 100, 100);
+                        const isPositive = entry.impact > 0;
+                        const label = entry.feature.replace(/_/g, " ");
+                        return (
+                          <div key={i} className="flex flex-col gap-1.5">
+                            <div className="flex justify-between items-center text-[10px] md:text-xs">
+                              <span className="font-bold text-[#005f87] capitalize truncate max-w-[200px]" title={label}>{label}</span>
+                              <span className={`font-mono font-bold ${isPositive ? "text-red-500" : "text-green-600"}`}>
+                                {isPositive ? "↑" : "↓"} {entry.impact.toFixed(4)}
+                              </span>
+                            </div>
+                            <div className="relative h-4 bg-gray-100 rounded-lg overflow-hidden flex shadow-inner border border-gray-200/50">
+                              <div
+                                className={`h-full transition-all duration-1000 ease-out rounded-r-lg ${isPositive ? "bg-gradient-to-r from-red-400 to-red-500" : "bg-gradient-to-r from-green-400 to-green-500"}`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    <div className="flex flex-wrap items-center gap-6 mt-8 pt-5 border-t border-gray-200/50">
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-gradient-to-r from-red-400 to-red-500 rounded shadow-sm" />
+                        <span className="text-[10px] md:text-xs text-gray-600 font-bold uppercase tracking-tight">Promotes Disease Risk</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-gradient-to-r from-green-400 to-green-500 rounded shadow-sm" />
+                        <span className="text-[10px] md:text-xs text-gray-600 font-bold uppercase tracking-tight">Counteracts Disease Risk</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })() : (
+                <div className="flex flex-col items-center justify-center h-48 text-gray-400 italic text-sm gap-2">
+                  <Activity className="animate-pulse h-8 w-8 text-[#00cba9]" />
+                  <span>Generating impact analysis…</span>
                 </div>
               )}
             </div>
@@ -305,8 +310,9 @@ const DoctorPatientAnalysis = () => {
             <h4 className="font-bold mb-4 text-[#005f87]">Clinical Inputs:</h4>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 text-sm font-medium opacity-90">
               {inputs &&
-                Object.entries(inputs).map(
-                  ([key, val]: [string, string | number | boolean]) => (
+                Object.entries(inputs)
+                  .filter(([_, val]) => val !== null && val !== undefined && val !== "")
+                  .map(([key, val]: [string, string | number | boolean]) => (
                     <li
                       key={key}
                       className="border-b border-gray-200 pb-2 flex justify-between gap-4"
@@ -316,8 +322,7 @@ const DoctorPatientAnalysis = () => {
                       </span>
                       <span className="text-base font-bold shrink-0">{String(val)}</span>
                     </li>
-                  ),
-                )}
+                  ))}
             </ul>
           </div>
         </div>

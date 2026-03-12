@@ -163,6 +163,15 @@ def map_frontend_to_model(data):
     # Accurate MAP = Diastolic + (Systolic - Diastolic) / 3
     features['Mean_BP'] = diastolic + (systolic - diastolic) / 3.0
 
+    # New optional clinical features
+    for key in ['HbA1c', 'Creatinine', 'Calcium', 'Magnesium', 'Potassium', 'Sodium', 'BUN']:
+        val = data.get(key)
+        if val is not None:
+            try:
+                features[key] = float(val)
+            except (ValueError, TypeError):
+                pass # Fallback exists in default copy
+
     # Derived interaction features
     features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
     features['Age_Glucose_Load']     = features['anchor_age'] * features['Glucose']
@@ -193,6 +202,15 @@ def predict():
         parsed_data['Max_HR']      = data.get('thalach',     data.get('Max_HR',       75))
         # Continuous glucose (mg/dL) — real value from patient
         parsed_data['Glucose']     = data.get('glucose',     data.get('Glucose',      100))
+
+        # New optional clincal features (mapped from Java camelCase keys)
+        parsed_data['HbA1c']       = data.get('hba1c')
+        parsed_data['Creatinine']  = data.get('creatinine')
+        parsed_data['Calcium']     = data.get('calcium')
+        parsed_data['Magnesium']   = data.get('magnesium')
+        parsed_data['Potassium']   = data.get('potassium')
+        parsed_data['Sodium']      = data.get('sodium')
+        parsed_data['BUN']         = data.get('bun')
 
         input_features = map_frontend_to_model(parsed_data)
         

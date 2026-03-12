@@ -1,5 +1,6 @@
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
+import ScrollToTop from "../components/ScrollToTop";
 import { useNavigate } from "react-router-dom";
 import {
     UserCircle2,
@@ -77,7 +78,7 @@ const ProcessFlow = () => {
             <Navbar />
 
             {/* Hero */}
-            <section className="bg-[#005f87] text-white py-20 px-6 text-center relative overflow-hidden">
+            <section className="bg-[#005f87] text-white py-20 px-6 text-center relative overflow-hidden pt-32">
                 <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_20%_50%,#00cba9,transparent_50%),radial-gradient(circle_at_80%_50%,#1a6fa0,transparent_50%)]" />
                 <div className="relative z-10 max-w-3xl mx-auto">
                     <div className="flex justify-center mb-6">
@@ -229,7 +230,7 @@ const ProcessFlow = () => {
             </section>
 
             <Footer />
-
+            <ScrollToTop />
         </div>
     );
 };

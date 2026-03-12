@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
+import ScrollToTop from "../components/ScrollToTop";
 import heartbg from "../assets/heart-bg.jpg";
 import {
   Heart,
@@ -120,7 +121,7 @@ const Home = () => {
       <Navbar />
 
       {/* ── Hero ────────────────────────────────────────────── */}
-      <section className="bg-[#005f87] relative flex flex-col items-center justify-center text-center px-4 overflow-hidden min-h-[88vh]">
+      <section className="bg-[#005f87] relative flex flex-col items-center justify-center text-center px-4 overflow-hidden min-h-[88vh] pt-20">
         <div className="absolute inset-0 pointer-events-none">
           <img
             src={heartbg}
@@ -397,6 +398,7 @@ const Home = () => {
       </section>
 
       <Footer />
+      <ScrollToTop />
     </div>
   );
 };
