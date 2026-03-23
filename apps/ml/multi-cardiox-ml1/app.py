@@ -278,14 +278,37 @@ def shap_html_report():
         shap_js = ""
         try:
             shap_js = shap.getjs()
-        except:
-            pass
+        except Exception as e:
+            print(f"DEBUG: shap.getjs() failed: {str(e)}")
+            
+        # Fallback: Try reading bundle.js directly from the package resources
+        if not shap_js or len(shap_js) < 1000:
+            try:
+                import os
+                pkg_path = os.path.dirname(shap.__file__)
+                bundle_path = os.path.join(pkg_path, "resources", "bundle.js")
+                if os.path.exists(bundle_path):
+                    with open(bundle_path, "r", encoding="utf-8") as f:
+                        shap_js = f.read()
+                    print(f"DEBUG: Loaded SHAP JS from bundle.js file, length: {len(shap_js)}")
+            except Exception as e:
+                print(f"DEBUG: Failed to read bundle.js fallback: {str(e)}")
 
-        html_content = "<html><head><script>" + shap_js + "</script><style>"
-        html_content += "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; background: transparent; }"
-        html_content += "h3 { color: #005f87; margin-top: 50px; margin-bottom: 5px; font-size: 14px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }"
-        html_content += ".shap-plot-container { margin-bottom: 30px; }"
+        print(f"DEBUG: Final SHAP JS length: {len(shap_js)}")
+        
+        if not shap_js:
+            print("WARNING: SHAP JS is empty! Force plots will not render.")
+
+        # Construct HTML with explicit UTF-8 and robust structure
+        html_content = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+        html_content += "<script type='text/javascript'>" + shap_js + "</script>"
+        html_content += "<style>"
+        html_content += "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; background: #ffffff; color: #333; }"
+        html_content += "h3 { color: #005f87; margin-top: 40px; margin-bottom: 10px; font-size: 16px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }"
+        html_content += ".shap-plot-container { margin-bottom: 50px; min-height: 150px; background: #fff; padding: 10px; border-radius: 8px; }"
         html_content += "</style></head><body>"
+        html_content += "<h2>Cardiovascular Disease Prediction - SHAP Explanations</h2>"
+        html_content += "<p style='color: #666;'>The following plots show how each clinical feature (like Blood Pressure, Glucose, etc.) contributed to the risk prediction for each disease. Red bars increase risk, blue bars decrease it.</p>"
 
         for i, disease in enumerate(DISEASE_LABELS):
             print(f"DEBUG: Processing disease {i}: {disease}")

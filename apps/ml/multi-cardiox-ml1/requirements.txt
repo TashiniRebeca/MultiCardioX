@@ -11,3 +11,4 @@ pytorch-tabnet
 shap
 matplotlib
 xgboost
+ipython
