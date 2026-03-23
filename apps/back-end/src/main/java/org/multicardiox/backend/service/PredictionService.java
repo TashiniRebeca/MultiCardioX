@@ -25,4 +25,13 @@ public class PredictionService {
             throw new RuntimeException("ML Model Service is unreachable: " + e.getMessage());
         }
     }
+
+    public java.util.Map getShapHtmlReport(Object request) {
+        try {
+            String targetUrl = PYTHON_API_URL.replace("/predict", "/api/shap_html_report");
+            return restTemplate.postForObject(targetUrl, request, java.util.Map.class);
+        } catch (Exception e) {
+            throw new RuntimeException("ML SHAP Report Service unreachable: " + e.getMessage());
+        }
+    }
 }

@@ -106,6 +106,23 @@ public class PredictionController {
         }
     }
 
+    /**
+     * Proxies the raw HTML string representing the SHAP force plots from the remote ML Python backend
+     */
+    @PostMapping("/shap_html_report")
+    public ResponseEntity<?> getShapHtmlReport(@RequestBody Object request) {
+        try {
+            Map result = predictionService.getShapHtmlReport(request);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            System.err.println("Failed to proxy SHAP report: " + e.getMessage());
+            return ResponseEntity.status(500).body(Map.of(
+                    "error", "SHAP reporting service is currently unavailable",
+                    "details", e.getMessage()
+            ));
+        }
+    }
+
     // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/stats  –  Aggregate analytics data
     // ─────────────────────────────────────────────────────────────

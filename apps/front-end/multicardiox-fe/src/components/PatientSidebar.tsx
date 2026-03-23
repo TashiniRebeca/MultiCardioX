@@ -53,22 +53,22 @@ const PatientSidebar = () => {
       )}
 
       {/* Sidebar Container */}
-      <div className={`h-screen w-64 bg-[#FFFDD0] fixed left-0 top-0 flex flex-col shadow-xl z-[55] transition-transform duration-300 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <div className={`h-[calc(100vh-2rem)] w-[240px] bg-white/40 backdrop-blur-2xl border border-white/60 fixed left-4 top-4 rounded-[40px] flex flex-col shadow-[0_8px_32px_0_rgba(0,95,135,0.15)] z-[55] transition-transform duration-500 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-[120%]'}`}>
         {/* LOGO AREA */}
-        <div className="p-8 flex flex-col items-center justify-center border-b border-[#005f87]/10">
-          <div className="w-12 h-12 border-2 border-[#005f87] rounded-full flex items-center justify-center mb-2">
-            <LayoutDashboard className="text-[#00cba9]" />
+        <div className="p-8 flex flex-col items-center justify-center border-b border-white/30 mt-2">
+          <div className="w-12 h-12 bg-white/60 backdrop-blur-md rounded-2xl shadow-sm flex items-center justify-center mb-3 transition-transform hover:scale-110">
+            <LayoutDashboard className="text-[#00cba9]" size={24} />
           </div>
-          <h1 className="text-xl font-bold text-[#005f87] tracking-wider text-center leading-tight">
+          <h1 className="text-lg font-black text-[#005f87] tracking-wider text-center leading-tight drop-shadow-sm">
             Multi-CardioX
           </h1>
-          <p className="text-[10px] text-[#005f87]/60 tracking-widest uppercase mt-1">
+          <p className="text-[10px] text-[#005f87]/80 font-bold tracking-widest uppercase mt-1">
             See More. Treat Better.
           </p>
         </div>
 
         {/* MENU ITEMS */}
-        <nav className="flex-1 px-4 py-6 space-y-2">
+        <nav className="flex-1 px-4 py-8 space-y-3">
           {menuItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
@@ -78,27 +78,29 @@ const PatientSidebar = () => {
                   navigate(item.path);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center space-x-3 px-6 py-3 rounded-xl transition-all duration-200 font-medium cursor-pointer
+                className={`w-full flex items-center space-x-4 px-5 py-3.5 rounded-2xl transition-all duration-300 font-bold cursor-pointer
                   ${isActive
-                    ? "bg-[#00cba9] text-[#005f87] shadow-md"
-                    : "text-[#005f87]/70 hover:bg-[#005f87]/5 hover:text-[#005f87]"
+                    ? "bg-white text-[#005f87] shadow-[0_8px_16px_rgba(0,0,0,0.06)] transform scale-105 ring-1 ring-white/50"
+                    : "text-[#005f87]/80 hover:bg-white/60 hover:text-[#005f87] hover:shadow-sm"
                   }`}
               >
-                {item.icon}
-                <span>{item.name}</span>
+                <div className={`${isActive ? 'text-[#00cba9]' : 'text-inherit'} transition-colors duration-300`}>
+                  {item.icon}
+                </div>
+                <span className="tracking-wide text-[15px]">{item.name}</span>
               </button>
             );
           })}
         </nav>
 
         {/* LOGOUT */}
-        <div className="p-4 border-t border-[#005f87]/10">
+        <div className="p-5 border-t border-white/30 mb-2">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-2 bg-[#008CBA] text-white py-2 rounded-xl hover:bg-[#005f87] transition-colors font-bold shadow-md shadow-[#008CBA]/20"
+            className="w-full flex items-center justify-center space-x-2 bg-[#005f87]/90 text-white py-3.5 rounded-2xl hover:bg-[#00cba9] hover:text-[#005f87] transition-all duration-300 font-bold shadow-xl transform hover:scale-105 ring-2 ring-[#005f87]/20"
           >
-            <LogOut size={18} />
-            <span>Log Out</span>
+            <LogOut size={20} />
+            <span className="tracking-wider">Log Out</span>
           </button>
         </div>
       </div>

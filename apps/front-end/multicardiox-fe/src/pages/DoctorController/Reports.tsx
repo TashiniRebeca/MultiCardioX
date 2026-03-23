@@ -54,8 +54,8 @@ const DoctorReports = () => {
 
         try {
            const inputJson = JSON.parse(latestRecord.inputData);
-           // Request the raw HTML from the python backend explicitly
-           const shapResponse = await fetch(`http://127.0.0.1:5000/api/shap_html_report`, {
+           // Request the raw HTML safely proxied through the Java backend
+           const shapResponse = await fetch(`${API_BASE_URL}/api/ai/shap_html_report`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(inputJson)
