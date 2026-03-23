@@ -37,7 +37,7 @@ const Paths = () => {
             <Navbar />
 
             {/* Hero */}
-            <section className="bg-[#005f87] text-white py-16 px-6 text-center">
+            <section className="bg-[#005f87] text-white pt-32 pb-16 px-6 text-center">
                 <h1 className="text-4xl md:text-5xl font-bold mb-4">
                     Choose Your Path
                 </h1>

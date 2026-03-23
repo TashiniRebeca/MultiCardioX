@@ -39,7 +39,13 @@ public class PredictionController {
     @PostMapping("/predict")
     public ResponseEntity<?> getPrediction(@RequestBody PredictionRequest request) {
 
-        System.out.println("Processing analysis request for patient: " + request.getAge());
+        System.out.println("--- Analysis Request Start ---");
+        System.out.println("Patient: " + request.getPatientUsername());
+        System.out.println("Age: " + request.getAge());
+        System.out.println("SBP/DBP: " + request.getSystolicBp() + "/" + request.getDiastolicBp());
+        System.out.println("Glucose: " + request.getGlucose());
+        System.out.println("BUN: " + request.getBun());
+        System.out.println("--- Analysis Request End ---");
 
         try {
             // 1. Delegate the complex ML inference to the Python service.
@@ -123,9 +129,7 @@ public class PredictionController {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/stats  –  Aggregate analytics data
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/stats")
     public ResponseEntity<?> getAnalyticsStats() {
         try {
@@ -209,9 +213,7 @@ public class PredictionController {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/all  –  All records for Patient List
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/all")
     public ResponseEntity<?> getAllPredictions() {
         try {
@@ -222,9 +224,8 @@ public class PredictionController {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
+    
     //  GET /api/ai/predictions/{id}  –  Single prediction by DB ID
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/{id}")
     public ResponseEntity<?> getPredictionById(@PathVariable Long id) {
         return predictionRepository.findById(id)
@@ -232,9 +233,7 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/{patientId}/latest (kept for compat)
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/{patientId}/latest")
     public ResponseEntity<?> getLatestPrediction(@PathVariable String patientId) {
         Optional<PredictionResult> result = predictionRepository.findTopByPatientIdOrderByTimestampDesc(patientId);
@@ -242,9 +241,7 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/latest  –  Global latest
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/latest")
     public ResponseEntity<?> getGlobalLatestPrediction() {
         Optional<PredictionResult> result = predictionRepository.findTopByOrderByTimestampDesc();
@@ -252,10 +249,8 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/my-latest/{username}
     //  Patient's OWN latest prediction (for Visualizations page)
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/my-latest/{username}")
     public ResponseEntity<?> getMyLatestPrediction(@PathVariable String username) {
         Optional<PredictionResult> result = predictionRepository.findTopByPatientNameOrderByTimestampDesc(username);
@@ -263,10 +258,8 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // ─────────────────────────────────────────────────────────────
     //  GET /api/ai/predictions/my-history/{username}
     //  All of a patient's own predictions (for history view)
-    // ─────────────────────────────────────────────────────────────
     @GetMapping("/predictions/my-history/{username}")
     public ResponseEntity<?> getMyPredictionHistory(@PathVariable String username) {
         List<PredictionResult> results = predictionRepository.findAllByPatientNameOrderByTimestampDesc(username);

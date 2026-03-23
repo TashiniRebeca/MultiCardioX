@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import Navbar from "../components/NavBar";
-import { User, Lock, Mail, Eye, EyeOff, CheckCircle } from "lucide-react";
+import { User, Lock, Mail, Eye, EyeOff, CheckCircle, ArrowLeft } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config/config";
@@ -84,8 +83,11 @@ const Login = () => {
       });
       setSignupSuccess(true);
       showToast("Your account has been created successfully.", "success", "Welcome to MultiCardioX!");
-    } catch (err: any) {
-      const msg = err.response?.data?.message ?? "Registration failed. Please try again.";
+    } catch (err: unknown) {
+      let msg = "Registration failed. Please try again.";
+      if (axios.isAxiosError(err)) {
+        msg = err.response?.data?.message ?? msg;
+      }
       showToast(msg, "error", "Registration Failed");
     } finally {
       setSignupLoading(false);
@@ -108,7 +110,16 @@ const Login = () => {
       <div className="min-h-screen flex flex-col bg-[#005f87] relative overflow-hidden">
         {/* Ambient background glow */}
         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_50%_50%,#00cba9,transparent_70%)]" />
-        <Navbar />
+        {/* Back to Home Button */}
+        <div className="absolute top-6 left-6 z-50">
+          <button
+            onClick={() => navigate("/")}
+            className="flex items-center gap-2 px-4 py-2 hover:bg-white/10 rounded-full text-white/80 hover:text-white text-sm font-bold tracking-wide transition-all duration-300"
+          >
+            <ArrowLeft size={16} />
+            Back to Home
+          </button>
+        </div>
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-10 shadow-xl text-center max-w-sm w-full">
             <div className="flex justify-center mb-5">
@@ -136,7 +147,17 @@ const Login = () => {
     <div className="min-h-screen flex flex-col bg-[#005f87] font-sans relative overflow-hidden">
       {/* Ambient background glow */}
       <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_30%,#00cba9,transparent_50%),radial-gradient(circle_at_80%_70%,#1a6fa0,transparent_50%)] pointer-events-none" />
-      <Navbar />
+      
+      {/* Back to Home Button */}
+      <div className="absolute top-6 left-6 z-50">
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-2 px-4 py-2 hover:bg-white/10 rounded-full text-white/80 hover:text-white text-sm font-bold tracking-wide transition-all duration-300"
+        >
+          <ArrowLeft size={16} />
+          Back to Home
+        </button>
+      </div>
 
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">

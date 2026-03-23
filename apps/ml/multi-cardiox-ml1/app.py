@@ -288,7 +288,15 @@ def shap_html_report():
         html_content += "</style></head><body>"
 
         for i, disease in enumerate(DISEASE_LABELS):
-            sv = shap_vals[i][0] if isinstance(shap_vals, list) else shap_vals[0]
+            # Safe extraction of SHAP values for the specific class
+            if isinstance(shap_vals, list):
+                class_vals = shap_vals[i]
+            else:
+                class_vals = shap_vals
+            
+            # Ensure it's a 1D array for the force_plot (handles (1, 16) -> (16,))
+            sv = class_vals[0] if hasattr(class_vals, 'ndim') and class_vals.ndim > 1 else class_vals
+            
             ev = shap_explainer.explainer.expected_value
             if hasattr(ev, '__iter__') or isinstance(ev, np.ndarray):
                 target_ev = ev[i] if len(ev) > i else ev[0]

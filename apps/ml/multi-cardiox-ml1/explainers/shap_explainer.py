@@ -70,7 +70,10 @@ class TabularSHAPExplainer(BaseExplainer):
             shap_values_for_class = shap_values
 
         # It returns (n_samples, n_features), we want the first sample
-        instance_shap_values = shap_values_for_class[0]
+        if hasattr(shap_values_for_class, 'ndim') and shap_values_for_class.ndim > 1:
+            instance_shap_values = shap_values_for_class[0]
+        else:
+            instance_shap_values = shap_values_for_class
         expected_value = self.explainer.expected_value
         
         # Handle expected_value being a list/array or scalar
