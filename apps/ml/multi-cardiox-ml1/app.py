@@ -50,10 +50,10 @@ DISEASE_LABELS = ['Hypertension', 'Diabetes', 'CAD', 'Heart_Failure', 'CKD', 'Hy
 # Feature order is strict to match the training pipeline.
 # Changing this order will break predictions.
 MODEL_FEATURES = [
-    'gender', 'anchor_age', 'HbA1c', 'Calcium', 'Total_Cholesterol', 
-    'Creatinine', 'Glucose', 'Magnesium', 'Potassium', 'Sodium', 'BUN', 
-    'Heart_Rate', 'Systolic_BP', 'Diastolic_BP', 'Mean_BP', 
-    'BUN_Creatinine_Ratio', 'Age_Glucose_Load', 'Cardiac_Workload'
+    'gender', 'anchor_age', 'HbA1c', 'Total_Cholesterol', 'Creatinine', 
+    'Glucose', 'Potassium', 'Sodium', 'BUN', 'Heart_Rate', 
+    'Systolic_BP', 'Diastolic_BP', 'Mean_BP', 'BUN_Creatinine_Ratio', 
+    'Age_Glucose_Load', 'Cardiac_Workload'
 ]
 
 # Medically accepted standard values used for imputation if data is missing.
