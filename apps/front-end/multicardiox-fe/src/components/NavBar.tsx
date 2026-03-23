@@ -34,7 +34,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-1.5 bg-white/20 p-1.5 rounded-full border border-white/30 shadow-inner">
+          <div className="hidden md:flex items-center gap-2">
             {[
               { path: "/", label: "Home" },
               { path: "/about", label: "About CVD" },
@@ -45,10 +45,10 @@ const Navbar = () => {
               <Link 
                 key={link.path}
                 to={link.path} 
-                className={`px-5 py-2 rounded-full font-bold text-sm tracking-widest uppercase transition-all duration-300 ${
+                className={`px-5 py-2 rounded-full font-bold text-xs md:text-sm tracking-widest uppercase transition-all duration-300 ${
                   isActive(link.path) 
-                    ? "bg-[#00cba9] text-[#005f87] shadow-md scale-105" 
-                    : "text-[#005f87] hover:bg-white/60 hover:scale-105"
+                    ? "bg-[#00cba9] text-[#005f87] shadow-md scale-105 ring-2 ring-[#00cba9]/30" 
+                    : "text-[#005f87]/90 hover:bg-white/50 hover:text-[#005f87] hover:scale-105"
                 }`}
               >
                 {link.label}

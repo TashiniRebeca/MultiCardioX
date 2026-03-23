@@ -9,4 +9,5 @@ scikit-learn
 torch
 pytorch-tabnet
 shap
+matplotlib
 xgboost
