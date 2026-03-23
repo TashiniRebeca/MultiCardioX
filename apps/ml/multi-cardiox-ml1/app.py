@@ -288,20 +288,42 @@ def shap_html_report():
         html_content += "</style></head><body>"
 
         for i, disease in enumerate(DISEASE_LABELS):
-            # Safe extraction of SHAP values for the specific class
+            print(f"DEBUG: Processing disease {i}: {disease}")
+            # Ensure we have the shap values for this class as a 1D array
             if isinstance(shap_vals, list):
                 class_vals = shap_vals[i]
             else:
-                class_vals = shap_vals
+                # If it's a 3D array [samples, features, classes], index it
+                if hasattr(shap_vals, 'ndim') and shap_vals.ndim == 3:
+                     class_vals = shap_vals[:, :, i]
+                else:
+                     class_vals = shap_vals
             
-            # Ensure it's a 1D array for the force_plot (handles (1, 16) -> (16,))
-            sv = class_vals[0] if hasattr(class_vals, 'ndim') and class_vals.ndim > 1 else class_vals
+            # Diagnostic prints
+            print(f"DEBUG: Processing disease {i}: {disease}")
+            print(f"DEBUG: class_vals type={type(class_vals)}")
+            if hasattr(class_vals, 'shape'): print(f"DEBUG: class_vals shape={class_vals.shape}")
+
+            # For a single sample, always reduce to 1D
+            if hasattr(class_vals, 'ndim') and class_vals.ndim > 1:
+                sv = class_vals[0]
+            else:
+                sv = class_vals
             
             ev = shap_explainer.explainer.expected_value
-            if hasattr(ev, '__iter__') or isinstance(ev, np.ndarray):
-                target_ev = ev[i] if len(ev) > i else ev[0]
+            print(f"DEBUG: ev type={type(ev)}")
+            
+            if isinstance(ev, (list, np.ndarray)):
+                # Handle cases where expected_value is a list/array
+                # For KernelExplainer, it might be [val_class0, val_class1, ...]
+                try:
+                    target_ev = float(ev[i]) if len(ev) > i else float(ev[0])
+                except:
+                    target_ev = float(np.mean(ev))
             else:
-                target_ev = ev
+                target_ev = float(ev)
+            
+            print(f"DEBUG: plotting with target_ev={target_ev}, sv shape={getattr(sv, 'shape', 'N/A')}")
             
             plot = shap.force_plot(target_ev, sv, input_features[0], feature_names=MODEL_FEATURES, matplotlib=False, show=False)
             html_content += f"<div class='shap-plot-container'><h3>Force Plot for predicting: {disease}</h3>"
@@ -313,9 +335,9 @@ def shap_html_report():
         return jsonify({"html": html_content})
 
     except Exception as e:
-        print(f"Failed to generate SHAP HTML: {str(e)}")
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
+        err_msg = f"SHAP Error: {str(e)}\n{traceback.format_exc()}"
+        print(err_msg)
+        return jsonify({"error": err_msg}), 500
 
 if __name__ == '__main__':
     #In production, this is served via Gunicorn.

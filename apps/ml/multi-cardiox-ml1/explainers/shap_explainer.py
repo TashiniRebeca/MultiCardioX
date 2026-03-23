@@ -53,19 +53,22 @@ class TabularSHAPExplainer(BaseExplainer):
         """
         Generates SHAP explanation for a single instance.
         """
-        # Calculate SHAP values
         # Calculate SHAP values with reduced samples (nsamples=100) to prevent OOM/Timeouts
         shap_values = self.explainer.shap_values(data, nsamples=100)
         
-        # Handle different return types from shap_values (list of arrays for multiclass, or single array)
+        # Handle different return types from shap_values
+        # 1. List of arrays (one per class, shape: [samples, features])
+        # 2. 3D array (shape: [samples, features, classes])
+        
+        probs = self.model.predict_proba(data)
+        # HeartEnsemble.predict_proba returns (n_samples, n_classes)
+        predicted_class_idx = np.argmax(probs, axis=1)[0]
+        
         if isinstance(shap_values, list):
-            # For multi-class, we might get a list of arrays. 
-            # We need to decide which class to explain. 
-            # For now, let's explain the predicted class or the 'highest risk' class.
-            # Assuming the model returns probabilities, we can find the max prob index.
-            probs = self.model.predict_proba(data)
-            predicted_class_idx = np.argmax(probs, axis=1)[0]
             shap_values_for_class = shap_values[predicted_class_idx]
+        elif hasattr(shap_values, 'ndim') and shap_values.ndim == 3:
+            # Shift from [samples, features, classes] to [samples, features]
+            shap_values_for_class = shap_values[:, :, predicted_class_idx]
         else:
             shap_values_for_class = shap_values
 
@@ -74,19 +77,18 @@ class TabularSHAPExplainer(BaseExplainer):
             instance_shap_values = shap_values_for_class[0]
         else:
             instance_shap_values = shap_values_for_class
+            
         expected_value = self.explainer.expected_value
         
         # Handle expected_value being a list/array or scalar
-        if hasattr(expected_value, '__iter__') or (isinstance(expected_value, np.ndarray) and expected_value.ndim > 0):
+        if isinstance(expected_value, (list, np.ndarray)):
             try:
                 if len(expected_value) > predicted_class_idx:
                     expected_value = expected_value[predicted_class_idx]
                 else:
                     expected_value = expected_value[0]
             except:
-                pass # Keep as is if indexing fails
-
-
+                pass 
 
         # Create explanation data structure
         feature_importance = []
@@ -94,16 +96,14 @@ class TabularSHAPExplainer(BaseExplainer):
 
         for i, feature_name in enumerate(self.feature_names):
             try:
-                shap_val = float(instance_shap_values[i])
-            except (TypeError, ValueError):
-                # If it's an array with multiple elements (unexpected), take mean or first
+                # Ensure we get a scalar
                 val = instance_shap_values[i]
-                shap_val = float(val[0]) if hasattr(val, '__getitem__') and len(val) > 0 else 0.0
+                shap_val = float(val) if not hasattr(val, '__len__') else float(val[0])
+            except (TypeError, ValueError):
+                shap_val = 0.0
 
             feature_val = data[0][i] # Assuming data is (1, n_features)
             
-            # Advice
-
             advice = self.generate_advice(feature_name, feature_val, shap_val)
             if advice:
                 actionable_advice.append(advice)
@@ -111,26 +111,24 @@ class TabularSHAPExplainer(BaseExplainer):
             feature_importance.append({
                 "feature": feature_name,
                 "value": float(feature_val),
-                "impact": float(shap_val), # MATCHES Java 'impact'
-                "advice": advice if advice else "Contributes to lower risk" if shap_val < 0 else "Neutral" # MATCHES Java 'advice'
+                "impact": float(shap_val),
+                "advice": advice if advice else "Contributes to lower risk" if shap_val < 0 else "Neutral"
             })
 
         # Sort by absolute shap value magnitude (importance)
         feature_importance.sort(key=lambda x: abs(x['impact']), reverse=True)
 
-        # safe float conversion
+        # safe float conversion for base_val
         try:
-            base_val = float(expected_value)
-        except (TypeError, ValueError):
-             if hasattr(expected_value, 'item') and (getattr(expected_value, 'ndim', 1) == 0 or getattr(expected_value, 'size', 1) == 1):
-                 base_val = expected_value.item()
-             elif hasattr(expected_value, 'mean'):
-                 base_val = float(expected_value.mean())
-             else:
-                 base_val = 0.0
+            if isinstance(expected_value, (list, np.ndarray)):
+                 base_val = float(expected_value[0]) if len(expected_value) > 0 else 0.0
+            else:
+                 base_val = float(expected_value)
+        except:
+            base_val = 0.0
 
         return {
-            "shap_values": instance_shap_values.tolist(),
+            "shap_values": instance_shap_values.tolist() if hasattr(instance_shap_values, 'tolist') else list(instance_shap_values),
             "base_value": base_val,
             "feature_importances": feature_importance,
             "actionable_advice": list(set(actionable_advice)) # Deduplicate
