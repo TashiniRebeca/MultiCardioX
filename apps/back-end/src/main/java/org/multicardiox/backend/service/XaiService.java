@@ -13,8 +13,10 @@ import java.util.stream.Collectors;
 public class XaiService {
 
     /**
-     * Formats raw SHAP/LIME data for the Recharts Frontend.
-     * Maps positive impacts to Red (increases risk) and negative to Green (decreases risk).
+     * Transforms internal model weights into a format digestible by the front-end visualization library.
+     * Implements the clinical standard for risk color-coding: 
+     * - Red (#FF4D4D) for factors that drive risk UP.
+     * - Teal (#00CBA9) for protective factors that drive risk DOWN.
      */
     public List<Map<String, Object>> formatXaiData(List<PredictionResponse.ShapItem> rawData) {
         if (rawData == null || rawData.isEmpty()) {
@@ -27,7 +29,7 @@ public class XaiService {
             chartData.put("impact", item.getImpact());
             chartData.put("value", item.getValue());
             chartData.put("advice", item.getAdvice());
-            // Clinical XAI Standard: Red for high risk factors, Green for protective factors
+            // Apply standardized clinical color-coding for rapid visual assessment.
             chartData.put("fill", item.getImpact() > 0 ? "#FF4D4D" : "#00CBA9");
             return chartData;
         }).collect(Collectors.toList());

@@ -32,49 +32,49 @@ public class PredictionController {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    // ─────────────────────────────────────────────────────────────
-    //  POST /api/ai/predict  –  Run ML pipeline and save to DB
-    // ─────────────────────────────────────────────────────────────
+    /**
+     * Primary endpoint for requesting a new patient cardiovascular risk analysis.
+     * Orchestrates the call to the ML layer and persists the resulting metrics for longitudinal tracking.
+     */
     @PostMapping("/predict")
     public ResponseEntity<?> getPrediction(@RequestBody PredictionRequest request) {
 
-        System.out.println("⚡ Java received structured data for patient: " + request.getAge());
+        System.out.println("Processing analysis request for patient: " + request.getAge());
 
         try {
+            // 1. Delegate the complex ML inference to the Python service.
             PredictionResponse aiResponse = predictionService.getMultiLabelPrediction(request);
 
             if (aiResponse == null) {
-                return ResponseEntity.status(500).body(Map.of("error", "AI Service returned empty response"));
+                return ResponseEntity.status(500).body(Map.of("error", "AI Service returned an empty payload"));
             }
 
-            System.out.println("✅ AI Response Processed: " +
-                    (aiResponse.getReport() != null ? aiResponse.getReport().size() : 0) + " diseases detected.");
-
-            // Save to DB
+            // 2. Local Persistence (Clinical History Logging)
             if (predictionRepository != null) {
                 try {
+                    // Stringify outputs for JSONB-like storage in the database.
                     String inputJson  = objectMapper.writeValueAsString(request);
                     String shapJson   = objectMapper.writeValueAsString(aiResponse.getXaiData());
                     String reportJson = objectMapper.writeValueAsString(aiResponse.getReport());
                     String adviceJson = objectMapper.writeValueAsString(aiResponse.getAdvice());
 
-                    // Determine overall risk level
-                    // ML service returns strings like "High Risk" / "Medium Risk" / "Low Risk"
-                    // so we use contains() instead of equalsIgnoreCase() for a robust match
+                    // Simplify the nuanced multi-label risk into an 'Overall' status for tabular views.
                     String overallRisk = "Low";
                     if (aiResponse.getReport() != null) {
                         boolean hasHigh = aiResponse.getReport().stream().anyMatch(r ->
                                 r.getRisk_level() != null && r.getRisk_level().toLowerCase().contains("high"));
                         boolean hasMedium = aiResponse.getReport().stream().anyMatch(r ->
                                 r.getRisk_level() != null && r.getRisk_level().toLowerCase().contains("medium"));
+                        
                         if (hasHigh)        overallRisk = "High";
                         else if (hasMedium) overallRisk = "Medium";
                     }
 
-                    // Use the username passed from the frontend, or fall back to a generated token
+                    // Handling patient identification (supports both anonymous and registered sessions).
                     String patientUsername = (request.getPatientUsername() != null && !request.getPatientUsername().isBlank())
                             ? request.getPatientUsername()
-                            : "Patient";
+                            : "Guest_User";
+                    
                     String patientId = "P-" + (System.currentTimeMillis() % 10000);
 
                     PredictionResult result = new PredictionResult(
@@ -87,20 +87,20 @@ public class PredictionController {
                             adviceJson
                     );
 
-                    PredictionResult saved = predictionRepository.save(result);
-                    System.out.println("💾 Saved to DB [id=" + saved.getId() + "] for patient: " + patientUsername);
+                    predictionRepository.save(result);
 
                 } catch (Exception dbEx) {
-                    System.err.println("⚠️ Failed to save to DB: " + dbEx.getMessage());
+                    // Failing to save shouldn't block returning the prediction to the user, so we just log it.
+                    System.err.println("Persistence failure: " + dbEx.getMessage());
                 }
             }
 
             return ResponseEntity.ok(aiResponse);
 
         } catch (Exception e) {
-            System.err.println("❌ Error in AI Pipeline: " + e.getMessage());
+            System.err.println("Fatal error in risk pipeline: " + e.getMessage());
             return ResponseEntity.status(500).body(Map.of(
-                    "error", "AI Pipeline failed",
+                    "error", "Risk analysis service is currently unavailable",
                     "details", e.getMessage()
             ));
         }

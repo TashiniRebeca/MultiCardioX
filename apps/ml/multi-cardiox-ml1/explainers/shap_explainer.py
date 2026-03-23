@@ -1,6 +1,5 @@
 import shap
 import numpy as np
-import pandas as pd
 from .base_explainer import BaseExplainer
 
 class TabularSHAPExplainer(BaseExplainer):

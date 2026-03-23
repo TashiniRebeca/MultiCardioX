@@ -15,23 +15,30 @@ public class PredictionResult {
 
     private String patientName; // Display name / username of the patient
 
-    // We store risk level as a comma-separated string if multiple diseases
-    // Or just "High/Medium/Low" based on the highest risk found
+    /**
+     * Aggregated risk summary. 
+     * In a multi-label environment, this typically represents the 'ceiling' (highest) risk 
+     * identified among all 6 comorbidities.
+     */
     private String riskLevel;
 
     private LocalDateTime timestamp;
 
+    /**
+     * Serialized JSON payloads. 
+     * We use TEXT columns to avoid strict schema constraints while the ML feature vector evolves.
+     */
     @Column(columnDefinition = "TEXT")
-    private String inputData; // JSON string of input features
+    private String inputData; // Raw clinical vitals at time of submission.
 
     @Column(columnDefinition = "TEXT")
-    private String shapData; // JSON string of XAI data
+    private String shapData; // Post-processed XAI impact values.
 
     @Column(columnDefinition = "TEXT")
-    private String report; // JSON string of disease probabilities
+    private String report; // Full multi-label probability breakdown.
 
     @Column(columnDefinition = "TEXT")
-    private String advice; // JSON string of actionable advice
+    private String advice; // Dynamic medical guidance generated for the specific patient profile.
     
     // Default Constructor
     public PredictionResult() {}

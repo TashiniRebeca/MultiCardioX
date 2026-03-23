@@ -1,31 +1,28 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import numpy as np
-import pandas as pd
 import joblib
-import pickle
 import os
-import shap
-import torch
+import traceback
 import torch.nn as nn
-from pytorch_tabnet.tab_model import TabNetClassifier
 import sys
 import __main__
 from explainers import TabularSHAPExplainer
 
-# --- 1. SETUP DEPENDENCIES ---
-# Ensure ml_utils is available for pickle loading
+# Adding data_processing to the path so pickle can find the custom Ensemble class.
+# This avoids 'ModuleNotFoundError' when loading the pre-trained model.
 try:
-    import ml_utils
-    sys.modules['ml_utils'] = ml_utils
-    from ml_utils import HeartEnsemble
+    import data_processing
+    sys.modules['data_processing'] = data_processing
+    from data_processing import HeartEnsemble
 except ImportError:
-    print("Warning: ml_utils.py not found. Model loading might fail.")
+    print("Warning: data_processing.py is missing. Expect model loading errors.")
 
 app = Flask(__name__)
 CORS(app)
 
-# --- 2. DEFINE CLASSES (For safety, though now in ml_utils) ---
+# Fallback definition for the MLP component.
+# While this is in ml_utils, we keep it here as a safety measure for serialization.
 class MultiLabelNN(nn.Module):
     def __init__(self, input_dim, hidden=256, dropout=0.4, n_labels=6):
         super().__init__()
@@ -38,20 +35,20 @@ class MultiLabelNN(nn.Module):
             nn.BatchNorm1d(hidden // 2),
             nn.ReLU(),
             nn.Dropout(dropout),
-            nn.Linear(hidden // 2, n_labels),
-            nn.Sigmoid()
+            nn.Linear(hidden // 2, n_labels)
+            # CRITICAL FIX: Removed nn.Sigmoid() to match the BCEWithLogitsLoss architecture used in Phase 3
         )
     def forward(self, x):
         return self.net(x)
 
-# Inject into __main__ just in case
 __main__.MultiLabelNN = MultiLabelNN
 setattr(__main__, "MultiLabelNN", MultiLabelNN)
 
-# --- 3. CONFIGURATION & DEFAULTS ---
+# Core clinical target labels
 DISEASE_LABELS = ['Hypertension', 'Diabetes', 'CAD', 'Heart_Failure', 'CKD', 'Hyperlipidemia']
 
-# The 18 features expected by the trained model (Order matters!)
+# Feature order is strict to match the training pipeline.
+# Changing this order will break predictions.
 MODEL_FEATURES = [
     'gender', 'anchor_age', 'HbA1c', 'Calcium', 'Total_Cholesterol', 
     'Creatinine', 'Glucose', 'Magnesium', 'Potassium', 'Sodium', 'BUN', 
@@ -59,48 +56,39 @@ MODEL_FEATURES = [
     'BUN_Creatinine_Ratio', 'Age_Glucose_Load', 'Cardiac_Workload'
 ]
 
-# Clinical Defaults for missing data (Standard normal values)
+# Medically accepted standard values used for imputation if data is missing.
 CLINICAL_DEFAULTS = {
-    'gender': 0,                # Male
+    'gender': 0,                
     'anchor_age': 50,
-    'HbA1c': 5.5,               # %
-    'Calcium': 9.5,             # mg/dL
-    'Total_Cholesterol': 200,   # mg/dL
-    'Creatinine': 1.0,          # mg/dL
-    'Glucose': 100,             # mg/dL
-    'Magnesium': 2.0,           # mg/dL
-    'Potassium': 4.0,           # mEq/L
-    'Sodium': 140,              # mEq/L
-    'BUN': 15,                  # mg/dL
-    'Heart_Rate': 75,           # bpm
-    'Systolic_BP': 120,         # mmHg
-    'Diastolic_BP': 80,         # mmHg
-    'Mean_BP': 93               # mmHg ((120 + 2*80)/3)
+    'HbA1c': 5.5,               
+    'Calcium': 9.5,             
+    'Total_Cholesterol': 200,   
+    'Creatinine': 1.0,          
+    'Glucose': 100,             
+    'Magnesium': 2.0,           
+    'Potassium': 4.0,           
+    'Sodium': 140,              
+    'BUN': 15,                  
+    'Heart_Rate': 75,           
+    'Systolic_BP': 120,         
+    'Diastolic_BP': 80,         
+    'Mean_BP': 93               
 }
 
-# --- 4. LOAD MODEL ---
+# Initializing the model and SHAP global objects.
 MODEL_PATH = os.path.join('models', 'full_ensemble_model.pkl')
 ensemble_model = None
 shap_explainer = None
 
 try:
     if os.path.exists(MODEL_PATH):
-        print(f"Loading model from {MODEL_PATH}...")
-        # Use joblib as that's how it was saved
+        print(f"Loading pre-trained ensemble from {MODEL_PATH}...")
         ensemble_model = joblib.load(MODEL_PATH)
-        print("✅ Model loaded successfully!")
+        print("Model state loaded.")
         
-        # Initialize SHAP Explainer
-        print("Initializing SHAP Explainer...")
-        
-        # Create a single baseline sample (median values) - ULTRA LIGHT MODE
-        # This uses minimal memory while still providing a valid reference point.
-        median_sample = []
-        for feat in MODEL_FEATURES:
-            base_val = CLINICAL_DEFAULTS.get(feat, 0)
-            median_sample.append(base_val)
-            
-        # Reshape to (1, n_features)
+        # Lightweight SHAP initialization using a single median reference sample.
+        # This keeps the memory footprint low for deployment.
+        median_sample = [CLINICAL_DEFAULTS.get(f, 0) for f in MODEL_FEATURES]
         background_summary = np.array([median_sample])
         
         shap_explainer = TabularSHAPExplainer(
@@ -109,112 +97,96 @@ try:
             feature_names=MODEL_FEATURES,
             class_names=DISEASE_LABELS
         )
-        print("✅ SHAP Explainer initialized using K-Means summary!")
-        
+        print("SHAP explainer ready.")
     else:
-        print(f"❌ Error: Model file not found at {MODEL_PATH}")
+        print(f"Critical Error: Model file not found at {MODEL_PATH}")
 except Exception as e:
-    print(f"❌ Error loading model: {str(e)}")
-    import traceback
+    print(f"Failed to load model resources: {str(e)}")
     traceback.print_exc()
 
-# --- 5. HELPER FUNCTIONS ---
 def map_frontend_to_model(data):
     """
-    Maps frontend vitals to the 18 model features.
-    Now accepts real Systolic BP, Diastolic BP, and continuous Glucose (mg/dL).
+    Transforms raw user inputs into the 18-feature vector required by the model.
+    Handles unit conversion and clinical feature engineering.
     """
     try:
         age = float(data.get('Age', CLINICAL_DEFAULTS['anchor_age']))
-
         gender_str = data.get('Gender', 'Male')
         gender = 1 if str(gender_str).lower().startswith('f') else 0
 
-        # Real Systolic and Diastolic (no more single-BP fallback)
         systolic  = float(data.get('Systolic_BP',  CLINICAL_DEFAULTS['Systolic_BP']))
         diastolic = float(data.get('Diastolic_BP', CLINICAL_DEFAULTS['Diastolic_BP']))
-
         chol   = float(data.get('Cholesterol', CLINICAL_DEFAULTS['Total_Cholesterol']))
         max_hr = float(data.get('Max_HR',      CLINICAL_DEFAULTS['Heart_Rate']))
-
-        # Continuous glucose (mg/dL) — no more binary flag
         glucose = float(data.get('Glucose', CLINICAL_DEFAULTS['Glucose']))
 
     except (ValueError, TypeError) as e:
-        print(f"Input parsing error: {e}. Falling back to clinical defaults.")
-        age      = CLINICAL_DEFAULTS['anchor_age']
-        gender   = CLINICAL_DEFAULTS['gender']
-        systolic  = CLINICAL_DEFAULTS['Systolic_BP']
-        diastolic = CLINICAL_DEFAULTS['Diastolic_BP']
-        chol     = CLINICAL_DEFAULTS['Total_Cholesterol']
-        max_hr   = CLINICAL_DEFAULTS['Heart_Rate']
-        glucose  = CLINICAL_DEFAULTS['Glucose']
+        # Fallback to defaults to prevent API crashes if frontend sends invalid types.
+        age, gender = CLINICAL_DEFAULTS['anchor_age'], CLINICAL_DEFAULTS['gender']
+        systolic, diastolic = CLINICAL_DEFAULTS['Systolic_BP'], CLINICAL_DEFAULTS['Diastolic_BP']
+        chol, max_hr, glucose = 200.0, 75.0, 100.0
 
-    # Build feature dict from clinical defaults, then override with real values
     features = CLINICAL_DEFAULTS.copy()
-    features['anchor_age']       = age
-    features['gender']           = gender
-    features['Systolic_BP']      = systolic
-    features['Diastolic_BP']     = diastolic
-    features['Total_Cholesterol'] = chol
-    features['Heart_Rate']       = max_hr
-    features['Glucose']          = glucose
+    features.update({
+        'anchor_age': age,
+        'gender': gender,
+        'Systolic_BP': systolic,
+        'Diastolic_BP': diastolic,
+        'Total_Cholesterol': chol,
+        'Heart_Rate': max_hr,
+        'Glucose': glucose
+    })
 
-    # Accurate MAP = Diastolic + (Systolic - Diastolic) / 3
+    # Mean Arterial Pressure (MAP) calculation using the standard clinical formula.
     features['Mean_BP'] = diastolic + (systolic - diastolic) / 3.0
 
-    # New optional clinical features
+    # Overriding with secondary clinical labs if provided.
     for key in ['HbA1c', 'Creatinine', 'Calcium', 'Magnesium', 'Potassium', 'Sodium', 'BUN']:
         val = data.get(key)
         if val is not None:
             try:
                 features[key] = float(val)
             except (ValueError, TypeError):
-                pass # Fallback exists in default copy
+                pass 
 
-    # Derived interaction features
+    # Feature Engineering based on medical interactions (e.g., BUN/Cr ratio for kidney health).
     features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
     features['Age_Glucose_Load']     = features['anchor_age'] * features['Glucose']
     features['Cardiac_Workload']     = features['Heart_Rate'] * features['Systolic_BP']
 
-    # Convert to ordered array (order matches MODEL_FEATURES exactly)
     feature_vector = [features[col] for col in MODEL_FEATURES]
     return np.array(feature_vector).reshape(1, -1)
 
 @app.route('/predict', methods=['POST'])
 def predict():
+    """ Main entry point for patient risk analysis. """
     if ensemble_model is None:
-        return jsonify({"error": "Model not loaded"}), 500
+        return jsonify({"error": "Service unavailable: Model not loaded"}), 500
 
     try:
         data = request.get_json()
-        print(f"DEBUG: Received data: {data}")
-
-        # 1. Map Input (Handle both Java and Frontend formats)
-        # Try Java keys first (matching PredictionRequest.java)
-        parsed_data = {}
-        # Map Java camelCase keys → Python internal keys
-        parsed_data['Age']         = data.get('age',         data.get('Age'))
-        parsed_data['Gender']      = data.get('gender',      data.get('Gender'))
-        parsed_data['Systolic_BP'] = data.get('systolicBp',  data.get('Systolic_BP',  120))
-        parsed_data['Diastolic_BP']= data.get('diastolicBp', data.get('Diastolic_BP', 80))
-        parsed_data['Cholesterol'] = data.get('chol',        data.get('Cholesterol',  200))
-        parsed_data['Max_HR']      = data.get('thalach',     data.get('Max_HR',       75))
-        # Continuous glucose (mg/dL) — real value from patient
-        parsed_data['Glucose']     = data.get('glucose',     data.get('Glucose',      100))
-
-        # New optional clincal features (mapped from Java camelCase keys)
-        parsed_data['HbA1c']       = data.get('hba1c')
-        parsed_data['Creatinine']  = data.get('creatinine')
-        parsed_data['Calcium']     = data.get('calcium')
-        parsed_data['Magnesium']   = data.get('magnesium')
-        parsed_data['Potassium']   = data.get('potassium')
-        parsed_data['Sodium']      = data.get('sodium')
-        parsed_data['BUN']         = data.get('bun')
+        
+        # Normalizing keys from the Java (Spring Boot) camelCase format.
+        parsed_data = {
+            'Age': data.get('age', data.get('Age')),
+            'Gender': data.get('gender', data.get('Gender')),
+            'Systolic_BP': data.get('systolicBp', data.get('Systolic_BP', 120)),
+            'Diastolic_BP': data.get('diastolicBp', data.get('Diastolic_BP', 80)),
+            'Cholesterol': data.get('chol', data.get('Cholesterol', 200)),
+            'Max_HR': data.get('thalach', data.get('Max_HR', 75)),
+            'Glucose': data.get('glucose', data.get('Glucose', 100)),
+            'HbA1c': data.get('hba1c'),
+            'Creatinine': data.get('creatinine'),
+            'Calcium': data.get('calcium'),
+            'Magnesium': data.get('magnesium'),
+            'Potassium': data.get('potassium'),
+            'Sodium': data.get('sodium'),
+            'BUN': data.get('bun')
+        }
 
         input_features = map_frontend_to_model(parsed_data)
         
-        # 2. Predict
+        # Executing the ensemble model prediction.
         final_probs = ensemble_model.predict_proba(input_features)
         
         if isinstance(final_probs, list):
@@ -224,17 +196,12 @@ def predict():
         else:
              probs_flat = final_probs
 
-        # 3. Format Results for Java Backend (PredictionResponse.java)
-        # Java expects: { "report": [ { "disease": "...", "risk_level": "...", "probability": ... } ], "xaiData": [] }
-        
+        # Categorizing risk based on internal study thresholds.
         report_list = []
-        
-        LOW_THRESHOLD = 0.35
-        HIGH_THRESHOLD = 0.65
+        LOW_THRESHOLD, HIGH_THRESHOLD = 0.35, 0.65
         
         for i, label in enumerate(DISEASE_LABELS):
             prob_val = float(probs_flat[i])
-            
             if prob_val > HIGH_THRESHOLD:
                 risk_level = "High Risk"
             elif prob_val > LOW_THRESHOLD:
@@ -248,49 +215,34 @@ def predict():
                 "probability": prob_val
             })
 
-        # XAI Placeholder (Java expects this field)
         xai_data = []
         actionable_advice = []
         
+        # Generating SHAP explanations for clinical clinical interpretability.
         if shap_explainer:
             try:
                 explanation = shap_explainer.explain(input_features)
-                # Map explanation to the format expected by frontend/Java
-                # The 'feature_importances' list from explainer contains: {feature, value, shap_value, description}
-                # We can use this directly or adapt it.
-                
-                # Java expects: [{"feature": "Name", "impact": 0.12}, ...]
-                # We can add 'description' (advice) to this if the frontend supports it, 
-                # or send a separate 'advice' list.
-                
-                # Let's populate xaiData with the standard structure
-                # shap_explainer now returns 'impact' and 'advice' keys directly
                 for item in explanation['feature_importances']:
                     xai_data.append({
                         "feature": item['feature'], 
-                        "impact": item['impact'],       # Fixed key
+                        "impact": item['impact'],       
                         "value": item['value'],
-                        "advice": item['advice']        # Fixed key
+                        "advice": item['advice']        
                     })
-                
                 actionable_advice = explanation['actionable_advice']
-                
             except Exception as e:
-                print(f"Error generating SHAP explanation: {e}")
-                import traceback
-                traceback.print_exc()
+                print(f"SHAP engine failure: {e}")
 
         return jsonify({
             "report": report_list,
             "xaiData": xai_data,
-            "advice": actionable_advice # Explicit separate advice list
+            "advice": actionable_advice 
         })
 
     except Exception as e:
-        print(f"Error during prediction: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
+        print(f"Internal prediction logic error: {str(e)}")
+        return jsonify({"error": "Internal processing error"}), 500
 
 if __name__ == '__main__':
+    #In production, this is served via Gunicorn.
     app.run(debug=True, port=5000)

@@ -14,6 +14,14 @@
   --brand-cream: #fffdd0;
 }
 
+/* Global cursor rules for interactive elements */
+button,
+a,
+select,
+[role="button"] {
+  cursor: pointer;
+}
+
 body {
   margin: 0;
   padding: 0;

@@ -58,11 +58,14 @@ const DoctorPatientAnalysis = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [predictionId]);
 
+  /**
+   * Retrieves the specific clinical analysis record using either the query ID 
+   * (for doctor review) or the latest cached result.
+   */
   const fetchAnalysis = async () => {
     try {
       setLoading(true);
 
-      // Use specific ID endpoint if available, otherwise fall back to latest
       const url = predictionId
         ? `${API_BASE_URL}/api/ai/predictions/${predictionId}`
         : `${API_BASE_URL}/api/ai/predictions/latest`;
@@ -71,9 +74,9 @@ const DoctorPatientAnalysis = () => {
 
       if (!response.ok) {
         if (response.status === 404) {
-          showToast("No patient record found.", "info", "Record Missing");
+          showToast("Patient record not found in the repository.", "info", "Record Missing");
         } else {
-          showToast("Failed to fetch analysis data.", "error", "Data Error");
+          showToast("Cloud service error while fetching diagnostics.", "error", "Service Error");
         }
         setLoading(false);
         return;
@@ -81,13 +84,14 @@ const DoctorPatientAnalysis = () => {
 
       const data: PredictionResult = await response.json();
 
+      // De-serializing clinical reports stored as JSONB-style strings.
       const parsedInputs = JSON.parse(data.inputData);
       const parsedShap = JSON.parse(data.shapData);
       const parsedReport = data.report ? JSON.parse(data.report) : [];
       const parsedAdvice = JSON.parse(data.advice);
 
       setPatientId(data.patientId);
-      setPatientName(data.patientName ?? "");
+      setPatientName(data.patientName ?? "Anonymous Patient");
       setInputs(parsedInputs);
       setShapData(parsedShap);
       setAdvice(parsedAdvice);
@@ -95,8 +99,8 @@ const DoctorPatientAnalysis = () => {
 
       setLoading(false);
     } catch (err) {
-      console.error(err);
-      showToast("Network error connecting to backend.", "error", "Connection Error");
+      console.error("Diagnostic Data Fetch Failure:", err);
+      showToast("Unable to reach the clinical database.", "error", "Gateway Error");
       setLoading(false);
     }
   };

@@ -160,7 +160,12 @@ const VITAL_FIELDS: VitalField[] = [
   },
 ];
 
+/**
+ * Form for collecting patient clinical data.
+ * Validates inputs before sending to the Spring Boot backend for ML processing.
+ */
 const InputData = () => {
+  // State management for clinical vitals. Defaults are handled on the server.
   const [formData, setFormData] = useState<Record<string, string>>({
     age: "",
     gender: "Male",
@@ -177,6 +182,7 @@ const InputData = () => {
     sodium: "",
     bun: "",
   });
+  
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -187,19 +193,24 @@ const InputData = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  /**
+   * Encodes clinical inputs and triggers the multi-label risk pipeline.
+   * On success, routes user to the results visualization dashboard.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Basic validation: only check required fields
+    // Standard clinical validation: ensure all base metrics are present.
     const missing = VITAL_FIELDS.filter(
       (f) => f.required && !formData[f.key]?.trim()
     ).map((f) => f.label);
 
     if (missing.length > 0) {
-      showToast(`Please fill in: ${missing.join(", ")}`, "warning", "Missing Information");
+      showToast(`Missing required metrics: ${missing.join(", ")}`, "warning", "Clinical Data Required");
       return;
     }
 
+    // Prepare JSON payload for the Java Controller.
     const payload = {
       age: parseInt(formData.age),
       gender: formData.gender,
@@ -215,14 +226,16 @@ const InputData = () => {
       potassium: formData.potassium ? parseFloat(formData.potassium) : null,
       sodium: formData.sodium ? parseFloat(formData.sodium) : null,
       bun: formData.bun ? parseFloat(formData.bun) : null,
-      patientUsername: localStorage.getItem("username") ?? "Patient",
+      patientUsername: localStorage.getItem("username") ?? "Generic_Patient_User",
     };
 
     setLoading(true);
     try {
+      // POSTing to the Java proxy which then calls the Python inference service.
       const response = await axios.post(`${API_BASE_URL}/api/ai/predict`, payload);
 
       if (response.data.report) {
+        // Passing result state directly to the visualizations route to avoid redundant API calls.
         navigate("/patient-visualizations", {
           state: {
             report: response.data.report,
@@ -232,11 +245,11 @@ const InputData = () => {
           },
         });
       } else {
-        showToast("Received an unexpected response format. Please try again.", "error", "Analysis Error");
+        showToast("AI engine returned success but no report was found.", "error", "Inference Failure");
       }
     } catch (err) {
-      console.error("Error connecting to AI:", err);
-      showToast("Connection failed. Please check your connection and try again.", "error", "Server Error");
+      console.error("Critical connection failure to AI Gateway:", err);
+      showToast("Unable to reach the analysis server. Please check your network.", "error", "Gateway Busy");
     } finally {
       setLoading(false);
     }
@@ -247,7 +260,7 @@ const InputData = () => {
       <PatientSidebar />
 
       <main className="flex-1 lg:ml-64 p-8 md:p-12 pt-20 lg:pt-12">
-        {/* Header */}
+        {/* Registration Header */}
         <div className="mb-10 text-center lg:text-left">
           <div className="flex flex-col lg:flex-row items-center gap-3 mb-2">
             <div className="bg-[#00cba9] p-3 rounded-xl shadow-lg">
@@ -263,13 +276,14 @@ const InputData = () => {
         </div>
 
         <form onSubmit={handleSubmit}>
+          {/* Dynamic grid mapping of vitals for responsive lab entry */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {VITAL_FIELDS.map((field) => (
               <div
                 key={field.key}
                 className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 hover:border-[#00cba9]/50 hover:bg-white/15 transition-all group shadow-sm"
               >
-                {/* Icon + Label */}
+                {/* Meta-information layout */}
                 <div className="flex items-center gap-3 mb-4">
                   <div className={`${field.iconBg} p-2.5 rounded-xl text-white group-hover:scale-110 transition-transform shrink-0`}>
                     {field.icon}
@@ -287,7 +301,7 @@ const InputData = () => {
                   </div>
                 </div>
 
-                {/* Input */}
+                {/* Patient Entry Widgets */}
                 {field.type === "select" ? (
                   <select
                     name={field.key}
@@ -309,18 +323,19 @@ const InputData = () => {
                     onChange={handleChange}
                     placeholder={field.placeholder}
                     min={0}
+                    step="any"
                     className="w-full bg-white/20 text-white placeholder-white/40 border border-white/30 rounded-xl p-3 text-sm focus:outline-none focus:border-[#00cba9] focus:bg-white/25 transition"
                   />
                 )}
 
-                {/* Normal range hint */}
+                {/* Sub-label showing recommended clinical ranges for context */}
                 <p className="text-blue-200/60 text-[10px] md:text-sm mt-2 italic">{field.normalRange}</p>
               </div>
             ))}
           </div>
 
 
-          {/* Disclaimer + submit */}
+          {/* Submission and Security Disclaimer */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 flex flex-col xl:flex-row items-center gap-6 shadow-lg">
             <div className="flex items-start gap-3 flex-1">
               <CheckCircle2 size={20} className="text-[#00cba9] flex-shrink-0 mt-0.5" />

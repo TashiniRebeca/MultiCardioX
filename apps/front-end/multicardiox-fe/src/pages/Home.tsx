@@ -115,12 +115,16 @@ const HOW_IT_WORKS = [
   },
 ];
 
+/**
+ * Landing page for MultiCardioX.
+ * High-level overview of the platform's mission: early detection of CVD comorbidities using XAI.
+ */
 const Home = () => {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Navbar />
 
-      {/* ── Hero ────────────────────────────────────────────── */}
+      {/* Hero Section: Immediate impact message and primary Call-to-Action */}
       <section className="bg-[#005f87] relative flex flex-col items-center justify-center text-center px-4 overflow-hidden min-h-[88vh] pt-20">
         <div className="absolute inset-0 pointer-events-none">
           <img
@@ -129,11 +133,11 @@ const Home = () => {
             className="w-full object-cover h-full opacity-20"
           />
         </div>
-        {/* Gradient overlay for smooth bottom fade */}
+        {/* Gradient overlay for smooth bottom fade into the next section */}
         <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#005f87] to-transparent" />
 
         <div className="z-10 max-w-4xl relative flex flex-col items-center gap-8">
-          {/* Badge */}
+          {/* Awareness badge for SEO and user context */}
           <span className="bg-[#00cba9]/20 border border-[#00cba9]/40 text-[#00cba9] text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest">
             AI-Powered Cardiovascular Risk Detection
           </span>
@@ -167,7 +171,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── Stats Strip ─────────────────────────────────────── */}
+      {/* Quick Stats: Validates authority and scope of the model */}
       <section className="bg-[#003f5c] text-white py-10 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {STATS.map((s) => (
@@ -180,7 +184,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── About the Platform ──────────────────────────────── */}
+      {/* Main Pitch: Explaining 'Why' this platform exists (The Comorbidity Gap) */}
       <section className="py-20 px-6 bg-[#FFFDD0]">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div>
@@ -211,7 +215,6 @@ const Home = () => {
             </p>
           </div>
 
-          {/* Feature highlights */}
           <div className="grid grid-cols-1 gap-4">
             {[
               {
@@ -263,7 +266,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── How It Works ────────────────────────────────────── */}
+      {/* Educational Section: The 3-step workflow explained */}
       <section className="py-20 px-6 bg-white">
         <div className="max-w-5xl mx-auto text-center mb-12">
           <span className="text-[#00cba9] font-bold text-xs uppercase tracking-widest">
@@ -282,7 +285,6 @@ const Home = () => {
                 key={item.title}
                 className="relative flex flex-col items-center text-center p-8 rounded-3xl border-2 border-gray-100 hover:border-[#005f87]/30 hover:shadow-xl transition-all group"
               >
-                {/* Step number */}
                 <span className="absolute -top-4 text-7xl font-black text-[#005f87]/5 select-none group-hover:text-[#005f87]/10 transition-colors">
                   {item.step}
                 </span>
@@ -292,7 +294,6 @@ const Home = () => {
                 <h3 className="font-bold text-[#005f87] text-xl mb-3 z-10">{item.title}</h3>
                 <p className="text-gray-500 text-sm leading-relaxed z-10">{item.desc}</p>
 
-                {/* Arrow between steps */}
                 {i < HOW_IT_WORKS.length - 1 && (
                   <div className="hidden md:block absolute -right-5 top-1/2 -translate-y-1/2 text-[#00cba9] z-20">
                     <ArrowRight size={24} />
@@ -313,7 +314,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── Six Comorbidities ───────────────────────────────── */}
+      {/* Definitions: Brief overview of the 6 target comorbidities */}
       <section className="py-20 px-6 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
@@ -368,7 +369,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── Final CTA ───────────────────────────────────────── */}
+      {/* Path Choice: Final onboarding redirection */}
       <section className="py-20 px-6 bg-[#005f87] text-white text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_50%,#00cba9,transparent_50%),radial-gradient(circle_at_70%_50%,#1a6fa0,transparent_50%)]" />
         <div className="relative z-10 max-w-2xl mx-auto">

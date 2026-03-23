@@ -75,13 +75,14 @@ const PatientVisualizations = () => {
   const [loading, setLoading] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
 
-  // ── On mount: if coming straight from InputData via navigation state,
-  //   use that (fastest path). Either way, also load history from DB.
+  // ── Multi-Path Data Loading Strategy ───────────────────────────
+  // We prioritize speed by checking the navigation state first (passed from InputData).
+  // If the user navigates directly or refreshes, we fall back to the secure DB history.
   useEffect(() => {
     if (location.state?.report) {
-      // Fresh submission — data passed directly via navigation
+      // Fast path: Data already in memory from recent prediction.
       loadFromState(location.state);
-      showToast("Your cardiovascular health analysis is complete.", "success", "Detection Completed");
+      showToast("Detection complete. Loading your clinical profile...", "success", "Analysis Ready");
     }
     fetchHistory();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,10 +101,14 @@ const PatientVisualizations = () => {
     setLoading(false);
   };
 
+  /**
+   * Fetches the full longitudinal history for the logged-in user.
+   * This allows the patient to compare current risks with past assessments.
+   */
   const fetchHistory = async () => {
     if (!username) {
       if (!location.state?.report) {
-        showToast("You are not logged in. Please log in to view your results.", "warning", "Authentication Required");
+        showToast("Session expired or invalid. Please re-authenticate.", "warning", "Login Required");
         setLoading(false);
       }
       return;
@@ -112,28 +117,31 @@ const PatientVisualizations = () => {
       const res = await fetch(
         `${API_BASE_URL}/api/ai/predictions/my-history/${encodeURIComponent(username)}`
       );
-      if (!res.ok) throw new Error("Failed to load history");
+      if (!res.ok) throw new Error("Backend history service unreachable");
       const data: PredictionRecord[] = await res.json();
       setHistory(data);
 
-      // If we were NOT given fresh data via navigation state, load the most recent from DB
+      // If we don't have fresh results in 'state', auto-load the most recent historical record.
       if (!location.state?.report) {
         if (data.length === 0) {
           setLoading(false);
-          return; // No records yet — show empty state
+          return; 
         }
-        loadRecord(data[0]); // Newest first
+        loadRecord(data[0]); 
         setSelectedId(data[0].id);
       }
     } catch (err) {
-      console.error(err);
+      console.error("Clinical History Error:", err);
       if (!location.state?.report) {
-        showToast("Could not load your health records from the server.", "error", "Network Error");
+        showToast("Unable to synchronize your medical history.", "error", "Cloud Sync Failure");
         setLoading(false);
       }
     }
   };
 
+  /**
+   * Parses serialized JSON strings from the database into structured visualization objects.
+   */
   const loadRecord = (record: PredictionRecord) => {
     try {
       setReport(record.report ? JSON.parse(record.report) : []);
@@ -144,7 +152,7 @@ const PatientVisualizations = () => {
       setShowHistory(false);
       setLoading(false);
     } catch {
-      showToast("Could not parse the health record data.", "error", "Data Error");
+      showToast("Critical error parsing historical clinical data.", "error", "Data Corruption");
       setLoading(false);
     }
   };
