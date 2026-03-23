@@ -11,6 +11,7 @@ import DoctorDashboard from "./pages/DoctorController/Dashboard";
 import PatientList from "./pages/DoctorController/PatientList";
 import Analytics from "./pages/DoctorController/Analytics";
 import DoctorPatientAnalysis from "./pages/DoctorController/DoctorPatientAnalysis";
+import Reports from "./pages/DoctorController/Reports";
 import PatientDashboard from "./pages/PatientController/Dashboard";
 import InputData from "./pages/PatientController/InputData";
 import PatientVisualizations from "./pages/PatientController/Visulizations";
@@ -33,6 +34,7 @@ function App() {
         <Route path="/patients" element={<PatientList />} />
         <Route path="/doctor/patient-analysis" element={<DoctorPatientAnalysis />} />
         <Route path="/analytics" element={<Analytics />} />
+        <Route path="/reports" element={<Reports />} />
 
         {/* Patient pages */}
         <Route path="/patient-dashboard" element={<PatientDashboard />} />

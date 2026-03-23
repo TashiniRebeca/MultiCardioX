@@ -6,6 +6,7 @@ import os
 import traceback
 import torch.nn as nn
 import sys
+import shap
 import __main__
 from explainers import TabularSHAPExplainer
 
@@ -242,6 +243,71 @@ def predict():
     except Exception as e:
         print(f"Internal prediction logic error: {str(e)}")
         return jsonify({"error": "Internal processing error"}), 500
+
+@app.route('/api/shap_html_report', methods=['POST'])
+def shap_html_report():
+    """ Generates exactly the native SHAP Javascript force plots for all 6 diseases directly. """
+    if ensemble_model is None or shap_explainer is None:
+        return jsonify({"error": "Service unavailable: Model/SHAP not loaded"}), 500
+
+    try:
+        data = request.get_json()
+        
+        parsed_data = {
+            'Age': data.get('age', data.get('Age')),
+            'Gender': data.get('gender', data.get('Gender')),
+            'Systolic_BP': data.get('systolicBp', data.get('Systolic_BP', 120)),
+            'Diastolic_BP': data.get('diastolicBp', data.get('Diastolic_BP', 80)),
+            'Cholesterol': data.get('chol', data.get('Cholesterol', 200)),
+            'Max_HR': data.get('thalach', data.get('Max_HR', 75)),
+            'Glucose': data.get('glucose', data.get('Glucose', 100)),
+            'HbA1c': data.get('hba1c'),
+            'Creatinine': data.get('creatinine'),
+            'Calcium': data.get('calcium'),
+            'Magnesium': data.get('magnesium'),
+            'Potassium': data.get('potassium'),
+            'Sodium': data.get('sodium'),
+            'BUN': data.get('bun')
+        }
+
+        input_features = map_frontend_to_model(parsed_data)
+        
+        # We need nsamples to be high enough for accuracy, but low enough to compute fast
+        shap_vals = shap_explainer.explainer.shap_values(input_features, nsamples=100)
+
+        shap_js = ""
+        try:
+            shap_js = shap.getjs()
+        except:
+            pass
+
+        html_content = "<html><head><script>" + shap_js + "</script><style>"
+        html_content += "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; background: transparent; }"
+        html_content += "h3 { color: #005f87; margin-top: 50px; margin-bottom: 5px; font-size: 14px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }"
+        html_content += ".shap-plot-container { margin-bottom: 30px; }"
+        html_content += "</style></head><body>"
+
+        for i, disease in enumerate(DISEASE_LABELS):
+            sv = shap_vals[i][0] if isinstance(shap_vals, list) else shap_vals[0]
+            ev = shap_explainer.explainer.expected_value
+            if hasattr(ev, '__iter__') or isinstance(ev, np.ndarray):
+                target_ev = ev[i] if len(ev) > i else ev[0]
+            else:
+                target_ev = ev
+            
+            plot = shap.force_plot(target_ev, sv, input_features[0], feature_names=MODEL_FEATURES, matplotlib=False, show=False)
+            html_content += f"<div class='shap-plot-container'><h3>Force Plot for predicting: {disease}</h3>"
+            html_content += plot.html()
+            html_content += "</div>"
+
+        html_content += "</body></html>"
+        
+        return jsonify({"html": html_content})
+
+    except Exception as e:
+        print(f"Failed to generate SHAP HTML: {str(e)}")
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
     #In production, this is served via Gunicorn.

@@ -4,7 +4,6 @@ import {
   Users,
   Activity,
   FileText,
-  Settings,
   LogOut,
   Menu,
   X,
@@ -30,7 +29,6 @@ const Sidebar = () => {
     { name: "Patient List", icon: <Users size={20} />, path: "/patients" },
     { name: "Analytics", icon: <Activity size={20} />, path: "/analytics" },
     { name: "Reports", icon: <FileText size={20} />, path: "/reports" },
-    { name: "Settings", icon: <Settings size={20} />, path: "/settings" },
   ];
 
   return (

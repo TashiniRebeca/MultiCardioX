@@ -433,7 +433,7 @@ const PatientVisualizations = () => {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 text-sm font-medium opacity-90">
               {inputs &&
                 Object.entries(inputs)
-                  .filter(([key]) => key !== "patientUsername") // hide internal field
+                  .filter(([key]) => !["patientUsername", "calcium", "magnesium"].includes(key)) // hide internal and legacy fields
                   .map(([key, val]: [string, string | number | boolean]) => (
                     <li
                       key={key}

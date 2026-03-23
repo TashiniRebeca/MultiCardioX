@@ -95,7 +95,7 @@ const PatientSidebar = () => {
         <div className="p-4 border-t border-[#005f87]/10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-2 bg-transparent border border-[#005f87] text-[#005f87] py-2 rounded-xl hover:bg-[#005f87] hover:text-white transition-colors"
+            className="w-full flex items-center justify-center space-x-2 bg-[#008CBA] text-white py-2 rounded-xl hover:bg-[#005f87] transition-colors font-bold shadow-md shadow-[#008CBA]/20"
           >
             <LogOut size={18} />
             <span>Log Out</span>
