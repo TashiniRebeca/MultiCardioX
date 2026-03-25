@@ -40,6 +40,8 @@ const PatientSidebar = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="lg:hidden fixed top-4 left-4 z-[60] bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
+        aria-label={isOpen ? "Close menu" : "Open menu"}
+        title={isOpen ? "Close menu" : "Open menu"}
       >
         {isOpen ? <X size={24} /> : <Menu size={24} />}
       </button>

@@ -27,8 +27,8 @@ const Navbar = () => {
         <div className="flex justify-between items-center w-full">
           {/* Logo Section */}
           <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <div className="bg-white/90 p-1 rounded-full shadow-sm">
-              <img src={logo} alt="MultiCardioX Logo" className="h-7 w-7 md:h-8 md:w-8 object-contain" />
+            <div className="bg-white/90 p-1 rounded-full shadow-sm overflow-hidden flex items-center justify-center">
+              <img src={logo} alt="MultiCardioX Logo" className="h-7 w-7 md:h-8 md:w-8 rounded-full object-cover" />
             </div>
             <span className="text-white font-extrabold text-lg md:text-xl tracking-tight drop-shadow-sm hidden sm:block">MultiCardioX</span>
           </Link>

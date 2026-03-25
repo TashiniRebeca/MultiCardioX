@@ -10,46 +10,28 @@ import shap
 import __main__
 from explainers import TabularSHAPExplainer
 
-# Adding data_processing to the path so pickle can find the custom Ensemble class.
-# This avoids 'ModuleNotFoundError' when loading the pre-trained model.
+# Import custom ensemble and component classes from the shared utilities module.
 try:
-    import data_processing
-    sys.modules['data_processing'] = data_processing
-    from data_processing import HeartEnsemble
+    import ml_utils
+    # Using sys.modules hack to ensure pickle finds the classes if the folder structure changes.
+    sys.modules['ml_utils'] = ml_utils
+    from ml_utils import HeartEnsemble, MultiLabelNN
 except ImportError:
-    print("Warning: data_processing.py is missing. Expect model loading errors.")
+    print("Warning: ml_utils.py is missing. Expect model loading errors.")
 
 app = Flask(__name__)
 CORS(app)
 
-# Fallback definition for the MLP component.
-# While this is in ml_utils, we keep it here as a safety measure for serialization.
-class MultiLabelNN(nn.Module):
-    def __init__(self, input_dim, hidden=256, dropout=0.4, n_labels=6):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(input_dim, hidden),
-            nn.BatchNorm1d(hidden),
-            nn.ReLU(),
-            nn.Dropout(dropout),
-            nn.Linear(hidden, hidden // 2),
-            nn.BatchNorm1d(hidden // 2),
-            nn.ReLU(),
-            nn.Dropout(dropout),
-            nn.Linear(hidden // 2, n_labels)
-            # CRITICAL FIX: Removed nn.Sigmoid() to match the BCEWithLogitsLoss architecture used in Phase 3
-        )
-    def forward(self, x):
-        return self.net(x)
-
+# Injecting classes into __main__ to support legacy pickle loading if necessary.
 __main__.MultiLabelNN = MultiLabelNN
+__main__.HeartEnsemble = HeartEnsemble
 setattr(__main__, "MultiLabelNN", MultiLabelNN)
+setattr(__main__, "HeartEnsemble", HeartEnsemble)
 
 # Core clinical target labels
 DISEASE_LABELS = ['Hypertension', 'Diabetes', 'CAD', 'Heart_Failure', 'CKD', 'Hyperlipidemia']
 
-# Feature order is strict to match the training pipeline.
-# Changing this order will break predictions.
+# Finalized 16-feature list (aligned with notebook training)
 MODEL_FEATURES = [
     'gender', 'anchor_age', 'HbA1c', 'Total_Cholesterol', 'Creatinine', 
     'Glucose', 'Potassium', 'Sodium', 'BUN', 'Heart_Rate', 
@@ -62,11 +44,9 @@ CLINICAL_DEFAULTS = {
     'gender': 0,                
     'anchor_age': 50,
     'HbA1c': 5.5,               
-    'Calcium': 9.5,             
     'Total_Cholesterol': 200,   
     'Creatinine': 1.0,          
     'Glucose': 100,             
-    'Magnesium': 2.0,           
     'Potassium': 4.0,           
     'Sodium': 140,              
     'BUN': 15,                  
@@ -121,8 +101,7 @@ def map_frontend_to_model(data):
         max_hr = float(data.get('Max_HR',      CLINICAL_DEFAULTS['Heart_Rate']))
         glucose = float(data.get('Glucose', CLINICAL_DEFAULTS['Glucose']))
 
-    except (ValueError, TypeError) as e:
-        # Fallback to defaults to prevent API crashes if frontend sends invalid types.
+    except (ValueError, TypeError):
         age, gender = CLINICAL_DEFAULTS['anchor_age'], CLINICAL_DEFAULTS['gender']
         systolic, diastolic = CLINICAL_DEFAULTS['Systolic_BP'], CLINICAL_DEFAULTS['Diastolic_BP']
         chol, max_hr, glucose = 200.0, 75.0, 100.0
@@ -138,11 +117,11 @@ def map_frontend_to_model(data):
         'Glucose': glucose
     })
 
-    # Mean Arterial Pressure (MAP) calculation using the standard clinical formula.
+    # Mean Arterial Pressure (MAP) calculation
     features['Mean_BP'] = diastolic + (systolic - diastolic) / 3.0
 
     # Overriding with secondary clinical labs if provided.
-    for key in ['HbA1c', 'Creatinine', 'Calcium', 'Magnesium', 'Potassium', 'Sodium', 'BUN']:
+    for key in ['HbA1c', 'Creatinine', 'Potassium', 'Sodium', 'BUN']:
         val = data.get(key)
         if val is not None:
             try:
@@ -150,10 +129,10 @@ def map_frontend_to_model(data):
             except (ValueError, TypeError):
                 pass 
 
-    # Feature Engineering based on medical interactions (e.g., BUN/Cr ratio for kidney health).
+    # Clinical Feature Engineering
     features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
-    features['Age_Glucose_Load']     = features['anchor_age'] * features['Glucose']
-    features['Cardiac_Workload']     = features['Heart_Rate'] * features['Systolic_BP']
+    features['Age_Glucose_Load']     = features['anchor_age'] * features['Glucose'] / 100.0
+    features['Cardiac_Workload']     = features['Heart_Rate'] * features['Systolic_BP'] / 100.0
 
     feature_vector = [features[col] for col in MODEL_FEATURES]
     return np.array(feature_vector).reshape(1, -1)
@@ -178,8 +157,6 @@ def predict():
             'Glucose': data.get('glucose', data.get('Glucose', 100)),
             'HbA1c': data.get('hba1c'),
             'Creatinine': data.get('creatinine'),
-            'Calcium': data.get('calcium'),
-            'Magnesium': data.get('magnesium'),
             'Potassium': data.get('potassium'),
             'Sodium': data.get('sodium'),
             'BUN': data.get('bun')
@@ -281,7 +258,7 @@ def shap_html_report():
         except Exception as e:
             print(f"DEBUG: shap.getjs() failed: {str(e)}")
             
-        # Fallback: Try reading bundle.js directly from the package resources
+        # Fallback: Try reading bundle.js directly
         if not shap_js or len(shap_js) < 1000:
             try:
                 import os
@@ -294,21 +271,66 @@ def shap_html_report():
             except Exception as e:
                 print(f"DEBUG: Failed to read bundle.js fallback: {str(e)}")
 
+        # CRITICAL: Strip <script> tags if present! shap.getjs() often includes them.
+        # This prevents SyntaxError: Unexpected token '<' during variable injection.
+        shap_js = shap_js.strip()
+        if shap_js.startswith("<script"):
+            shap_js = shap_js.split(">", 1)[1]
+        if shap_js.endswith("</script>"):
+            shap_js = shap_js.rsplit("<", 1)[0]
+        shap_js = shap_js.strip()
+
         print(f"DEBUG: Final SHAP JS length: {len(shap_js)}")
         
         if not shap_js:
             print("WARNING: SHAP JS is empty! Force plots will not render.")
 
-        # Construct HTML with explicit UTF-8 and robust structure
-        html_content = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-        html_content += "<script type='text/javascript'>" + shap_js + "</script>"
-        html_content += "<style>"
-        html_content += "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; background: #ffffff; color: #333; }"
-        html_content += "h3 { color: #005f87; margin-top: 40px; margin-bottom: 10px; font-size: 16px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }"
-        html_content += ".shap-plot-container { margin-bottom: 50px; min-height: 150px; background: #fff; padding: 10px; border-radius: 8px; }"
-        html_content += "</style></head><body>"
-        html_content += "<h2>Cardiovascular Disease Prediction - SHAP Explanations</h2>"
-        html_content += "<p style='color: #666;'>The following plots show how each clinical feature (like Blood Pressure, Glucose, etc.) contributed to the risk prediction for each disease. Red bars increase risk, blue bars decrease it.</p>"
+        # Construct HTML with Base64 injection for absolute robustness
+        import base64
+        encoded_js = base64.b64encode(shap_js.encode('utf-8')).decode('utf-8')
+        
+        html_template = """<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <title>SHAP Reports</title>
+    <script type='text/javascript'>
+        (function() {
+            try {
+                var base64 = "[ENCODED_JS]";
+                var binString = atob(base64);
+                var bytes = new Uint8Array(binString.length);
+                for (var i = 0; i < binString.length; i++) {
+                    bytes[i] = binString.charCodeAt(i);
+                }
+                var bundle = new TextDecoder().decode(bytes);
+                
+                if (bundle) {
+                    var script = document.createElement('script');
+                    script.type = 'text/javascript';
+                    script.text = bundle;
+                    document.head.appendChild(script);
+                    console.log("SHAP Bundle injected via Base64, length: " + bundle.length);
+                }
+            } catch (e) {
+                console.error("SHAP Initialization Error:", e);
+            }
+        })();
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; background: #ffffff; color: #333; }
+        h3 { color: #005f87; margin-top: 40px; margin-bottom: 10px; font-size: 16px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }
+        .shap-plot-container { margin-bottom: 50px; min-height: 150px; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #efefef; }
+    </style>
+</head>
+<body>
+    <div id='header'>
+        <h2 style='color: #005f87;'>Clinical SHAP Analytics Profile</h2>
+        <p style='color: #666;'>Interactive breakdown of biomarker contributions to AI predictions. 
+        <span style='color: #e53e3e;'>Red</span> increases risk, <span style='color: #3182ce;'>Blue</span> decreases it.</p>
+    </div>
+"""
+        html_content = html_template.replace("[ENCODED_JS]", encoded_js)
 
         for i, disease in enumerate(DISEASE_LABELS):
             print(f"DEBUG: Processing disease {i}: {disease}")

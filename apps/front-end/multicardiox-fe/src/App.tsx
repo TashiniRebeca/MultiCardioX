@@ -15,10 +15,12 @@ import Reports from "./pages/DoctorController/Reports";
 import PatientDashboard from "./pages/PatientController/Dashboard";
 import InputData from "./pages/PatientController/InputData";
 import PatientVisualizations from "./pages/PatientController/Visulizations";
+import ScrollToTopNav from "./components/ScrollToTop_Nav";
 
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTopNav />
       <Routes>
         {/* Public pages */}
         <Route path="/" element={<Home />} />

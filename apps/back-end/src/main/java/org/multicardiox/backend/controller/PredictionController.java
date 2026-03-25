@@ -11,6 +11,7 @@ import org.multicardiox.backend.service.PredictionService;
 import org.multicardiox.backend.service.XaiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -131,6 +132,7 @@ public class PredictionController {
 
     //  GET /api/ai/predictions/stats  –  Aggregate analytics data
     @GetMapping("/predictions/stats")
+    @PreAuthorize("hasRole('DOCTOR')")
     public ResponseEntity<?> getAnalyticsStats() {
         try {
             List<PredictionResult> all = predictionRepository.findAllByOrderByTimestampDesc();
@@ -215,6 +217,7 @@ public class PredictionController {
 
     //  GET /api/ai/predictions/all  –  All records for Patient List
     @GetMapping("/predictions/all")
+    @PreAuthorize("hasRole('DOCTOR')")
     public ResponseEntity<?> getAllPredictions() {
         try {
             List<PredictionResult> results = predictionRepository.findAllByOrderByTimestampDesc();
@@ -227,6 +230,7 @@ public class PredictionController {
     
     //  GET /api/ai/predictions/{id}  –  Single prediction by DB ID
     @GetMapping("/predictions/{id}")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
     public ResponseEntity<?> getPredictionById(@PathVariable Long id) {
         return predictionRepository.findById(id)
                 .map(ResponseEntity::ok)
@@ -252,6 +256,7 @@ public class PredictionController {
     //  GET /api/ai/predictions/my-latest/{username}
     //  Patient's OWN latest prediction (for Visualizations page)
     @GetMapping("/predictions/my-latest/{username}")
+    @PreAuthorize("#username == authentication.name or hasRole('DOCTOR')")
     public ResponseEntity<?> getMyLatestPrediction(@PathVariable String username) {
         Optional<PredictionResult> result = predictionRepository.findTopByPatientNameOrderByTimestampDesc(username);
         return result.map(ResponseEntity::ok)
@@ -261,6 +266,7 @@ public class PredictionController {
     //  GET /api/ai/predictions/my-history/{username}
     //  All of a patient's own predictions (for history view)
     @GetMapping("/predictions/my-history/{username}")
+    @PreAuthorize("#username == authentication.name or hasRole('DOCTOR')")
     public ResponseEntity<?> getMyPredictionHistory(@PathVariable String username) {
         List<PredictionResult> results = predictionRepository.findAllByPatientNameOrderByTimestampDesc(username);
         return ResponseEntity.ok(results);

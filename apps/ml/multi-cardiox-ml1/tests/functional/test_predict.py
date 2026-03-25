@@ -18,18 +18,14 @@ import json
 import sys
 import os
 
-# ── Allow importing app from the base directory ──────────────────────────────
-# From tests/functional/test_predict.py, the base dir is two levels up
+# Allow importing app from the base directory
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
-# ── Import the Flask app ──────────────────────────────────────────────────────
-from app import app, map_frontend_to_model, CLINICAL_DEFAULTS, MODEL_FEATURES
+# Import the Flask app
+from app import app, map_frontend_to_model, MODEL_FEATURES
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 #  Fixtures
-# ─────────────────────────────────────────────────────────────────────────────
-
 @pytest.fixture
 def client():
     """Create a test client for the Flask app."""
@@ -52,10 +48,7 @@ def valid_payload():
     }
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 #  /predict Endpoint — Integration Tests
-# ─────────────────────────────────────────────────────────────────────────────
-
 class TestPredictEndpoint:
 
     def test_valid_payload_returns_200(self, client):
@@ -137,22 +130,19 @@ class TestPredictEndpoint:
         assert response.status_code == 200
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-#  map_frontend_to_model — Unit Tests
-# ─────────────────────────────────────────────────────────────────────────────
-
+# map_frontend_to_model — Unit Tests
 class TestMapFrontendToModel:
 
-    def test_output_length_equals_18_model_features(self):
-        """Feature vector must have exactly 18 elements matching MODEL_FEATURES."""
+    def test_output_length_equals_16_model_features(self):
+        """Feature vector must have exactly 16 elements matching MODEL_FEATURES."""
         data = {
             "Age": 50, "Gender": "Male",
             "Systolic_BP": 130, "Diastolic_BP": 85,
             "Cholesterol": 200, "Glucose": 100.0, "Max_HR": 72,
         }
         vector = map_frontend_to_model(data)
-        assert vector.shape == (1, 18), \
-            f"Expected shape (1, 18), got {vector.shape}"
+        assert vector.shape == (1, 16), \
+            f"Expected shape (1, 16), got {vector.shape}"
 
     def test_systolic_bp_mapped_correctly(self):
         """Systolic BP passed in must appear at correct index in feature vector."""
@@ -215,6 +205,7 @@ class TestMapFrontendToModel:
         expected_cw = 72 * 130  # 9360
 
         vector = map_frontend_to_model(data)
+        expected_cw = (72 * 130) / 100.0  # 93.6
         cw_index = MODEL_FEATURES.index("Cardiac_Workload")
         assert vector[0][cw_index] == pytest.approx(expected_cw, rel=1e-4), \
             f"Cardiac_Workload incorrect. Expected {expected_cw}, got {vector[0][cw_index]}"
@@ -227,9 +218,9 @@ class TestMapFrontendToModel:
             "Glucose": None,
         }
         vector = map_frontend_to_model(data)
-        # Should not raise — shape must still be (1, 18)
-        assert vector.shape == (1, 18), \
-            f"Expected (1, 18) even on invalid input, got {vector.shape}"
+        # Should not raise — shape must still be (1, 16)
+        assert vector.shape == (1, 16), \
+            f"Expected (1, 16) even on invalid input, got {vector.shape}"
 
     def test_java_camelcase_keys_parsed_correctly(self):
         """Java backend sends camelCase keys — the /predict route must remap them."""

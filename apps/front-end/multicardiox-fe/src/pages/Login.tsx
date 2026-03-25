@@ -148,13 +148,13 @@ const Login = () => {
       {/* Ambient background glow */}
       <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_30%,#00cba9,transparent_50%),radial-gradient(circle_at_80%_70%,#1a6fa0,transparent_50%)] pointer-events-none" />
       
-      {/* Back to Home Button */}
-      <div className="absolute top-6 left-6 z-50">
+      {/* Back to Home Button - Fixed for better mobile visibility */}
+      <div className="fixed top-4 left-4 z-[60] md:absolute md:top-6 md:left-6">
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 px-4 py-2 hover:bg-white/10 rounded-full text-white/80 hover:text-white text-sm font-bold tracking-wide transition-all duration-300"
+          className="flex items-center gap-2 px-4 py-2 bg-black/20 backdrop-blur-md md:bg-transparent hover:bg-white/10 rounded-full text-white/90 hover:text-white text-xs font-bold tracking-wide transition-all duration-300 border border-white/10"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={14} />
           Back to Home
         </button>
       </div>

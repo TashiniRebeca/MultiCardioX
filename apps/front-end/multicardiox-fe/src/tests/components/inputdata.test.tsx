@@ -3,8 +3,16 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { BrowserRouter } from "react-router-dom";
 import axios from "axios";
 import InputData from "../../pages/PatientController/InputData";
+import { ToastProvider } from "../../context/ToastContext";
+import ToastContainer from "../../components/ToastContainer";
 
-vi.mock("axios");
+vi.mock("axios", () => {
+  const mockAxios = {
+    post: vi.fn(),
+    isAxiosError: (payload: any) => !!payload?.isAxiosError,
+  };
+  return { default: mockAxios, ...mockAxios };
+});
 const mockedNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
@@ -17,12 +25,17 @@ beforeEach(() => {
   localStorage.setItem("username", "testpatient");
 });
 
-const renderInputData = () =>
-  render(
+const renderInputData = () => {
+  localStorage.setItem("username", "testpatient");
+  return render(
     <BrowserRouter>
-      <InputData />
+      <ToastProvider>
+        <InputData />
+        <ToastContainer />
+      </ToastProvider>
     </BrowserRouter>
   );
+};
 
 describe("InputData — Field Rendering", () => {
   it("renders all 7 clinical input fields", () => {
@@ -80,10 +93,11 @@ describe("InputData — Form Interaction", () => {
 
   it("shows validation error when required fields are empty", async () => {
     renderInputData();
-    fireEvent.click(screen.getByRole("button", { name: /run ai analysis/i }));
+    const form = screen.getByLabelText(/patient health data form/i);
+    fireEvent.submit(form);
     await waitFor(() => {
-      expect(screen.getByText(/please fill in/i)).toBeInTheDocument();
-    });
+      expect(screen.getByText(/missing required metrics/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
   });
 });
 

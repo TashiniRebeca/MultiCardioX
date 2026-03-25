@@ -20,13 +20,13 @@ def test_shap_explainer():
     model = MockModel()
     explainer = TabularSHAPExplainer(model, background_data, feature_names, class_names)
     
-    # Test Data (1 sample)
+    # Test Data 
     data = np.random.rand(1, 4)
     
     # Explain
     try:
         explanation = explainer.explain(data)
-        print("✅ Explanation generated successfully!")
+        print("Explanation generated successfully!")
         print("Feature Importances:", explanation['feature_importances'][:2])
         print("Actionable Advice:", explanation['actionable_advice'])
         
@@ -38,12 +38,12 @@ def test_shap_explainer():
         
         if len(explanation['feature_importances']) > 0:
             first = explanation['feature_importances'][0]
-            assert 'impact' in first, "❌ Key Mismatch: Expected 'impact', found something else."
-            assert 'advice' in first, "❌ Key Mismatch: Expected 'advice', found something else."
-            print("✅ JSON Keys ('impact', 'advice') are CORRECT!")
+            assert 'impact' in first, "Key Mismatch: Expected 'impact', found something else."
+            assert 'advice' in first, "Key Mismatch: Expected 'advice', found something else."
+            print("JSON Keys ('impact', 'advice') are CORRECT!")
 
     except Exception as e:
-        print(f"❌ Error during explanation: {e}")
+        print(f"Error during explanation: {e}")
         raise e
 
 if __name__ == "__main__":

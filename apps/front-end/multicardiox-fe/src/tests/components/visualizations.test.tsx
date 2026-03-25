@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import PatientVisualizations from "../../pages/PatientController/Visulizations";
+import { ToastProvider } from "../../context/ToastContext";
+import ToastContainer from "../../components/ToastContainer";
 
 const mockedNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
@@ -34,19 +36,22 @@ const mockReport = [
 
 const renderWithResults = () =>
   render(
-    <MemoryRouter
-      initialEntries={[{
-        pathname: "/patient-visualizations",
-        state: {
-          report: mockReport,
-          xaiData: mockShapData,
-          advice: ["Monitor your blood pressure daily."],
-          inputs: { age: 50, gender: "Male" },
-        },
-      }]}
-    >
-      <PatientVisualizations />
-    </MemoryRouter>
+    <ToastProvider>
+      <MemoryRouter
+        initialEntries={[{
+          pathname: "/patient-visualizations",
+          state: {
+            report: mockReport,
+            xaiData: mockShapData,
+            advice: ["Monitor your blood pressure daily."],
+            inputs: { age: 50, gender: "Male" },
+          },
+        }]}
+      >
+        <PatientVisualizations />
+        <ToastContainer />
+      </MemoryRouter>
+    </ToastProvider>
   );
 
 describe("PatientVisualizations — Risk Cards", () => {
@@ -73,14 +78,14 @@ describe("PatientVisualizations — SHAP Section", () => {
   it("shows the SHAP analysis heading", async () => {
     renderWithResults();
     expect(
-      await screen.findByText(/why did the ai predict this/i)
+      await screen.findByText(/risk factor analysis/i)
     ).toBeInTheDocument();
   });
 
   it("shows Feature Impact Analysis subheading", async () => {
     renderWithResults();
     expect(
-      await screen.findByText(/feature impact analysis/i)
+      await screen.findByText(/key predictors performance/i)
     ).toBeInTheDocument();
   });
 

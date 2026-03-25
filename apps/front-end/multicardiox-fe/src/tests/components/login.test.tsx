@@ -3,8 +3,16 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { BrowserRouter } from "react-router-dom";
 import axios from "axios";
 import Login from "../../pages/Login";
+import { ToastProvider } from "../../context/ToastContext";
+import ToastContainer from "../../components/ToastContainer";
 
-vi.mock("axios");
+vi.mock("axios", () => {
+  const mockAxios = {
+    post: vi.fn(),
+    isAxiosError: (payload: any) => !!payload?.isAxiosError,
+  };
+  return { default: mockAxios, ...mockAxios };
+});
 const mockedNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
@@ -14,7 +22,10 @@ vi.mock("react-router-dom", async () => {
 const renderLogin = () =>
   render(
     <BrowserRouter>
-      <Login />
+      <ToastProvider>
+        <Login />
+        <ToastContainer />
+      </ToastProvider>
     </BrowserRouter>
   );
 
@@ -121,6 +132,7 @@ describe("Login — Login Form", () => {
 
   it("shows error message on invalid credentials", async () => {
     vi.mocked(axios.post).mockRejectedValueOnce({
+      isAxiosError: true,
       response: { status: 401, data: { message: "Invalid credentials" } },
     });
     renderLogin();
@@ -170,6 +182,7 @@ describe("Login — Sign Up Form", () => {
 
   it("shows duplicate username error (409)", async () => {
     vi.mocked(axios.post).mockRejectedValueOnce({
+      isAxiosError: true,
       response: {
         status: 409,
         data: { message: "Username already taken. Please choose another." },

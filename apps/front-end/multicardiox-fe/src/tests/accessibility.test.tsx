@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import Login from "../pages/Login";
 import Dashboard from "../pages/PatientController/Dashboard";
+import { ToastProvider } from "../context/ToastContext";
+import ToastContainer from "../components/ToastContainer";
 
 /**
  * Accessibility Testing — MultiCardioX Frontend
@@ -43,7 +45,10 @@ describe("Accessibility (a11y) Tests", () => {
     it("Login page should have no accessibility violations", async () => {
         const { container } = render(
             <MemoryRouter>
-                <Login />
+                <ToastProvider>
+                    <Login />
+                    <ToastContainer />
+                </ToastProvider>
             </MemoryRouter>
         );
 
@@ -56,7 +61,10 @@ describe("Accessibility (a11y) Tests", () => {
 
         const { container } = render(
             <MemoryRouter>
-                <Dashboard />
+                <ToastProvider>
+                    <Dashboard />
+                    <ToastContainer />
+                </ToastProvider>
             </MemoryRouter>
         );
 

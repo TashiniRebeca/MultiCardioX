@@ -254,7 +254,7 @@ const InputData = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} role="form" aria-label="Patient Health Data Form">
           {/* Dynamic grid mapping of vitals for responsive lab entry */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {VITAL_FIELDS.map((field) => (

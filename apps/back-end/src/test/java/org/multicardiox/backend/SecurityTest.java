@@ -7,9 +7,12 @@ import org.multicardiox.backend.repository.PredictionRepository;
 import org.multicardiox.backend.service.PredictionService;
 import org.multicardiox.backend.service.XaiService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.multicardiox.backend.config.SecurityConfig;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Identifying these gaps is a key part of FYP Security Testing.
  */
 @WebMvcTest(PredictionController.class)
+@Import(SecurityConfig.class)
 public class SecurityTest {
 
     @Autowired
@@ -42,6 +46,7 @@ public class SecurityTest {
 
     @Test
     @DisplayName("Security: Patient List Privacy Check")
+    @WithMockUser(roles = "PATIENT") // Authenticated but NO doctor role
     void testGetAllPredictionsRequiresDoctorRole() throws Exception {
         /*
          * VULNERABILITY: Broken Access Control
@@ -55,6 +60,7 @@ public class SecurityTest {
 
     @Test
     @DisplayName("Security: Statistics Privacy Check")
+    @WithMockUser(roles = "PATIENT") // Authenticated but NO doctor role
     void testGetStatsRequiresDoctorRole() throws Exception {
         /*
          * VULNERABILITY: Information Disclosure
@@ -67,6 +73,7 @@ public class SecurityTest {
 
     @Test
     @DisplayName("Security: Direct ID Access Check (IDOR)")
+    @WithMockUser(roles = "PATIENT") // Authenticated but NO doctor role
     void testGetPredictionByIdRequiresAuthorization() throws Exception {
         /*
          * VULNERABILITY: Insecure Direct Object Reference (IDOR)
@@ -79,6 +86,7 @@ public class SecurityTest {
 
     @Test
     @DisplayName("Security: Username History Privacy")
+    @WithMockUser(username = "legit_user") // User is 'legit_user', but tries to see 'some_other_patient'
     void testGetMyHistoryRequiresMatchingUser() throws Exception {
         /*
          * VULNERABILITY: Cross-User Data Access
