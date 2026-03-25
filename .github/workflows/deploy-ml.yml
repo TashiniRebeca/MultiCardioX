@@ -14,16 +14,28 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Push to Hugging Face
+      - name: Clean and Push to Hugging Face
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git config --global user.name "github-actions[bot]"
+          # 1. Create a deployment directory
+          mkdir deploy_subdir
+          cp -r apps/ml/multi-cardiox-ml1/. deploy_subdir/
+          cd deploy_subdir
           
-          # Add Hugging Face Space as a remote
-          # IMPORTANT: Rename your space to 'multicardiox-ml' on Hugging Face first!
+          # 2. Hard-remove the large files to be absolutely safe
+          rm -rf data/
+          rm -f models/multi_cardiox_stacking_model.pkl
+          
+          # 3. Initialize a FRESH git repo (no history bloat)
+          git init
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          
+          # 4. Add files and commit
+          git add .
+          git commit -m "Deploy ML service (Clean Build)"
+          
+          # 5. Push to HF
           git remote add hf https://RebecaS:${HF_TOKEN}@huggingface.co/spaces/RebecaS/multicardiox-ml
-          
-          # Push the ML subdirectory to HF main branch
-          git push hf $(git subtree split --prefix apps/ml/multi-cardiox-ml1 main):main --force
+          git push hf master:main --force

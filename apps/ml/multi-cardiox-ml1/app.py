@@ -357,7 +357,6 @@ def shap_html_report():
             
             if isinstance(ev, (list, np.ndarray)):
                 # Handle cases where expected_value is a list/array
-                # For KernelExplainer, it might be [val_class0, val_class1, ...]
                 try:
                     target_ev = float(ev[i]) if len(ev) > i else float(ev[0])
                 except:
