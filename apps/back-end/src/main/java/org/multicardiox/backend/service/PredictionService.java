@@ -13,7 +13,7 @@ import org.springframework.web.client.RestTemplate;
 public class PredictionService {
 
     private final RestTemplate restTemplate;
-    private final String PYTHON_API_URL = "https://rebecas-multicardiox-ml.hf.space/predict";
+    private final String PYTHON_API_URL = "https://rebecas-multicardiox_ml.hf.space/predict";
 
     public PredictionService(RestTemplateBuilder restTemplateBuilder) {
         this.restTemplate = restTemplateBuilder.build();
