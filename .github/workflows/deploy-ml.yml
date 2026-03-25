@@ -29,12 +29,17 @@ jobs:
           
           # 3. Initialize a FRESH git repo (no history bloat)
           git init
+          git lfs install
+          git lfs track "*.pkl"
+          git lfs track "*.zip"
+          
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
           
           # 4. Add files and commit
+          git add .gitattributes
           git add .
-          git commit -m "Deploy ML service (Clean Build)"
+          git commit -m "Deploy ML service (LFS + Clean Build)"
           
           # 5. Push to HF
           git remote add hf https://RebecaS:${HF_TOKEN}@huggingface.co/spaces/RebecaS/multicardiox-ml

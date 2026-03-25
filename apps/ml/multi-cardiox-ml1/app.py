@@ -341,7 +341,6 @@ def shap_html_report():
                 else:
                      class_vals = shap_vals
             
-            # Diagnostic prints
             print(f"DEBUG: Processing disease {i}: {disease}")
             print(f"DEBUG: class_vals type={type(class_vals)}")
             if hasattr(class_vals, 'shape'): print(f"DEBUG: class_vals shape={class_vals.shape}")
