@@ -8,7 +8,6 @@ import org.multicardiox.backend.dto.PredictionResponse;
 import org.multicardiox.backend.model.PredictionResult;
 import org.multicardiox.backend.repository.PredictionRepository;
 import org.multicardiox.backend.service.PredictionService;
-import org.multicardiox.backend.service.XaiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
@@ -20,13 +19,13 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/ai")
 @CrossOrigin(origins = {"https://multi-cardiox-frontend.vercel.app", "http://localhost:5173", "http://localhost:3000"})
+/**
+ * Controller class that handles endpoints related to predictions and analytics.
+ */
 public class PredictionController {
 
     @Autowired
     private PredictionService predictionService;
-
-    @Autowired
-    private XaiService xaiService;
 
     @Autowired
     private PredictionRepository predictionRepository;
@@ -46,7 +45,7 @@ public class PredictionController {
         System.out.println("SBP/DBP: " + request.getSystolicBp() + "/" + request.getDiastolicBp());
         System.out.println("Glucose: " + request.getGlucose());
         System.out.println("BUN: " + request.getBun());
-        System.out.println("--- Analysis Request End ---");
+        System.out.println("Analysis Request End");
 
         try {
             // 1. Delegate the complex ML inference to the Python service.
@@ -97,7 +96,6 @@ public class PredictionController {
                     predictionRepository.save(result);
 
                 } catch (Exception dbEx) {
-                    // Failing to save shouldn't block returning the prediction to the user, so we just log it.
                     System.err.println("Persistence failure: " + dbEx.getMessage());
                 }
             }
@@ -136,7 +134,6 @@ public class PredictionController {
     public ResponseEntity<?> getAnalyticsStats() {
         try {
             List<PredictionResult> all = predictionRepository.findAllByOrderByTimestampDesc();
-            // Count DISTINCT patients (not total records — a patient may submit multiple times)
             long total = all.stream()
                     .map(PredictionResult::getPatientName)
                     .filter(name -> name != null && !name.isBlank())
@@ -144,8 +141,6 @@ public class PredictionController {
                     .count();
 
             // Compute risk counts and comorbidities by parsing each record's report JSON.
-            // We use contains() (not equalsIgnoreCase) because the ML service returns
-            // "High Risk" / "Medium Risk" / "Low Risk" — not just "High" / "Medium" / "Low".
             long high = 0, medium = 0, low = 0;
             Map<String, Integer> comorbidities = new LinkedHashMap<>();
 

@@ -12,12 +12,15 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "https://multi-cardiox-frontend.vercel.app/") // http://localhost:5173
+/**
+ * Controller class for handling user authentication operations login and registration.
+ */
 public class AuthController {
 
     @Autowired
     private UserRepository userRepository;
 
-    // ── Login ────────────────────────────────────────────────────────────────
+    // Login 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> loginData) {
         String username = loginData.get("username");
@@ -37,7 +40,7 @@ public class AuthController {
         }
     }
 
-    // ── Register (Patient self-registration) ─────────────────────────────────
+    // Register (Patient self-registration) 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
         String username = body.get("username");
@@ -68,8 +71,8 @@ public class AuthController {
         Users newUser = new Users();
         newUser.setUsername(username);
         newUser.setEmail(email);
-        newUser.setPassword(password);  // Plain text — matches existing login logic
-        newUser.setRole("PATIENT");     // Self-registration always creates a patient
+        newUser.setPassword(password);  
+        newUser.setRole("PATIENT");     
 
         userRepository.save(newUser);
 

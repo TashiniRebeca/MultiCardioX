@@ -1,0 +1,29 @@
+name: Deploy Backend to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/back-end/**"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          # 1. Set up Git identity
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+          
+          # 2. Add Hugging Face Space as a remote
+          git remote add hf https://RebecaS:${HF_TOKEN}@huggingface.co/spaces/RebecaS/multicardiox-backend
+          
+          # 3. Push the backend subdirectory to HF main branch
+          git subtree push --prefix apps/back-end hf main --force
