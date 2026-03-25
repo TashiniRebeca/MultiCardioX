@@ -42,7 +42,7 @@ const PatientSidebar = () => {
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 left-4 z-60 bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
+        className="lg:hidden fixed top-4 left-4 z-[60] bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
         aria-label={isOpen ? "Close menu" : "Open menu"}
         title={isOpen ? "Close menu" : "Open menu"}
       >
@@ -51,7 +51,7 @@ const PatientSidebar = () => {
 
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-55 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-[55] lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}

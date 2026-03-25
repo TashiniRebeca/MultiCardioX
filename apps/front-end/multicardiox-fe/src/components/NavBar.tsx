@@ -22,7 +22,7 @@ const Navbar = () => {
 
   return (
     <div
-      className={`fixed top-0 left-0 right-0 z-100 flex justify-center transition-all duration-500 ${scrolled ? "pt-2 md:pt-4" : "pt-4 md:pt-6"}`}
+      className={`fixed top-0 left-0 right-0 z-[100] flex justify-center transition-all duration-500 ${scrolled ? "pt-2 md:pt-4" : "pt-4 md:pt-6"}`}
     >
       <nav
         className={`inline-flex rounded-full transition-all duration-500 border relative items-center justify-between

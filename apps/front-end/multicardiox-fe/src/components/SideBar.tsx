@@ -39,21 +39,21 @@ const Sidebar = () => {
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 left-4 z-60 bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
+        className="lg:hidden fixed top-4 left-4 z-[60] bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
       >
         {isOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-55 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-[55] lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       {/* Sidebar Container */}
       <div
-        className={`h-[calc(100vh-2rem)] w-[240px] bg-white/40 backdrop-blur-2xl border border-white/60 fixed left-4 top-4 rounded-[40px] flex flex-col shadow-[0_8px_32px_0_rgba(0,95,135,0.15)] z-55 transition-transform duration-500 lg:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-[120%]"}`}
+        className={`h-[calc(100vh-2rem)] w-[240px] bg-white/40 backdrop-blur-2xl border border-white/60 fixed left-4 top-4 rounded-[40px] flex flex-col shadow-[0_8px_32px_0_rgba(0,95,135,0.15)] z-[55] transition-transform duration-500 lg:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-[120%]"}`}
       >
         <div className="p-8 flex items-center justify-center border-b border-white/30 mt-2">
           <img
