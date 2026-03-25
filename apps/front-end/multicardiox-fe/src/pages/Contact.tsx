@@ -3,8 +3,7 @@ import Footer from "../components/Footer";
 import { Mail, Github, Linkedin, MapPin, GraduationCap } from "lucide-react";
 
 /**
- * Functional component representing the Contact section of a webpage.
- * Displays contact information and details about the developer.
+ * Functional component representing the Contact section of a webpage. Displays contact information and details about the developer.
  */
 const Contact = () => {
   return (
