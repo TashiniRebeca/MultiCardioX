@@ -5,5 +5,6 @@ env/
 .env
 .ipynb_checkpoints/
 .idea/
-# Exclude large unused models if not needed
-# models/multi_cardiox_stacking_model.pkl
+models/multi_cardiox_stacking_model.pkl
+data/
+*.csv.gz
