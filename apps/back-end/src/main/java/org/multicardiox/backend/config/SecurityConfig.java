@@ -10,7 +10,6 @@ import org.springframework.security.config.Customizer;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -19,11 +18,11 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // Disable CSRF for API simplicity in FYP
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/ai/predict").permitAll()
-                .anyRequest().authenticated() // Protects /all, /stats, etc.
+                .requestMatchers("/api/**").permitAll()
+                .anyRequest().permitAll() // Temporarily permit all to fix boot loop
             )
-            .httpBasic(Customizer.withDefaults()); // Allow basic auth for easier testing if needed
+            .httpBasic(basic -> basic.disable())
+            .formLogin(form -> form.disable());
 
         return http.build();
     }

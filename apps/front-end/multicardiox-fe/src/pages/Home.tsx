@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
@@ -120,6 +121,24 @@ const HOW_IT_WORKS = [
  * High-level overview of the platform's mission: early detection of CVD comorbidities using XAI.
  */
 const Home = () => {
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("active");
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    const revealedElements = document.querySelectorAll(".reveal");
+    revealedElements.forEach((el) => observer.observe(el));
+
+    return () => revealedElements.forEach((el) => observer.unobserve(el));
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Navbar />
@@ -138,23 +157,23 @@ const Home = () => {
 
         <div className="z-10 max-w-4xl relative flex flex-col items-center gap-8">
           {/* Awareness badge for SEO and user context */}
-          <span className="bg-[#00cba9]/20 border border-[#00cba9]/40 text-[#00cba9] text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest">
+          <span className="bg-[#00cba9]/20 border border-[#00cba9]/40 text-[#00cba9] text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest animate-in fade-in zoom-in duration-1000">
             AI-Powered Cardiovascular Risk Detection
           </span>
 
-          <h1 className="text-white text-3xl md:text-5xl font-bold leading-tight drop-shadow-md">
+          <h1 className="text-white text-3xl md:text-5xl font-bold leading-tight drop-shadow-md animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
             Detect Heart Disease & Its{" "}
             <span className="text-[#00cba9]">Hidden Comorbidities</span>{" "}
             Before It's Too Late
           </h1>
 
-          <p className="text-blue-200 text-lg md:text-xl max-w-2xl leading-relaxed">
+          <p className="text-blue-200 text-lg md:text-xl max-w-2xl leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
             MultiCardioX uses a multi-label AI model to simultaneously screen
             for 6 cardiovascular conditions from a single set of clinical
             inputs — powered by Explainable AI so you understand every result.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-4 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-700">
             <Link
               to="/paths"
               className="bg-[#00cba9] text-[#005f87] px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:scale-105 transition-all shadow-lg flex items-center gap-2"
@@ -172,10 +191,10 @@ const Home = () => {
       </section>
 
       {/* Quick Stats: Validates authority and scope of the model */}
-      <section className="bg-[#003f5c] text-white py-10 px-6">
+      <section className="bg-[#003f5c] text-white py-10 px-6 reveal">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          {STATS.map((s) => (
-            <div key={s.label} className="flex flex-col items-center gap-1">
+          {STATS.map((s, idx) => (
+            <div key={s.label} className={`flex flex-col items-center gap-1 reveal delay-${(idx % 3) + 1}`}>
               <span className="text-2xl mb-1">{s.icon}</span>
               <span className="text-3xl font-bold text-[#00cba9]">{s.value}</span>
               <span className="text-blue-300 text-xs leading-tight">{s.label}</span>
@@ -185,9 +204,9 @@ const Home = () => {
       </section>
 
       {/* Main Pitch: Explaining 'Why' this platform exists (The Comorbidity Gap) */}
-      <section className="py-20 px-6 bg-[#FFFDD0]">
+      <section className="py-20 px-6 bg-[#FFFDD0] reveal">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <div>
+          <div className="reveal delay-1">
             <span className="text-[#00cba9] font-bold text-xs uppercase tracking-widest">
               What is MultiCardioX?
             </span>
@@ -215,7 +234,7 @@ const Home = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-4 reveal delay-2">
             {[
               {
                 icon: BrainCircuit,
@@ -267,8 +286,8 @@ const Home = () => {
       </section>
 
       {/* Educational Section: The 3-step workflow explained */}
-      <section className="py-20 px-6 bg-white">
-        <div className="max-w-5xl mx-auto text-center mb-12">
+      <section className="py-20 px-6 bg-white reveal">
+        <div className="max-w-5xl mx-auto text-center mb-12 reveal delay-1">
           <span className="text-[#00cba9] font-bold text-xs uppercase tracking-widest">
             Simple Process
           </span>
@@ -283,7 +302,7 @@ const Home = () => {
             return (
               <div
                 key={item.title}
-                className="relative flex flex-col items-center text-center p-8 rounded-3xl border-2 border-gray-100 hover:border-[#005f87]/30 hover:shadow-xl transition-all group"
+                className={`relative flex flex-col items-center text-center p-8 rounded-3xl border-2 border-gray-100 hover:border-[#005f87]/30 hover:shadow-xl transition-all group reveal delay-${(i % 3) + 1}`}
               >
                 <span className="absolute -top-4 text-7xl font-black text-[#005f87]/5 select-none group-hover:text-[#005f87]/10 transition-colors">
                   {item.step}
@@ -307,17 +326,17 @@ const Home = () => {
         <div className="text-center mt-10">
           <Link
             to="/process"
-            className="text-[#005f87] font-bold underline underline-offset-4 hover:text-[#00cba9] transition text-sm"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#005f87]/5 border border-[#005f87]/10 rounded-full text-[#005f87] font-bold text-[11px] uppercase tracking-[0.15em] hover:bg-[#005f87] hover:text-white hover:scale-105 transition-all duration-300 shadow-sm"
           >
-            See the full step-by-step guide for patients & doctors →
+            Full Clinical Process Guide →
           </Link>
         </div>
       </section>
 
       {/* Definitions: Brief overview of the 6 target comorbidities */}
-      <section className="py-20 px-6 bg-gray-50">
+      <section className="py-20 px-6 bg-gray-50 reveal">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
+          <div className="text-center mb-12 reveal delay-1">
             <span className="text-[#00cba9] font-bold text-xs uppercase tracking-widest">
               Our Detection Scope
             </span>
@@ -337,7 +356,7 @@ const Home = () => {
               return (
                 <div
                   key={c.name}
-                  className={`${c.bg} border-2 ${c.border} rounded-2xl p-7 hover:shadow-lg transition-all group`}
+                  className={`${c.bg} border-2 ${c.border} rounded-2xl p-7 hover:shadow-lg transition-all group reveal delay-${(i % 3) + 1}`}
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div className={`${c.color} p-3 rounded-xl text-white group-hover:scale-110 transition-transform`}>

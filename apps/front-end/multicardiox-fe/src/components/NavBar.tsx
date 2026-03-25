@@ -47,14 +47,19 @@ const Navbar = () => {
               <Link 
                 key={link.path}
                 to={link.path} 
-                className={`flex flex-col items-center justify-center px-4 py-1.5 rounded-2xl transition-all duration-300 gap-1 ${
+                className={`flex flex-col items-center justify-center px-4 py-1.5 rounded-2xl transition-all duration-300 gap-1 relative group ${
                   isActive(link.path) 
                     ? "text-white bg-white/10 shadow-inner" 
                     : "text-white/60 hover:text-white hover:bg-white/5"
                 }`}
               >
-                <Icon size={18} strokeWidth={isActive(link.path) ? 2.5 : 2} />
+                <Icon size={18} strokeWidth={isActive(link.path) ? 2.5 : 2} className="transition-transform group-hover:scale-110" />
                 <span className="text-[9px] uppercase font-bold tracking-widest">{link.label}</span>
+                
+                {/* Active Indicator Dot */}
+                {isActive(link.path) && (
+                  <div className="absolute -bottom-1 w-1 h-1 bg-white rounded-full shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                )}
               </Link>
             )})}
           </div>
