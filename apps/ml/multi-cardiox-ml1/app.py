@@ -13,7 +13,6 @@ from explainers import TabularSHAPExplainer
 # Import custom ensemble and component classes from the shared utilities module.
 try:
     import ml_utils
-    # Using sys.modules hack to ensure pickle finds the classes if the folder structure changes.
     sys.modules['ml_utils'] = ml_utils
     from ml_utils import HeartEnsemble, MultiLabelNN
 except ImportError:
@@ -67,8 +66,6 @@ try:
         ensemble_model = joblib.load(MODEL_PATH)
         print("Model state loaded.")
         
-        # Lightweight SHAP initialization using a single median reference sample.
-        # This keeps the memory footprint low for deployment.
         median_sample = [CLINICAL_DEFAULTS.get(f, 0) for f in MODEL_FEATURES]
         background_summary = np.array([median_sample])
         
