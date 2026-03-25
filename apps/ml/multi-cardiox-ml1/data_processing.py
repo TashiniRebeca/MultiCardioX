@@ -48,8 +48,7 @@ def get_vital_itemids():
 
 def pivot_labs(extracted_labs_list):
     """
-    Concatenates and pivots the extracted lab chunks.
-    Returns a Wide-Format DataFrame (one row per hadm_id).
+    Concatenates and pivots the extracted lab chunks. Returns a Wide-Format DataFrame (one row per hadm_id).
     """
     if not extracted_labs_list:
         print("Error: No labs extracted!")
