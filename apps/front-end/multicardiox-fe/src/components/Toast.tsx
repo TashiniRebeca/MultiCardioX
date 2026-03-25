@@ -2,6 +2,7 @@ import React from "react";
 import { CheckCircle, AlertCircle, Info, AlertTriangle, X } from "lucide-react";
 import type { ToastType } from "../context/ToastContext";
 
+// Represents the properties of a Toast component.
 interface ToastProps {
   id: string;
   message: string;
@@ -10,6 +11,9 @@ interface ToastProps {
   onClose: (id: string) => void;
 }
 
+/**
+ * Functional component for displaying toast notifications with different styles based on the type.
+ */
 const Toast: React.FC<ToastProps> = ({ id, message, type, title, onClose }) => {
   const getStyles = () => {
     switch (type) {
@@ -74,12 +78,12 @@ const Toast: React.FC<ToastProps> = ({ id, message, type, title, onClose }) => {
       >
         <X size={14} />
       </button>
-      
+
       {/* Timer Bar */}
       <div className="absolute bottom-0 left-0 h-1 bg-black/5 w-full">
-        <div 
-          className="h-full bg-current opacity-20 animate-timer-shrink" 
-          style={{ animationDuration: '5000ms' }}
+        <div
+          className="h-full bg-current opacity-20 animate-timer-shrink"
+          style={{ animationDuration: "5000ms" }}
         />
       </div>
     </div>

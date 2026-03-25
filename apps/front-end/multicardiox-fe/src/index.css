@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
-  font-family: 'Outfit', Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: "Outfit", Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -19,7 +19,8 @@ select,
   cursor: pointer;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -29,7 +30,6 @@ html, body {
 }
 
 body {
-  /* Important: Remove the default 'display: flex' that centers everything */
   display: block;
   background-color: white;
   color: #213547;
@@ -67,16 +67,21 @@ body {
 }
 
 /* Staggered animation delays */
-.delay-1 { transition-delay: 0.1s; }
-.delay-2 { transition-delay: 0.2s; }
-.delay-3 { transition-delay: 0.3s; }
+.delay-1 {
+  transition-delay: 0.1s;
+}
+.delay-2 {
+  transition-delay: 0.2s;
+}
+.delay-3 {
+  transition-delay: 0.3s;
+}
 
 /* Smooth Scroll Behavior */
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom Scrollbar to look professional */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -92,9 +97,9 @@ html {
 }
 
 .bg-img {
-  width: 100%; /* Image takes up the full width of its container */
-  height: auto; /* Maintain aspect ratio */
-  display: block; /* Remove any inline spacing */
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* Toast Animations */
@@ -110,8 +115,12 @@ html {
 }
 
 @keyframes timer-shrink {
-  from { width: 100%; }
-  to { width: 0%; }
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
 }
 
 .animate-slide-in-right {

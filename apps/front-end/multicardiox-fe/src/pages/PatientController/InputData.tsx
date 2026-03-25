@@ -1,8 +1,13 @@
 import React, { useState } from "react";
 import PatientSidebar from "../../components/PatientSidebar";
 import {
-  Heart, Droplets, Activity, Thermometer,
-  ClipboardList, CheckCircle2, Info
+  Heart,
+  Droplets,
+  Activity,
+  Thermometer,
+  ClipboardList,
+  CheckCircle2,
+  Info,
 } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -22,6 +27,7 @@ interface VitalField {
   required?: boolean;
 }
 
+// Configuration for the clinical data form fields, including metadata for UI and validation.
 const VITAL_FIELDS: VitalField[] = [
   {
     key: "age",
@@ -144,11 +150,9 @@ const VITAL_FIELDS: VitalField[] = [
 ];
 
 /**
- * Form for collecting patient clinical data.
- * Validates inputs before sending to the Spring Boot backend for ML processing.
+ * Form for collecting patient clinical data. Validates inputs before sending backend for ML processing.
  */
 const InputData = () => {
-  // State management for clinical vitals. Defaults are handled on the server.
   const [formData, setFormData] = useState<Record<string, string>>({
     age: "",
     gender: "Male",
@@ -163,31 +167,31 @@ const InputData = () => {
     sodium: "",
     bun: "",
   });
-  
+
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  /**
-   * Encodes clinical inputs and triggers the multi-label risk pipeline.
-   * On success, routes user to the results visualization dashboard.
-   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Standard clinical validation: ensure all base metrics are present.
+    // Standard clinical validation, ensure all base metrics are present.
     const missing = VITAL_FIELDS.filter(
-      (f) => f.required && !formData[f.key]?.trim()
+      (f) => f.required && !formData[f.key]?.trim(),
     ).map((f) => f.label);
 
     if (missing.length > 0) {
-      showToast(`Missing required metrics: ${missing.join(", ")}`, "warning", "Clinical Data Required");
+      showToast(
+        `Missing required metrics: ${missing.join(", ")}`,
+        "warning",
+        "Clinical Data Required",
+      );
       return;
     }
 
@@ -205,16 +209,18 @@ const InputData = () => {
       potassium: formData.potassium ? parseFloat(formData.potassium) : null,
       sodium: formData.sodium ? parseFloat(formData.sodium) : null,
       bun: formData.bun ? parseFloat(formData.bun) : null,
-      patientUsername: localStorage.getItem("username") ?? "Generic_Patient_User",
+      patientUsername:
+        localStorage.getItem("username") ?? "Generic_Patient_User",
     };
 
     setLoading(true);
     try {
-      // POSTing to the Java proxy which then calls the Python inference service.
-      const response = await axios.post(`${API_BASE_URL}/api/ai/predict`, payload);
+      const response = await axios.post(
+        `${API_BASE_URL}/api/ai/predict`,
+        payload,
+      );
 
       if (response.data.report) {
-        // Passing result state directly to the visualizations route to avoid redundant API calls.
         navigate("/patient-visualizations", {
           state: {
             report: response.data.report,
@@ -224,11 +230,19 @@ const InputData = () => {
           },
         });
       } else {
-        showToast("AI engine returned success but no report was found.", "error", "Inference Failure");
+        showToast(
+          "AI engine returned success but no report was found.",
+          "error",
+          "Inference Failure",
+        );
       }
     } catch (err) {
       console.error("Critical connection failure to AI Gateway:", err);
-      showToast("Unable to reach the analysis server. Please check your network.", "error", "Gateway Busy");
+      showToast(
+        "Unable to reach the analysis server. Please check your network.",
+        "error",
+        "Gateway Busy",
+      );
     } finally {
       setLoading(false);
     }
@@ -239,22 +253,28 @@ const InputData = () => {
       <PatientSidebar />
 
       <main className="flex-1 lg:ml-64 p-8 md:p-12 pt-20 lg:pt-12">
-        {/* Registration Header */}
         <div className="mb-10 text-center lg:text-left">
           <div className="flex flex-col lg:flex-row items-center gap-3 mb-2">
             <div className="bg-[#00cba9] p-3 rounded-xl shadow-lg">
               <Heart size={24} className="text-[#005f87]" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-[#FFFDD0]">Input Health Vitals</h1>
+              <h1 className="text-2xl md:text-3xl font-bold text-[#FFFDD0]">
+                Input Health Vitals
+              </h1>
               <p className="text-blue-100 opacity-90 text-sm mt-0.5">
-                Enter your clinical data below. Fields marked with <span className="text-white font-bold">*</span> are required.
+                Enter your clinical data below. Fields marked with{" "}
+                <span className="text-white font-bold">*</span> are required.
               </p>
             </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} role="form" aria-label="Patient Health Data Form">
+        <form
+          onSubmit={handleSubmit}
+          role="form"
+          aria-label="Patient Health Data Form"
+        >
           {/* Dynamic grid mapping of vitals for responsive lab entry */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {VITAL_FIELDS.map((field) => (
@@ -264,7 +284,9 @@ const InputData = () => {
               >
                 {/* Meta-information layout */}
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`${field.iconBg} p-2.5 rounded-xl text-white group-hover:scale-110 transition-transform shrink-0`}>
+                  <div
+                    className={`${field.iconBg} p-2.5 rounded-xl text-white group-hover:scale-110 transition-transform shrink-0`}
+                  >
                     {field.icon}
                   </div>
                   <div className="min-w-0">
@@ -275,7 +297,9 @@ const InputData = () => {
                       )}
                     </p>
                     {field.unit && (
-                      <p className="text-[#00cba9] text-xs font-medium">{field.unit}</p>
+                      <p className="text-[#00cba9] text-xs font-medium">
+                        {field.unit}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -308,21 +332,25 @@ const InputData = () => {
                 )}
 
                 {/* Sub-label showing recommended clinical ranges for context */}
-                <p className="text-blue-200/60 text-[10px] md:text-sm mt-2 italic">{field.normalRange}</p>
+                <p className="text-blue-200/60 text-[10px] md:text-sm mt-2 italic">
+                  {field.normalRange}
+                </p>
               </div>
             ))}
           </div>
 
-
           {/* Submission and Security Disclaimer */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 flex flex-col xl:flex-row items-center gap-6 shadow-lg">
             <div className="flex items-start gap-3 flex-1">
-              <CheckCircle2 size={20} className="text-[#00cba9] flex-shrink-0 mt-0.5" />
+              <CheckCircle2
+                size={20}
+                className="text-[#00cba9] flex-shrink-0 mt-0.5"
+              />
               <p className="text-blue-100 text-xs md:text-sm leading-relaxed text-center lg:text-left">
-                Your data is processed securely by our AI model. Results are saved
-                privately to your account and never shared without your consent.
-                Normal ranges are shown as a guide only — consult your doctor for
-                clinical interpretation.
+                Your data is processed securely by our AI model. Results are
+                saved privately to your account and never shared without your
+                consent. Normal ranges are shown as a guide only — consult your
+                doctor for clinical interpretation.
               </p>
             </div>
             <button
@@ -332,9 +360,24 @@ const InputData = () => {
             >
               {loading ? (
                 <>
-                  <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  <svg
+                    className="animate-spin h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v8H4z"
+                    />
                   </svg>
                   Analysing…
                 </>

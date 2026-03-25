@@ -26,12 +26,11 @@ const renderLogin = () =>
         <Login />
         <ToastContainer />
       </ToastProvider>
-    </BrowserRouter>
+    </BrowserRouter>,
   );
 
 // Helper: switch to Sign Up tab
-const switchToSignUp = () =>
-  fireEvent.click(screen.getByText("Sign Up"));
+const switchToSignUp = () => fireEvent.click(screen.getByText("Sign Up"));
 
 describe("Login — Tab Switching", () => {
   it("shows Login form by default with username/password placeholders", () => {
@@ -39,7 +38,9 @@ describe("Login — Tab Switching", () => {
     expect(screen.getByPlaceholderText("Your username")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Your password")).toBeInTheDocument();
     // Use getAllByRole as there's a tab and a submit button both named "Log In"
-    expect(screen.getAllByRole("button", { name: "Log In" }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: "Log In" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("switches to Sign Up tab and shows signup fields", () => {
@@ -48,8 +49,12 @@ describe("Login — Tab Switching", () => {
     // Signup-specific fields appear
     expect(screen.getByPlaceholderText("e.g. john_doe")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("you@example.com")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Min. 6 characters")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Re-enter password")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Min. 6 characters"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Re-enter password"),
+    ).toBeInTheDocument();
   });
 
   it("shows patient-only notice on Sign Up tab", () => {
@@ -64,8 +69,12 @@ describe("Login — Login Form", () => {
 
   it("updates username and password inputs", () => {
     renderLogin();
-    const usernameInput = screen.getByPlaceholderText("Your username") as HTMLInputElement;
-    const passwordInput = screen.getByPlaceholderText("Your password") as HTMLInputElement;
+    const usernameInput = screen.getByPlaceholderText(
+      "Your username",
+    ) as HTMLInputElement;
+    const passwordInput = screen.getByPlaceholderText(
+      "Your password",
+    ) as HTMLInputElement;
     fireEvent.change(usernameInput, { target: { value: "doctor01" } });
     fireEvent.change(passwordInput, { target: { value: "securePass" } });
     expect(usernameInput.value).toBe("doctor01");
@@ -84,12 +93,14 @@ describe("Login — Login Form", () => {
       target: { value: "pass123" },
     });
     // Use getAllByRole as there is a tab and a submit button with the same label
-    const submitBtn = screen.getAllByRole("button", { name: "Log In" }).find(b => b.getAttribute("type") === "submit");
+    const submitBtn = screen
+      .getAllByRole("button", { name: "Log In" })
+      .find((b) => b.getAttribute("type") === "submit");
     fireEvent.click(submitBtn!);
     await waitFor(() => {
       expect(axios.post).toHaveBeenCalledWith(
         expect.stringContaining("/api/auth/login"),
-        { username: "doctor01", password: "pass123" }
+        { username: "doctor01", password: "pass123" },
       );
     });
   });
@@ -105,7 +116,9 @@ describe("Login — Login Form", () => {
     fireEvent.change(screen.getByPlaceholderText("Your password"), {
       target: { value: "pass123" },
     });
-    const submitBtn = screen.getAllByRole("button", { name: "Log In" }).find(b => b.getAttribute("type") === "submit");
+    const submitBtn = screen
+      .getAllByRole("button", { name: "Log In" })
+      .find((b) => b.getAttribute("type") === "submit");
     fireEvent.click(submitBtn!);
     await waitFor(() => {
       expect(mockedNavigate).toHaveBeenCalledWith("/doctor-dashboard");
@@ -123,7 +136,9 @@ describe("Login — Login Form", () => {
     fireEvent.change(screen.getByPlaceholderText("Your password"), {
       target: { value: "pass" },
     });
-    const submitBtn = screen.getAllByRole("button", { name: "Log In" }).find(b => b.getAttribute("type") === "submit");
+    const submitBtn = screen
+      .getAllByRole("button", { name: "Log In" })
+      .find((b) => b.getAttribute("type") === "submit");
     fireEvent.click(submitBtn!);
     await waitFor(() => {
       expect(mockedNavigate).toHaveBeenCalledWith("/patient-dashboard");
@@ -142,11 +157,13 @@ describe("Login — Login Form", () => {
     fireEvent.change(screen.getByPlaceholderText("Your password"), {
       target: { value: "wrong" },
     });
-    const submitBtn = screen.getAllByRole("button", { name: "Log In" }).find(b => b.getAttribute("type") === "submit");
+    const submitBtn = screen
+      .getAllByRole("button", { name: "Log In" })
+      .find((b) => b.getAttribute("type") === "submit");
     fireEvent.click(submitBtn!);
     await waitFor(() => {
       expect(
-        screen.getByText(/invalid username or password/i)
+        screen.getByText(/invalid username or password/i),
       ).toBeInTheDocument();
     });
   });
@@ -157,13 +174,25 @@ describe("Login — Sign Up Form", () => {
     vi.clearAllMocks();
   });
 
-  const fillSignup = (username = "newpatient", email = "np@test.com", pass = "Secret123!") => {
+  const fillSignup = (
+    username = "newpatient",
+    email = "np@test.com",
+    pass = "Secret123!",
+  ) => {
     renderLogin();
     switchToSignUp();
-    fireEvent.change(screen.getByPlaceholderText("e.g. john_doe"), { target: { value: username } });
-    fireEvent.change(screen.getByPlaceholderText("you@example.com"), { target: { value: email } });
-    fireEvent.change(screen.getByPlaceholderText("Min. 6 characters"), { target: { value: pass } });
-    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), { target: { value: pass } });
+    fireEvent.change(screen.getByPlaceholderText("e.g. john_doe"), {
+      target: { value: username },
+    });
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: email },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Min. 6 characters"), {
+      target: { value: pass },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), {
+      target: { value: pass },
+    });
   };
 
   it("calls /api/auth/register with correct payload", async () => {
@@ -175,7 +204,10 @@ describe("Login — Sign Up Form", () => {
     await waitFor(() => {
       expect(axios.post).toHaveBeenCalledWith(
         expect.stringContaining("/api/auth/register"),
-        expect.objectContaining({ username: "newpatient", email: "np@test.com" })
+        expect.objectContaining({
+          username: "newpatient",
+          email: "np@test.com",
+        }),
       );
     });
   });
@@ -198,15 +230,23 @@ describe("Login — Sign Up Form", () => {
   it("shows client-side error when passwords don't match", async () => {
     renderLogin();
     switchToSignUp();
-    fireEvent.change(screen.getByPlaceholderText("e.g. john_doe"), { target: { value: "user1" } });
-    fireEvent.change(screen.getByPlaceholderText("you@example.com"), { target: { value: "u@test.com" } });
-    fireEvent.change(screen.getByPlaceholderText("Min. 6 characters"), { target: { value: "Pass123!" } });
-    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), { target: { value: "Different!" } });
+    fireEvent.change(screen.getByPlaceholderText("e.g. john_doe"), {
+      target: { value: "user1" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "u@test.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Min. 6 characters"), {
+      target: { value: "Pass123!" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), {
+      target: { value: "Different!" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create My Account" }));
     await waitFor(() => {
       expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
     });
-    // API should NOT have been called
+
     expect(axios.post).not.toHaveBeenCalled();
   });
 });

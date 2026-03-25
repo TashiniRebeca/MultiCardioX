@@ -18,6 +18,9 @@ type StatsData = {
   topComorbidities: Record<string, number>;
 };
 
+/**
+ * Functional component for the Doctor Dashboard page with patient statistics, search input, and quick action buttons.
+ */
 const DoctorDashboard = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState<StatsData | null>(null);
@@ -47,7 +50,6 @@ const DoctorDashboard = () => {
     <div className="flex min-h-screen bg-[#005f87] font-sans">
       <Sidebar />
       <main className="flex-1 lg:ml-64 p-6 md:p-12 pt-20 lg:pt-12">
-        {/* Header Section */}
         <header className="flex flex-col lg:flex-row justify-between items-center gap-6 mb-10 text-center lg:text-left">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">
@@ -74,7 +76,7 @@ const DoctorDashboard = () => {
           </div>
         </header>
 
-        {/* --- STATS CARDS ROW --- */}
+        {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
           {/* Card 1: Total Patients */}
           <div className="bg-white/10 backdrop-blur-md border border-white/10 p-6 rounded-2xl text-white hover:bg-white/15 transition-all">
@@ -138,7 +140,7 @@ const DoctorDashboard = () => {
           </div>
         </div>
 
-        {/* --- RECENT PATIENTS / QUICK ACTIONS --- */}
+        {/* Quick Actions */}
         <div className="bg-[#FFFDD0] rounded-2xl p-6 shadow-xl">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-bold text-[#005f87]">Quick Actions</h3>

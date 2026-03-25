@@ -20,6 +20,9 @@ const COMORBIDITY_COLORS = [
   "bg-indigo-400",
 ];
 
+/**
+ * Functional component that displays health analytics data fetched from the server.
+ */
 const Analytics = () => {
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -67,10 +70,10 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
       <Sidebar />
       <main className="flex-1 lg:ml-64 p-6 md:p-12 pt-20 lg:pt-12 text-white">
         <div className="text-center lg:text-left mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">Health Analytics</h1>
-          <p className="text-blue-200">
-            AI-Powered Insights &amp; Predictions
-          </p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">
+            Health Analytics
+          </h1>
+          <p className="text-blue-200">AI-Powered Insights &amp; Predictions</p>
         </div>
 
         {loading ? (
@@ -115,7 +118,9 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
                   className={`${pill.color} border backdrop-blur-md p-4 md:p-5 rounded-2xl text-center`}
                 >
                   <p className="text-2xl md:text-4xl font-bold">{pill.value}</p>
-                  <p className="text-xs md:text-sm text-blue-200 mt-1">{pill.label}</p>
+                  <p className="text-xs md:text-sm text-blue-200 mt-1">
+                    {pill.label}
+                  </p>
                 </div>
               ))}
             </div>
@@ -231,7 +236,9 @@ Recommended Action: Prioritise follow-up screenings for high-risk patients.`;
                 <TrendingUp size={24} />
               </div>
               <div className="text-center md:text-left">
-                <h3 className="text-lg md:text-xl font-bold mb-1">AI System Insight</h3>
+                <h3 className="text-lg md:text-xl font-bold mb-1">
+                  AI System Insight
+                </h3>
                 <p className="text-sm md:text-base opacity-90 leading-relaxed whitespace-pre-line">
                   {buildInsight()}
                 </p>

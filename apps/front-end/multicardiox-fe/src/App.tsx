@@ -1,5 +1,3 @@
-// import { useState } from "react";
-// import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -34,7 +32,10 @@ function App() {
         {/* Doctor pages */}
         <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
         <Route path="/patients" element={<PatientList />} />
-        <Route path="/doctor/patient-analysis" element={<DoctorPatientAnalysis />} />
+        <Route
+          path="/doctor/patient-analysis"
+          element={<DoctorPatientAnalysis />}
+        />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/reports" element={<Reports />} />
 
@@ -51,4 +52,3 @@ function App() {
 }
 
 export default App;
-

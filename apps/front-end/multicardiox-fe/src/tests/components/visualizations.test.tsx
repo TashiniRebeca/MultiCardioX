@@ -15,10 +15,13 @@ vi.mock("react-router-dom", async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.setItem("username", "testpatient");
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
-    ok: true,
-    json: async () => [],
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    }),
+  );
 });
 
 // Sample SHAP data for tests
@@ -38,20 +41,22 @@ const renderWithResults = () =>
   render(
     <ToastProvider>
       <MemoryRouter
-        initialEntries={[{
-          pathname: "/patient-visualizations",
-          state: {
-            report: mockReport,
-            xaiData: mockShapData,
-            advice: ["Monitor your blood pressure daily."],
-            inputs: { age: 50, gender: "Male" },
+        initialEntries={[
+          {
+            pathname: "/patient-visualizations",
+            state: {
+              report: mockReport,
+              xaiData: mockShapData,
+              advice: ["Monitor your blood pressure daily."],
+              inputs: { age: 50, gender: "Male" },
+            },
           },
-        }]}
+        ]}
       >
         <PatientVisualizations />
         <ToastContainer />
       </MemoryRouter>
-    </ToastProvider>
+    </ToastProvider>,
   );
 
 describe("PatientVisualizations — Risk Cards", () => {
@@ -78,20 +83,19 @@ describe("PatientVisualizations — SHAP Section", () => {
   it("shows the SHAP analysis heading", async () => {
     renderWithResults();
     expect(
-      await screen.findByText(/risk factor analysis/i)
+      await screen.findByText(/risk factor analysis/i),
     ).toBeInTheDocument();
   });
 
   it("shows Feature Impact Analysis subheading", async () => {
     renderWithResults();
     expect(
-      await screen.findByText(/key predictors performance/i)
+      await screen.findByText(/key predictors performance/i),
     ).toBeInTheDocument();
   });
 
   it("renders feature names from shapData (underscores replaced with spaces)", async () => {
     renderWithResults();
-    // "Systolic_BP" → "Systolic BP"
     expect(await screen.findByText(/systolic bp/i)).toBeInTheDocument();
   });
 
@@ -106,7 +110,7 @@ describe("PatientVisualizations — Print Button", () => {
   it("shows Print / Save as PDF button", async () => {
     renderWithResults();
     expect(
-      await screen.findByText(/print \/ save as pdf/i)
+      await screen.findByText(/print \/ save as pdf/i),
     ).toBeInTheDocument();
   });
 });

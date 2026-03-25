@@ -46,8 +46,12 @@ const getPrimaryCondition = (reportJson: string): string => {
   try {
     const items: ParsedReport[] = JSON.parse(reportJson);
     // ML service returns "High Risk", "Medium Risk", etc. — use includes()
-    const high = items.find((i) => i.risk_level?.toLowerCase().includes("high"));
-    const medium = items.find((i) => i.risk_level?.toLowerCase().includes("medium"));
+    const high = items.find((i) =>
+      i.risk_level?.toLowerCase().includes("high"),
+    );
+    const medium = items.find((i) =>
+      i.risk_level?.toLowerCase().includes("medium"),
+    );
     return high?.disease ?? medium?.disease ?? items[0]?.disease ?? "—";
   } catch {
     return "—";
@@ -56,14 +60,16 @@ const getPrimaryCondition = (reportJson: string): string => {
 
 /**
  * Derive the ACTUAL overall risk from the report JSON items.
- * This overrides the stored riskLevel column which may be wrong for old records
- * (the column was saved with an equalsIgnoreCase bug before the fix).
  */
 const getOverallRiskFromReport = (reportJson: string): string => {
   try {
     const items: ParsedReport[] = JSON.parse(reportJson);
-    const hasHigh = items.some((i) => i.risk_level?.toLowerCase().includes("high"));
-    const hasMedium = items.some((i) => i.risk_level?.toLowerCase().includes("medium"));
+    const hasHigh = items.some((i) =>
+      i.risk_level?.toLowerCase().includes("high"),
+    );
+    const hasMedium = items.some((i) =>
+      i.risk_level?.toLowerCase().includes("medium"),
+    );
     if (hasHigh) return "High";
     if (hasMedium) return "Medium";
     return "Low";
@@ -72,7 +78,9 @@ const getOverallRiskFromReport = (reportJson: string): string => {
   }
 };
 
-
+/**
+ * Functional component that displays a list of patients with search and filter functionality.
+ */
 const PatientList = () => {
   const navigate = useNavigate();
   const [patients, setPatients] = useState<PatientRecord[]>([]);
@@ -91,14 +99,12 @@ const PatientList = () => {
       if (!res.ok) throw new Error("Failed to fetch patient list");
       const data: PatientRecord[] = await res.json();
 
-      // ── Deduplicate: keep only the LATEST record per patient ──
       // Records come sorted newest-first (highest id first) from the backend.
-      // We reduce to a map keyed by patientName, taking the first occurrence.
       const seen = new Map<string, PatientRecord>();
       data.forEach((record) => {
         const key = record.patientName ?? record.patientId;
         if (!seen.has(key)) {
-          seen.set(key, record); // First occurrence = latest (newest first)
+          seen.set(key, record);
         }
       });
       setPatients(Array.from(seen.values()));
@@ -123,17 +129,21 @@ const PatientList = () => {
     <div className="flex min-h-screen bg-[#005f87] font-sans">
       <Sidebar />
       <main className="flex-1 lg:ml-64 p-6 md:p-12 pt-20 lg:pt-12">
-        {/* Header */}
         <div className="flex justify-between items-center mb-8 text-center lg:text-left">
-          <h1 className="text-2xl md:text-3xl font-bold text-white w-full">Patient Registry</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-white w-full">
+            Patient Registry
+          </h1>
         </div>
 
-        {/* Quick Access Banner */}
+        {/* Quick Access */}
         <div className="bg-[#00cba9]/20 border border-[#00cba9] p-4 rounded-xl mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-center md:text-left">
-            <h3 className="font-bold text-white text-lg">Detailed Analysis Available</h3>
+            <h3 className="font-bold text-white text-lg">
+              Detailed Analysis Available
+            </h3>
             <p className="text-blue-100 text-sm">
-              View SHAP explanations and risk assessment for the most recently processed patient.
+              View SHAP explanations and risk assessment for the most recently
+              processed patient.
             </p>
           </div>
           <button
@@ -147,7 +157,10 @@ const PatientList = () => {
         {/* Search & Filter Bar */}
         <div className="bg-[#FFFDD0] p-4 rounded-xl shadow-md mb-6 flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              size={18}
+            />
             <input
               type="text"
               placeholder="Search by username, ID, or risk level..."
@@ -167,7 +180,9 @@ const PatientList = () => {
             {loading ? (
               <div className="flex items-center justify-center py-20 gap-3 text-[#005f87]">
                 <Loader2 className="animate-spin h-8 w-8 text-[#00cba9]" />
-                <span className="font-semibold text-lg">Loading patients...</span>
+                <span className="font-semibold text-lg">
+                  Loading patients...
+                </span>
               </div>
             ) : error ? (
               <div className="flex flex-col items-center justify-center py-20 text-gray-500 gap-3">
@@ -190,21 +205,32 @@ const PatientList = () => {
                     <th className="p-4 font-bold border-b">#</th>
                     <th className="p-4 font-bold border-b">Username</th>
                     <th className="p-4 font-bold border-b">Patient ID</th>
-                    <th className="p-4 font-bold border-b">Primary Condition</th>
+                    <th className="p-4 font-bold border-b">
+                      Primary Condition
+                    </th>
                     <th className="p-4 font-bold border-b">Risk Level</th>
                     <th className="p-4 font-bold border-b">Date</th>
-                    <th className="p-4 font-bold border-b text-center">Action</th>
+                    <th className="p-4 font-bold border-b text-center">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((p, idx) => (
-                    <tr key={p.id} className="border-b hover:bg-gray-50 transition">
+                    <tr
+                      key={p.id}
+                      className="border-b hover:bg-gray-50 transition"
+                    >
                       <td className="p-4 text-gray-400 text-sm">{idx + 1}</td>
                       <td className="p-4 font-bold text-gray-800 whitespace-nowrap">
                         {p.patientName || "Unknown"}
                       </td>
-                      <td className="p-4 font-mono text-gray-500 text-sm whitespace-nowrap">{p.patientId}</td>
-                      <td className="p-4 text-gray-700 whitespace-nowrap">{getPrimaryCondition(p.report)}</td>
+                      <td className="p-4 font-mono text-gray-500 text-sm whitespace-nowrap">
+                        {p.patientId}
+                      </td>
+                      <td className="p-4 text-gray-700 whitespace-nowrap">
+                        {getPrimaryCondition(p.report)}
+                      </td>
                       <td className="p-4">
                         {(() => {
                           const risk = getOverallRiskFromReport(p.report);
@@ -217,7 +243,9 @@ const PatientList = () => {
                           );
                         })()}
                       </td>
-                      <td className="p-4 text-gray-500 text-sm whitespace-nowrap">{formatDate(p.timestamp)}</td>
+                      <td className="p-4 text-gray-500 text-sm whitespace-nowrap">
+                        {formatDate(p.timestamp)}
+                      </td>
                       <td className="p-4 text-center">
                         <button
                           onClick={() =>

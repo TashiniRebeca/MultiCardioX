@@ -22,10 +22,15 @@ import {
 const STATS = [
   { value: "17.9M", label: "Deaths per year globally", icon: "🌍" },
   { value: "6", label: "Comorbidities detected simultaneously", icon: "🔍" },
-  { value: "XAI", label: "Explainable AI — you see why, not just what", icon: "🧠" },
+  {
+    value: "XAI",
+    label: "Explainable AI — you see why, not just what",
+    icon: "🧠",
+  },
   { value: "98%", label: "Model accuracy on test data", icon: "🎯" },
 ];
 
+// Data for the 6 cardiovascular comorbidities that MultiCardioX detects.
 const COMORBIDITIES = [
   {
     icon: Heart,
@@ -35,8 +40,7 @@ const COMORBIDITIES = [
     border: "border-red-200 hover:border-red-400",
     bg: "bg-red-50",
     text: "text-red-600",
-    desc:
-      "High blood pressure silently damages arteries over years, increasing the risk of stroke and heart attack. It affects 1 in 3 adults worldwide.",
+    desc: "High blood pressure silently damages arteries over years, increasing the risk of stroke and heart attack. It affects 1 in 3 adults worldwide.",
   },
   {
     icon: Activity,
@@ -46,8 +50,7 @@ const COMORBIDITIES = [
     border: "border-orange-200 hover:border-orange-400",
     bg: "bg-orange-50",
     text: "text-orange-600",
-    desc:
-      "Plaque buildup in the coronary arteries restricts blood flow to the heart, causing chest pain and potentially fatal heart attacks.",
+    desc: "Plaque buildup in the coronary arteries restricts blood flow to the heart, causing chest pain and potentially fatal heart attacks.",
   },
   {
     icon: Droplets,
@@ -57,8 +60,7 @@ const COMORBIDITIES = [
     border: "border-purple-200 hover:border-purple-400",
     bg: "bg-purple-50",
     text: "text-purple-600",
-    desc:
-      "Chronic high blood glucose damages blood vessels and nerves throughout the body. Diabetics face 2–4× higher cardiovascular risk.",
+    desc: "Chronic high blood glucose damages blood vessels and nerves throughout the body. Diabetics face 2–4× higher cardiovascular risk.",
   },
   {
     icon: Zap,
@@ -68,8 +70,7 @@ const COMORBIDITIES = [
     border: "border-blue-200 hover:border-blue-400",
     bg: "bg-blue-50",
     text: "text-blue-600",
-    desc:
-      "The heart cannot pump enough blood to meet the body's demands. Over 64 million people globally live with heart failure.",
+    desc: "The heart cannot pump enough blood to meet the body's demands. Over 64 million people globally live with heart failure.",
   },
   {
     icon: Brain,
@@ -79,8 +80,7 @@ const COMORBIDITIES = [
     border: "border-teal-200 hover:border-teal-400",
     bg: "bg-teal-50",
     text: "text-teal-600",
-    desc:
-      "The kidneys and heart are deeply linked. CKD accelerates cardiovascular progression and is present in up to 50% of heart failure patients.",
+    desc: "The kidneys and heart are deeply linked. CKD accelerates cardiovascular progression and is present in up to 50% of heart failure patients.",
   },
   {
     icon: TrendingUp,
@@ -90,8 +90,7 @@ const COMORBIDITIES = [
     border: "border-yellow-200 hover:border-yellow-500",
     bg: "bg-yellow-50",
     text: "text-yellow-600",
-    desc:
-      "Elevated cholesterol and triglycerides drive atherosclerosis — the buildup of plaques that block arteries and trigger cardiac events.",
+    desc: "Elevated cholesterol and triglycerides drive atherosclerosis — the buildup of plaques that block arteries and trigger cardiac events.",
   },
 ];
 
@@ -130,7 +129,7 @@ const Home = () => {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     const revealedElements = document.querySelectorAll(".reveal");
@@ -143,7 +142,7 @@ const Home = () => {
     <div className="min-h-screen flex flex-col font-sans">
       <Navbar />
 
-      {/* Hero Section: Immediate impact message and primary Call-to-Action */}
+      {/* Hero Section */}
       <section className="bg-[#005f87] relative flex flex-col items-center justify-center text-center px-4 overflow-hidden min-h-[88vh] pt-20">
         <div className="absolute inset-0 pointer-events-none">
           <img
@@ -152,25 +151,23 @@ const Home = () => {
             className="w-full object-cover h-full opacity-20"
           />
         </div>
-        {/* Gradient overlay for smooth bottom fade into the next section */}
         <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#005f87] to-transparent" />
 
         <div className="z-10 max-w-4xl relative flex flex-col items-center gap-8">
-          {/* Awareness badge for SEO and user context */}
           <span className="bg-[#00cba9]/20 border border-[#00cba9]/40 text-[#00cba9] text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest animate-in fade-in zoom-in duration-1000">
             AI-Powered Cardiovascular Risk Detection
           </span>
 
           <h1 className="text-white text-3xl md:text-5xl font-bold leading-tight drop-shadow-md animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
             Detect Heart Disease & Its{" "}
-            <span className="text-[#00cba9]">Hidden Comorbidities</span>{" "}
-            Before It's Too Late
+            <span className="text-[#00cba9]">Hidden Comorbidities</span> Before
+            It's Too Late
           </h1>
 
           <p className="text-blue-200 text-lg md:text-xl max-w-2xl leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
             MultiCardioX uses a multi-label AI model to simultaneously screen
-            for 6 cardiovascular conditions from a single set of clinical
-            inputs — powered by Explainable AI so you understand every result.
+            for 6 cardiovascular conditions from a single set of clinical inputs
+            — powered by Explainable AI so you understand every result.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-700">
@@ -190,20 +187,27 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Quick Stats: Validates authority and scope of the model */}
+      {/* Quick Stats */}
       <section className="bg-[#003f5c] text-white py-10 px-6 reveal">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {STATS.map((s, idx) => (
-            <div key={s.label} className={`flex flex-col items-center gap-1 reveal delay-${(idx % 3) + 1}`}>
+            <div
+              key={s.label}
+              className={`flex flex-col items-center gap-1 reveal delay-${(idx % 3) + 1}`}
+            >
               <span className="text-2xl mb-1">{s.icon}</span>
-              <span className="text-3xl font-bold text-[#00cba9]">{s.value}</span>
-              <span className="text-blue-300 text-xs leading-tight">{s.label}</span>
+              <span className="text-3xl font-bold text-[#00cba9]">
+                {s.value}
+              </span>
+              <span className="text-blue-300 text-xs leading-tight">
+                {s.label}
+              </span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Main Pitch: Explaining 'Why' this platform exists (The Comorbidity Gap) */}
+      {/* Main Pitch */}
       <section className="py-20 px-6 bg-[#FFFDD0] reveal">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="reveal delay-1">
@@ -216,16 +220,16 @@ const Home = () => {
             <p className="text-gray-600 leading-relaxed mb-4">
               Cardiovascular Disease (CVD) is the world's #1 killer — and it
               rarely arrives alone. Patients almost always present with multiple
-              silent conditions at once, known as <strong>comorbidities</strong>.
-              Traditional screening only checks for one condition at a time,
+              silent conditions at once, known as <strong>comorbidities</strong>
+              . Traditional screening only checks for one condition at a time,
               leaving critical risks undetected.
             </p>
             <p className="text-gray-600 leading-relaxed mb-4">
               <strong>MultiCardioX</strong> solves this with a stacked ensemble
-              machine learning model that simultaneously detects 6 cardiovascular
-              comorbidities from a single clinical assessment. Every prediction
-              is backed by <strong>SHAP Explainability</strong> — showing
-              exactly which of your vitals drove each risk score.
+              machine learning model that simultaneously detects 6
+              cardiovascular comorbidities from a single clinical assessment.
+              Every prediction is backed by <strong>SHAP Explainability</strong>{" "}
+              — showing exactly which of your vitals drove each risk score.
             </p>
             <p className="text-gray-600 leading-relaxed">
               Whether you're a <strong>patient</strong> wanting to understand
@@ -285,7 +289,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Educational Section: The 3-step workflow explained */}
+      {/* Educational Section */}
       <section className="py-20 px-6 bg-white reveal">
         <div className="max-w-5xl mx-auto text-center mb-12 reveal delay-1">
           <span className="text-[#00cba9] font-bold text-xs uppercase tracking-widest">
@@ -310,8 +314,12 @@ const Home = () => {
                 <div className="bg-[#005f87] p-4 rounded-2xl text-white mb-5 z-10">
                   <Icon size={28} />
                 </div>
-                <h3 className="font-bold text-[#005f87] text-xl mb-3 z-10">{item.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed z-10">{item.desc}</p>
+                <h3 className="font-bold text-[#005f87] text-xl mb-3 z-10">
+                  {item.title}
+                </h3>
+                <p className="text-gray-500 text-sm leading-relaxed z-10">
+                  {item.desc}
+                </p>
 
                 {i < HOW_IT_WORKS.length - 1 && (
                   <div className="hidden md:block absolute -right-5 top-1/2 -translate-y-1/2 text-[#00cba9] z-20">
@@ -333,7 +341,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Definitions: Brief overview of the 6 target comorbidities */}
+      {/* Definitions */}
       <section className="py-20 px-6 bg-gray-50 reveal">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12 reveal delay-1">
@@ -359,11 +367,15 @@ const Home = () => {
                   className={`${c.bg} border-2 ${c.border} rounded-2xl p-7 hover:shadow-lg transition-all group reveal delay-${(i % 3) + 1}`}
                 >
                   <div className="flex items-center gap-3 mb-4">
-                    <div className={`${c.color} p-3 rounded-xl text-white group-hover:scale-110 transition-transform`}>
+                    <div
+                      className={`${c.color} p-3 rounded-xl text-white group-hover:scale-110 transition-transform`}
+                    >
                       <Icon size={22} />
                     </div>
                     <div>
-                      <p className={`text-xs font-bold uppercase tracking-wider ${c.text}`}>
+                      <p
+                        className={`text-xs font-bold uppercase tracking-wider ${c.text}`}
+                      >
                         #{i + 1} · {c.short}
                       </p>
                       <h3 className="font-bold text-gray-800 text-base leading-tight">
@@ -371,7 +383,9 @@ const Home = () => {
                       </h3>
                     </div>
                   </div>
-                  <p className="text-gray-600 text-sm leading-relaxed">{c.desc}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    {c.desc}
+                  </p>
                 </div>
               );
             })}
@@ -388,7 +402,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Path Choice: Final onboarding redirection */}
+      {/* Path Choice */}
       <section className="py-20 px-6 bg-[#005f87] text-white text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_50%,#00cba9,transparent_50%),radial-gradient(circle_at_70%_50%,#1a6fa0,transparent_50%)]" />
         <div className="relative z-10 max-w-2xl mx-auto">

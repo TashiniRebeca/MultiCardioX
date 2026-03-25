@@ -33,21 +33,20 @@ const renderInputData = () => {
         <InputData />
         <ToastContainer />
       </ToastProvider>
-    </BrowserRouter>
+    </BrowserRouter>,
   );
 };
 
 describe("InputData — Field Rendering", () => {
   it("renders all 7 clinical input fields", () => {
     renderInputData();
-    // Numeric fields via placeholder text
+
     expect(screen.getByPlaceholderText(/e\.g\. 45/i)).toBeInTheDocument(); // Age
     expect(screen.getByPlaceholderText(/e\.g\. 120/i)).toBeInTheDocument(); // Systolic BP
-    expect(screen.getByPlaceholderText(/e\.g\. 80/i)).toBeInTheDocument();  // Diastolic BP
+    expect(screen.getByPlaceholderText(/e\.g\. 80/i)).toBeInTheDocument(); // Diastolic BP
     expect(screen.getByPlaceholderText(/e\.g\. 190/i)).toBeInTheDocument(); // Cholesterol
-    expect(screen.getByPlaceholderText(/e\.g\. 95/i)).toBeInTheDocument();  // Glucose
-    expect(screen.getByPlaceholderText(/e\.g\. 72/i)).toBeInTheDocument();  // Heart Rate
-    // Gender dropdown
+    expect(screen.getByPlaceholderText(/e\.g\. 95/i)).toBeInTheDocument(); // Glucose
+    expect(screen.getByPlaceholderText(/e\.g\. 72/i)).toBeInTheDocument(); // Heart Rate
     expect(screen.getByDisplayValue("Male")).toBeInTheDocument();
   });
 
@@ -79,7 +78,9 @@ describe("InputData — Field Rendering", () => {
 describe("InputData — Form Interaction", () => {
   it("updates age input value", () => {
     renderInputData();
-    const ageInput = screen.getByPlaceholderText(/e\.g\. 45/i) as HTMLInputElement;
+    const ageInput = screen.getByPlaceholderText(
+      /e\.g\. 45/i,
+    ) as HTMLInputElement;
     fireEvent.change(ageInput, { target: { value: "52" } });
     expect(ageInput.value).toBe("52");
   });
@@ -95,9 +96,14 @@ describe("InputData — Form Interaction", () => {
     renderInputData();
     const form = screen.getByLabelText(/patient health data form/i);
     fireEvent.submit(form);
-    await waitFor(() => {
-      expect(screen.getByText(/missing required metrics/i)).toBeInTheDocument();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByText(/missing required metrics/i),
+        ).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
   });
 });
 
@@ -105,7 +111,13 @@ describe("InputData — Payload & API", () => {
   it("sends correct payload structure with systolicBp, diastolicBp, glucose", async () => {
     vi.mocked(axios.post).mockResolvedValueOnce({
       data: {
-        report: [{ disease: "Hypertension", risk_level: "High Risk", probability: 0.8 }],
+        report: [
+          {
+            disease: "Hypertension",
+            risk_level: "High Risk",
+            probability: 0.8,
+          },
+        ],
         xaiData: [],
         advice: ["Monitor BP"],
       },
@@ -114,12 +126,24 @@ describe("InputData — Payload & API", () => {
     renderInputData();
 
     // Fill all fields
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 45/i), { target: { value: "45" } }); // age
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 120/i), { target: { value: "125" } }); // systolic
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 80/i), { target: { value: "82" } });  // diastolic
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 190/i), { target: { value: "200" } }); // chol
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 95/i), { target: { value: "105" } }); // glucose
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 72/i), { target: { value: "75" } });  // thalach
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 45/i), {
+      target: { value: "45" },
+    }); // age
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 120/i), {
+      target: { value: "125" },
+    }); // systolic
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 80/i), {
+      target: { value: "82" },
+    }); // diastolic
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 190/i), {
+      target: { value: "200" },
+    }); // chol
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 95/i), {
+      target: { value: "105" },
+    }); // glucose
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 72/i), {
+      target: { value: "75" },
+    }); // thalach
 
     fireEvent.click(screen.getByRole("button", { name: /run ai analysis/i }));
 
@@ -135,7 +159,7 @@ describe("InputData — Payload & API", () => {
           glucose: 105,
           thalach: 75,
           patientUsername: "testpatient",
-        })
+        }),
       );
     });
   });
@@ -143,26 +167,46 @@ describe("InputData — Payload & API", () => {
   it("navigates to /patient-visualizations on successful analysis", async () => {
     vi.mocked(axios.post).mockResolvedValueOnce({
       data: {
-        report: [{ disease: "Hypertension", risk_level: "High Risk", probability: 0.8 }],
+        report: [
+          {
+            disease: "Hypertension",
+            risk_level: "High Risk",
+            probability: 0.8,
+          },
+        ],
         xaiData: [{ feature: "Systolic_BP", impact: 0.25 }],
         advice: ["Monitor BP"],
       },
     });
 
     renderInputData();
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 45/i), { target: { value: "45" } });
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 120/i), { target: { value: "120" } });
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 80/i), { target: { value: "80" } });
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 190/i), { target: { value: "190" } });
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 95/i), { target: { value: "95" } });
-    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 72/i), { target: { value: "72" } });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 45/i), {
+      target: { value: "45" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 120/i), {
+      target: { value: "120" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 80/i), {
+      target: { value: "80" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 190/i), {
+      target: { value: "190" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 95/i), {
+      target: { value: "95" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 72/i), {
+      target: { value: "72" },
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /run ai analysis/i }));
 
     await waitFor(() => {
       expect(mockedNavigate).toHaveBeenCalledWith(
         "/patient-visualizations",
-        expect.objectContaining({ state: expect.objectContaining({ report: expect.any(Array) }) })
+        expect.objectContaining({
+          state: expect.objectContaining({ report: expect.any(Array) }),
+        }),
       );
     });
   });

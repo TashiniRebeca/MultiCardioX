@@ -11,6 +11,9 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 
+/**
+ * Functional component representing a sidebar navigation menu for a doctor dashboard.
+ */
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -36,27 +39,30 @@ const Sidebar = () => {
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 left-4 z-[60] bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
+        className="lg:hidden fixed top-4 left-4 z-60 bg-[#00cba9] text-[#005f87] p-2 rounded-lg shadow-lg"
       >
         {isOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
-      {/* Overlay for mobile */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-[55] lg:hidden"
+          className="fixed inset-0 bg-black/50 z-55 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       {/* Sidebar Container */}
-      <div className={`h-[calc(100vh-2rem)] w-[240px] bg-white/40 backdrop-blur-2xl border border-white/60 fixed left-4 top-4 rounded-[40px] flex flex-col shadow-[0_8px_32px_0_rgba(0,95,135,0.15)] z-[55] transition-transform duration-500 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-[120%]'}`}>
-        {/* --- LOGO AREA --- */}
+      <div
+        className={`h-[calc(100vh-2rem)] w-[240px] bg-white/40 backdrop-blur-2xl border border-white/60 fixed left-4 top-4 rounded-[40px] flex flex-col shadow-[0_8px_32px_0_rgba(0,95,135,0.15)] z-55 transition-transform duration-500 lg:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-[120%]"}`}
+      >
         <div className="p-8 flex items-center justify-center border-b border-white/30 mt-2">
-          <img src={logo} alt="MultiCardioX Logo" className="h-14 lg:h-16 drop-shadow-sm transition-transform hover:scale-105" />
+          <img
+            src={logo}
+            alt="MultiCardioX Logo"
+            className="h-14 lg:h-16 drop-shadow-sm transition-transform hover:scale-105"
+          />
         </div>
 
-        {/* --- MENU ITEMS --- */}
         <nav className="flex-1 px-4 py-8 space-y-3">
           {menuItems.map((item) => {
             const isActive = location.pathname === item.path;
@@ -68,12 +74,15 @@ const Sidebar = () => {
                   setIsOpen(false);
                 }}
                 className={`w-full flex items-center space-x-4 px-5 py-3.5 rounded-2xl transition-all duration-300 font-bold cursor-pointer
-                  ${isActive
-                    ? "bg-white text-[#005f87] shadow-[0_8px_16px_rgba(0,0,0,0.06)] transform scale-105 ring-1 ring-white/50"
-                    : "text-[#005f87]/80 hover:bg-white/60 hover:text-[#005f87] hover:shadow-sm"
+                  ${
+                    isActive
+                      ? "bg-white text-[#005f87] shadow-[0_8px_16px_rgba(0,0,0,0.06)] transform scale-105 ring-1 ring-white/50"
+                      : "text-[#005f87]/80 hover:bg-white/60 hover:text-[#005f87] hover:shadow-sm"
                   }`}
               >
-                <div className={`${isActive ? 'text-[#00cba9]' : 'text-inherit'} transition-colors duration-300`}>
+                <div
+                  className={`${isActive ? "text-[#00cba9]" : "text-inherit"} transition-colors duration-300`}
+                >
                   {item.icon}
                 </div>
                 <span className="tracking-wide text-[15px]">{item.name}</span>
@@ -82,7 +91,6 @@ const Sidebar = () => {
           })}
         </nav>
 
-        {/* --- LOGOUT BUTTON --- */}
         <div className="p-5 border-t border-white/30 mb-2">
           <button
             onClick={handleLogout}

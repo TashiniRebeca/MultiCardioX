@@ -3,28 +3,30 @@ import logo from "../assets/logo.png";
 import { Mail, MapPin } from "lucide-react";
 
 /**
- * Premium glassmorphic footer with minimal height and consistent branding.
+ * Functional component representing the footer section of a website.
  */
 const Footer = () => {
   return (
     <footer className="relative bg-[#001724] text-white border-t border-white/5 overflow-hidden">
-      {/* Subtle background glow for premium feel */}
       <div className="absolute top-0 left-1/4 w-64 h-64 bg-[#00cba9]/5 blur-[100px] pointer-events-none" />
-      
       <div className="max-w-7xl mx-auto px-6 py-10 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand Column */}
           <div className="col-span-1 md:col-span-1">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-white/10 p-1 rounded-full backdrop-blur-md border border-white/10 overflow-hidden">
-                <img src={logo} alt="MultiCardioX Logo" className="h-7 w-7 rounded-full object-cover" />
+                <img
+                  src={logo}
+                  alt="MultiCardioX Logo"
+                  className="h-7 w-7 rounded-full object-cover"
+                />
               </div>
               <span className="font-bold text-lg text-white tracking-tight">
                 MultiCardioX
               </span>
             </div>
             <p className="text-white/50 text-[11px] leading-relaxed max-w-xs">
-              AI-powered multi-label cardiovascular risk detection platform. 
+              AI-powered multi-label cardiovascular risk detection platform.
               Bridging the gap between clinical data and patient understanding.
             </p>
           </div>
@@ -42,7 +44,10 @@ const Footer = () => {
                 { label: "Contact", to: "/contact" },
               ].map((l) => (
                 <li key={l.to}>
-                  <Link to={l.to} className="hover:text-[#00cba9] transition-colors duration-300">
+                  <Link
+                    to={l.to}
+                    className="hover:text-[#00cba9] transition-colors duration-300"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -56,11 +61,12 @@ const Footer = () => {
               Research & Dev
             </h4>
             <p className="text-white/50 text-[11px] leading-relaxed italic">
-              Final Year Project (FYP) focused on Explainable AI and multi-label heart disease screening.
+              Final Year Project (FYP) focused on Explainable AI and multi-label
+              heart disease screening.
             </p>
           </div>
 
-          {/* Contact Info (Glimpse) */}
+          {/* Contact Info */}
           <div>
             <h4 className="font-bold text-white/90 mb-4 uppercase text-[10px] tracking-[0.2em]">
               Support
@@ -82,9 +88,15 @@ const Footer = () => {
         <div className="pt-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[9px] uppercase tracking-widest text-white/30">
           <p>© 2026 MultiCardioX · All rights reserved</p>
           <div className="flex gap-6">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Safety</a>
+            <a href="#" className="hover:text-white transition-colors">
+              Privacy
+            </a>
+            <a href="#" className="hover:text-white transition-colors">
+              Terms
+            </a>
+            <a href="#" className="hover:text-white transition-colors">
+              Safety
+            </a>
           </div>
         </div>
       </div>

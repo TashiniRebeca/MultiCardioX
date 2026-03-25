@@ -16,19 +16,29 @@ type ParsedReport = { disease: string; risk_level: string };
 const getOverallRisk = (reportJson: string): string => {
   try {
     const items: ParsedReport[] = JSON.parse(reportJson);
-    if (items.some((i) => i.risk_level?.toLowerCase().includes("high"))) return "High";
-    if (items.some((i) => i.risk_level?.toLowerCase().includes("medium"))) return "Medium";
+    if (items.some((i) => i.risk_level?.toLowerCase().includes("high")))
+      return "High";
+    if (items.some((i) => i.risk_level?.toLowerCase().includes("medium")))
+      return "Medium";
     return "Low";
-  } catch { return "Low"; }
+  } catch {
+    return "Low";
+  }
 };
 
 const getPrimaryCondition = (reportJson: string): string => {
   try {
     const items: ParsedReport[] = JSON.parse(reportJson);
-    const high = items.find((i) => i.risk_level?.toLowerCase().includes("high"));
-    const medium = items.find((i) => i.risk_level?.toLowerCase().includes("medium"));
+    const high = items.find((i) =>
+      i.risk_level?.toLowerCase().includes("high"),
+    );
+    const medium = items.find((i) =>
+      i.risk_level?.toLowerCase().includes("medium"),
+    );
     return high?.disease ?? medium?.disease ?? items[0]?.disease ?? "—";
-  } catch { return "—"; }
+  } catch {
+    return "—";
+  }
 };
 
 const formatRelativeTime = (ts: string): string => {
@@ -41,17 +51,26 @@ const formatRelativeTime = (ts: string): string => {
     if (mins < 60) return `${mins}m ago`;
     if (hours < 24) return `${hours}h ago`;
     return `${days}d ago`;
-  } catch { return ts; }
+  } catch {
+    return ts;
+  }
 };
 
 const riskColor = (risk: string) => {
   switch (risk.toLowerCase()) {
-    case "high": return "text-red-500";
-    case "medium": return "text-yellow-500";
-    default: return "text-green-500";
+    case "high":
+      return "text-red-500";
+    case "medium":
+      return "text-yellow-500";
+    default:
+      return "text-green-500";
   }
 };
 
+/**
+ * Functional component representing the patient dashboard.
+ * It displays the user's recent activity, allows input of health data, and provides access to visualizations.
+ */
 const PatientDashboard = () => {
   const navigate = useNavigate();
   const username = localStorage.getItem("username") ?? "Patient";
@@ -60,7 +79,9 @@ const PatientDashboard = () => {
 
   useEffect(() => {
     if (!username) return;
-    fetch(`${API_BASE_URL}/api/ai/predictions/my-history/${encodeURIComponent(username)}`)
+    fetch(
+      `${API_BASE_URL}/api/ai/predictions/my-history/${encodeURIComponent(username)}`,
+    )
       .then((res) => (res.ok ? res.json() : []))
       .then((data: PredictionRecord[]) => setHistory(data))
       .catch(() => setHistory([]))
@@ -76,8 +97,12 @@ const PatientDashboard = () => {
 
       <main className="flex-1 lg:ml-64 p-8 md:p-12 pt-20 lg:pt-12">
         <header className="mb-10 text-center lg:text-left">
-          <h1 className="text-2xl md:text-3xl font-bold mb-2 text-[#FFFDD0]">Hello, {username} 👋</h1>
-          <p className="text-blue-100 opacity-90">Welcome to your personal health hub.</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2 text-[#FFFDD0]">
+            Hello, {username} 👋
+          </h1>
+          <p className="text-blue-100 opacity-90">
+            Welcome to your personal health hub.
+          </p>
         </header>
 
         {/* Action Cards */}
@@ -92,7 +117,8 @@ const PatientDashboard = () => {
             </div>
             <h2 className="text-xl font-bold mb-2">Input Health Data</h2>
             <p className="opacity-80 text-sm leading-relaxed">
-              Enter your latest vitals for AI-powered cardiovascular risk analysis.
+              Enter your latest vitals for AI-powered cardiovascular risk
+              analysis.
             </p>
           </Link>
 
@@ -106,7 +132,8 @@ const PatientDashboard = () => {
             </div>
             <h2 className="text-xl font-bold mb-2">My Visualizations</h2>
             <p className="opacity-80 text-sm leading-relaxed">
-              View AI-generated risk charts, SHAP explanations, and print your health report.
+              View AI-generated risk charts, SHAP explanations, and print your
+              health report.
             </p>
           </Link>
         </div>
@@ -119,10 +146,14 @@ const PatientDashboard = () => {
           </h2>
 
           {loadingHistory ? (
-            <p className="text-blue-200 text-sm animate-pulse">Loading your activity…</p>
+            <p className="text-blue-200 text-sm animate-pulse">
+              Loading your activity…
+            </p>
           ) : recentActivity.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-blue-200 text-sm mb-4">No analysis submitted yet.</p>
+              <p className="text-blue-200 text-sm mb-4">
+                No analysis submitted yet.
+              </p>
               <button
                 onClick={() => navigate("/input-data")}
                 className="bg-[#00cba9] text-[#005f87] px-6 py-2 rounded-full font-bold hover:bg-white transition text-sm"
@@ -142,13 +173,26 @@ const PatientDashboard = () => {
                     className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 hover:opacity-80 transition text-left"
                   >
                     <div className="flex items-start gap-4">
-                      <div className={`w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${risk === "High" ? "bg-red-400" : risk === "Medium" ? "bg-yellow-400" : "bg-green-400"
-                        }`} />
+                      <div
+                        className={`w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${
+                          risk === "High"
+                            ? "bg-red-400"
+                            : risk === "Medium"
+                              ? "bg-yellow-400"
+                              : "bg-green-400"
+                        }`}
+                      />
                       <div>
-                        <p className="font-bold text-sm">AI Analysis Completed</p>
+                        <p className="font-bold text-sm">
+                          AI Analysis Completed
+                        </p>
                         <p className="text-xs text-blue-200 leading-relaxed">
                           Primary finding: {condition} —{" "}
-                          <span className={`font-bold ${riskColor(risk)} whitespace-nowrap`}>{risk} Risk</span>
+                          <span
+                            className={`font-bold ${riskColor(risk)} whitespace-nowrap`}
+                          >
+                            {risk} Risk
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -161,7 +205,10 @@ const PatientDashboard = () => {
               {history.length > 3 && (
                 <p className="text-xs text-blue-300 text-center pt-1">
                   +{history.length - 3} more in{" "}
-                  <button onClick={() => navigate("/patient-visualizations")} className="underline">
+                  <button
+                    onClick={() => navigate("/patient-visualizations")}
+                    className="underline"
+                  >
                     My Visualizations
                   </button>
                 </p>

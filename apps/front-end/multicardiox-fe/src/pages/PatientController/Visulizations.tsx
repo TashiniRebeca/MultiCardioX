@@ -14,7 +14,6 @@ import {
   Clock,
 } from "lucide-react";
 
-
 type ReportItem = {
   disease: string;
   risk_level: string;
@@ -56,6 +55,9 @@ const formatDate = (ts: string) => {
   }
 };
 
+/**
+ * Component for displaying patient visualizations and health analysis results.
+ */
 const PatientVisualizations = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -63,7 +65,6 @@ const PatientVisualizations = () => {
 
   const username = localStorage.getItem("username") ?? "";
 
-  // ── State ──────────────────────────────────────────────────────
   const [history, setHistory] = useState<PredictionRecord[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -75,14 +76,15 @@ const PatientVisualizations = () => {
   const [loading, setLoading] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
 
-  // ── Multi-Path Data Loading Strategy ───────────────────────────
-  // We prioritize speed by checking the navigation state first (passed from InputData).
-  // If the user navigates directly or refreshes, we fall back to the secure DB history.
+  // Multi-Path Data Loading Strategy
   useEffect(() => {
     if (location.state?.report) {
-      // Fast path: Data already in memory from recent prediction.
       loadFromState(location.state);
-      showToast("Detection complete. Loading your clinical profile...", "success", "Analysis Ready");
+      showToast(
+        "Detection complete. Loading your clinical profile...",
+        "success",
+        "Analysis Ready",
+      );
     }
     fetchHistory();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,38 +104,44 @@ const PatientVisualizations = () => {
   };
 
   /**
-   * Fetches the full longitudinal history for the logged-in user.
-   * This allows the patient to compare current risks with past assessments.
+   * Fetches the full longitudinal history for the logged-in user. This allows the patient to compare current risks with past assessments.
    */
   const fetchHistory = async () => {
     if (!username) {
       if (!location.state?.report) {
-        showToast("Session expired or invalid. Please re-authenticate.", "warning", "Login Required");
+        showToast(
+          "Session expired or invalid. Please re-authenticate.",
+          "warning",
+          "Login Required",
+        );
         setLoading(false);
       }
       return;
     }
     try {
       const res = await fetch(
-        `${API_BASE_URL}/api/ai/predictions/my-history/${encodeURIComponent(username)}`
+        `${API_BASE_URL}/api/ai/predictions/my-history/${encodeURIComponent(username)}`,
       );
       if (!res.ok) throw new Error("Backend history service unreachable");
       const data: PredictionRecord[] = await res.json();
       setHistory(data);
 
-      // If we don't have fresh results in 'state', auto-load the most recent historical record.
       if (!location.state?.report) {
         if (data.length === 0) {
           setLoading(false);
-          return; 
+          return;
         }
-        loadRecord(data[0]); 
+        loadRecord(data[0]);
         setSelectedId(data[0].id);
       }
     } catch (err) {
       console.error("Clinical History Error:", err);
       if (!location.state?.report) {
-        showToast("Unable to synchronize your medical history.", "error", "Cloud Sync Failure");
+        showToast(
+          "Unable to synchronize your medical history.",
+          "error",
+          "Cloud Sync Failure",
+        );
         setLoading(false);
       }
     }
@@ -152,7 +160,11 @@ const PatientVisualizations = () => {
       setShowHistory(false);
       setLoading(false);
     } catch {
-      showToast("Critical error parsing historical clinical data.", "error", "Data Corruption");
+      showToast(
+        "Critical error parsing historical clinical data.",
+        "error",
+        "Data Corruption",
+      );
       setLoading(false);
     }
   };
@@ -162,7 +174,7 @@ const PatientVisualizations = () => {
     window.print();
   };
 
-  // ── Loading ────────────────────────────────────────────────────
+  // Loading
   if (loading) {
     return (
       <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
@@ -170,25 +182,27 @@ const PatientVisualizations = () => {
         <div className="flex-1 lg:ml-64 flex items-center justify-center p-8 pt-24">
           <div className="text-center">
             <Loader2 className="animate-spin h-12 w-12 mx-auto mb-4 text-[#00cba9]" />
-            <h2 className="text-xl font-bold">Loading your health records...</h2>
+            <h2 className="text-xl font-bold">
+              Loading your health records...
+            </h2>
           </div>
         </div>
       </div>
     );
   }
 
-  // ── Error / Empty ──────────────────────────────────────────────
+  // Error / Empty
   if (!report || report.length === 0) {
     return (
       <div className="flex min-h-screen bg-[#005f87] text-white font-sans">
         <PatientSidebar />
         <div className="flex-1 lg:ml-64 flex flex-col items-center justify-center gap-4 text-center p-8 pt-24">
           <Activity className="h-16 w-16 text-[#00cba9] opacity-60" />
-          <h2 className="text-2xl font-bold">
-            No Health Records Found
-          </h2>
+          <h2 className="text-2xl font-bold">No Health Records Found</h2>
           <p className="text-blue-200 max-w-md">
-            You haven't submitted any health data yet or there was a problem retrieving your records. Submit your first analysis to see your personalised results here.
+            You haven't submitted any health data yet or there was a problem
+            retrieving your records. Submit your first analysis to see your
+            personalised results here.
           </p>
           <button
             onClick={() => navigate("/input-data")}
@@ -201,7 +215,7 @@ const PatientVisualizations = () => {
     );
   }
 
-  // ── Main View ──────────────────────────────────────────────────
+  // Main View
   return (
     <div className="flex min-h-screen bg-[#005f87] font-sans text-white">
       <div className="print:hidden">
@@ -244,14 +258,17 @@ const PatientVisualizations = () => {
                             onClick={() => loadRecord(rec)}
                             className={`w-full text-left px-4 py-3 hover:bg-blue-50 transition flex justify-between items-center ${selectedId === rec.id ? "bg-blue-50 font-bold" : ""}`}
                           >
-                            <span className="text-sm">{formatDate(rec.timestamp)}</span>
+                            <span className="text-sm">
+                              {formatDate(rec.timestamp)}
+                            </span>
                             <span
-                              className={`text-xs px-2 py-0.5 rounded-full font-bold ${rec.riskLevel?.toLowerCase() === "high"
-                                ? "bg-red-100 text-red-600"
-                                : rec.riskLevel?.toLowerCase() === "medium"
-                                  ? "bg-yellow-100 text-yellow-700"
-                                  : "bg-green-100 text-green-700"
-                                }`}
+                              className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                                rec.riskLevel?.toLowerCase() === "high"
+                                  ? "bg-red-100 text-red-600"
+                                  : rec.riskLevel?.toLowerCase() === "medium"
+                                    ? "bg-yellow-100 text-yellow-700"
+                                    : "bg-green-100 text-green-700"
+                              }`}
                             >
                               {rec.riskLevel?.toUpperCase() ?? "—"}
                             </span>
@@ -268,12 +285,13 @@ const PatientVisualizations = () => {
               onClick={handlePrint}
               className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#FFFDD0] text-[#005f87] px-5 py-3 rounded-xl font-bold hover:bg-white transition shadow-lg cursor-pointer"
             >
-              <Printer size={20} /> <span className="whitespace-nowrap">Print / Save as PDF</span>
+              <Printer size={20} />{" "}
+              <span className="whitespace-nowrap">Print / Save as PDF</span>
             </button>
           </div>
         </header>
 
-        {/* --- RISK CARDS --- */}
+        {/* Risk Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 print:grid-cols-2">
           {report.map((item: ReportItem, index: number) => {
             const isHigh = item.risk_level?.includes("High");
@@ -315,7 +333,7 @@ const PatientVisualizations = () => {
           })}
         </div>
 
-        {/* --- SHAP SECTION --- */}
+        {/* SHAP Section */}
         <div className="bg-[#FFFDD0] text-[#005f87] p-6 md:p-8 rounded-2xl shadow-xl print:bg-white print:border print:border-gray-300 print:shadow-none break-inside-avoid">
           <h3 className="text-xl md:text-2xl font-bold mb-6 flex flex-col sm:flex-row sm:items-center gap-2">
             <Activity className="text-[#00cba9] print:text-[#005f87] shrink-0" />
@@ -323,81 +341,116 @@ const PatientVisualizations = () => {
           </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {/* LEFT: Custom SHAP Chart */}
             <div className="bg-white/60 rounded-2xl p-4 md:p-5 border border-gray-200 overflow-hidden">
               <h4 className="font-bold mb-4 text-[10px] md:text-sm uppercase tracking-wide opacity-70">
                 Key Predictors Performance
               </h4>
-              {shapData && shapData.length > 0 ? (() => {
-                const maxAbs = Math.max(...shapData.map((d) => Math.abs(d.impact)), 0.001);
-                return (
-                  <div className="space-y-3">
-                    {[...shapData]
-                      .sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
-                      .map((entry, i) => {
-                        const pct = Math.min((Math.abs(entry.impact) / maxAbs) * 100, 100);
-                        const isPositive = entry.impact > 0;
-                        const label = entry.feature.replace(/_/g, " ");
-                        return (
-                          <div key={i} className="flex flex-col gap-1">
-                            <div className="flex justify-between items-center text-[10px] md:text-xs">
-                              <span className="font-bold text-[#005f87] truncate max-w-[180px]" title={label}>{label}</span>
-                              <span className={`font-bold ${isPositive ? "text-red-500" : "text-green-600"}`}>
-                                {isPositive ? "+" : ""}{entry.impact.toFixed(4)}
-                              </span>
+              {shapData && shapData.length > 0 ? (
+                (() => {
+                  const maxAbs = Math.max(
+                    ...shapData.map((d) => Math.abs(d.impact)),
+                    0.001,
+                  );
+                  return (
+                    <div className="space-y-3">
+                      {[...shapData]
+                        .sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
+                        .map((entry, i) => {
+                          const pct = Math.min(
+                            (Math.abs(entry.impact) / maxAbs) * 100,
+                            100,
+                          );
+                          const isPositive = entry.impact > 0;
+                          const label = entry.feature.replace(/_/g, " ");
+                          return (
+                            <div key={i} className="flex flex-col gap-1">
+                              <div className="flex justify-between items-center text-[10px] md:text-xs">
+                                <span
+                                  className="font-bold text-[#005f87] truncate max-w-[180px]"
+                                  title={label}
+                                >
+                                  {label}
+                                </span>
+                                <span
+                                  className={`font-bold ${isPositive ? "text-red-500" : "text-green-600"}`}
+                                >
+                                  {isPositive ? "+" : ""}
+                                  {entry.impact.toFixed(4)}
+                                </span>
+                              </div>
+                              <div className="relative h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                {isPositive ? (
+                                  <div
+                                    className="absolute left-0 top-0 h-full bg-red-400 rounded-full transition-all duration-500"
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                ) : (
+                                  <div
+                                    className="absolute right-0 top-0 h-full bg-green-500 rounded-full transition-all duration-500"
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                )}
+                              </div>
                             </div>
-                            <div className="relative h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                              {isPositive ? (
-                                <div
-                                  className="absolute left-0 top-0 h-full bg-red-400 rounded-full transition-all duration-500"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              ) : (
-                                <div
-                                  className="absolute right-0 top-0 h-full bg-green-500 rounded-full transition-all duration-500"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    <div className="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-gray-200">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 bg-red-400 rounded-sm" />
-                        <span className="text-[10px] md:text-xs text-gray-500">Increases Risk</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 bg-green-500 rounded-sm" />
-                        <span className="text-[10px] md:text-xs text-gray-500">Reduces Risk</span>
+                          );
+                        })}
+                      <div className="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-gray-200">
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-3 h-3 bg-red-400 rounded-sm" />
+                          <span className="text-[10px] md:text-xs text-gray-500">
+                            Increases Risk
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-3 h-3 bg-green-500 rounded-sm" />
+                          <span className="text-[10px] md:text-xs text-gray-500">
+                            Reduces Risk
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })() : (
+                  );
+                })()
+              ) : (
                 <div className="flex items-center justify-center h-40 text-gray-400 italic text-sm">
                   Processing explanation…
                 </div>
               )}
             </div>
 
-            {/* RIGHT: Text */}
             <div className="flex flex-col justify-center gap-6">
               <div className="bg-white p-5 md:p-6 rounded-xl border border-gray-200 shadow-sm">
                 <h4 className="font-bold mb-3 flex items-center gap-2">
                   <Info size={18} className="text-blue-500 shrink-0" />
-                  <span className="text-sm md:text-base">Clinical Interpretation</span>
+                  <span className="text-sm md:text-base">
+                    Clinical Interpretation
+                  </span>
                 </h4>
                 <div className="text-xs md:text-sm leading-relaxed opacity-80">
-                  <p className="mb-3">The analysis identifies factors that influenced your risk prediction.</p>
+                  <p className="mb-3">
+                    The analysis identifies factors that influenced your risk
+                    prediction.
+                  </p>
                   <div className="space-y-2">
                     <p className="flex items-start gap-2">
-                      <span className="text-red-500 font-black shrink-0">•</span>
-                      <span><span className="font-bold text-red-500">Red Bars</span>: Factors that increase your risk probability.</span>
+                      <span className="text-red-500 font-black shrink-0">
+                        •
+                      </span>
+                      <span>
+                        <span className="font-bold text-red-500">Red Bars</span>
+                        : Factors that increase your risk probability.
+                      </span>
                     </p>
                     <p className="flex items-start gap-2">
-                      <span className="text-green-500 font-black shrink-0">•</span>
-                      <span><span className="font-bold text-green-500">Green Bars</span>: Factors that lower your risk probability.</span>
+                      <span className="text-green-500 font-black shrink-0">
+                        •
+                      </span>
+                      <span>
+                        <span className="font-bold text-green-500">
+                          Green Bars
+                        </span>
+                        : Factors that lower your risk probability.
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -406,8 +459,13 @@ const PatientVisualizations = () => {
               {advice && advice.length > 0 && (
                 <div className="bg-blue-50 p-5 md:p-6 rounded-xl border border-blue-100 shadow-sm">
                   <h4 className="font-bold mb-3 flex items-center gap-2 text-[#005f87]">
-                    <CheckCircle size={18} className="text-[#00cba9] shrink-0" />{" "}
-                    <span className="text-sm md:text-base">Recommended Actions</span>
+                    <CheckCircle
+                      size={18}
+                      className="text-[#00cba9] shrink-0"
+                    />{" "}
+                    <span className="text-sm md:text-base">
+                      Recommended Actions
+                    </span>
                   </h4>
                   <ul className="space-y-2">
                     {advice.map((tip, idx) => (
@@ -415,7 +473,9 @@ const PatientVisualizations = () => {
                         key={idx}
                         className="text-[10px] md:text-sm text-gray-700 flex items-start gap-2"
                       >
-                        <span className="text-[#00cba9] font-bold shrink-0 mt-0.5">•</span>
+                        <span className="text-[#00cba9] font-bold shrink-0 mt-0.5">
+                          •
+                        </span>
                         {tip}
                       </li>
                     ))}
@@ -433,16 +493,26 @@ const PatientVisualizations = () => {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3 text-sm font-medium opacity-90">
               {inputs &&
                 Object.entries(inputs)
-                  .filter(([key]) => !["patientUsername", "calcium", "magnesium"].includes(key)) // hide internal and legacy fields
+                  .filter(
+                    ([key]) =>
+                      !["patientUsername", "calcium", "magnesium"].includes(
+                        key,
+                      ),
+                  )
                   .map(([key, val]: [string, string | number | boolean]) => (
                     <li
                       key={key}
                       className="border-b border-gray-200 pb-2 flex justify-between gap-4"
                     >
-                      <span className="uppercase text-gray-500 text-xs truncate" title={key}>
-                        {key.replace(/_/g, ' ')}
+                      <span
+                        className="uppercase text-gray-500 text-xs truncate"
+                        title={key}
+                      >
+                        {key.replace(/_/g, " ")}
                       </span>
-                      <span className="text-base font-bold shrink-0">{String(val)}</span>
+                      <span className="text-base font-bold shrink-0">
+                        {String(val)}
+                      </span>
                     </li>
                   ))}
             </ul>
