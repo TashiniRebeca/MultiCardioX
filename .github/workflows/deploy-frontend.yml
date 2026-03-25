@@ -17,5 +17,5 @@ jobs:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          working-directory: ./apps/front-end/multicardiox-fe/
+          working-directory: ./apps/front-end
           vercel-args: "--prod"
