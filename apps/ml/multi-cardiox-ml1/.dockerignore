@@ -5,6 +5,5 @@ __pycache__
 *.pyc
 *.ipynb
 .ipynb_checkpoints
-data/
-*.csv.gz
+# Exclude the large unused model to save space/time
 models/multi_cardiox_stacking_model.pkl

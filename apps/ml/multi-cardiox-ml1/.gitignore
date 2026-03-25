@@ -5,6 +5,5 @@ env/
 .env
 .ipynb_checkpoints/
 .idea/
-models/multi_cardiox_stacking_model.pkl
-data/
-*.csv.gz
+# models/multi_cardiox_stacking_model.pkl
+/data
