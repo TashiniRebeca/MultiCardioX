@@ -58,7 +58,7 @@ def pivot_labs(extracted_labs_list):
     final_labs = pd.concat(extracted_labs_list, ignore_index=True)
     
     print("Pivoting data to create Patient-Feature Matrix...")
-    # This converts Long Format (Item-Value) to Wide Format (Columns=ItemIDs)
+    # This converts Long Format (Item-Value) to Wide Format 
     final_labs_wide = final_labs.pivot_table(
         index='hadm_id', 
         columns='itemid', 
