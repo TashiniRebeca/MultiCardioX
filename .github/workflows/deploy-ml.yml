@@ -18,16 +18,21 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          # 1. Create a deployment directory
+          # 1. Create a deployment directory and copy files
           mkdir deploy_subdir
-          cp -r apps/ml/multi-cardiox-ml1/. deploy_subdir/
+          # Use -av to preserve permissions and -L to follow symlinks if any
+          cp -av ./apps/ml/multi-cardiox-ml1/. ./deploy_subdir/
           cd deploy_subdir
           
-          # 2. Hard-remove the large files to be absolutely safe
+          # 2. Hard-remove the large files
           rm -rf data/
           rm -f models/multi_cardiox_stacking_model.pkl
           
-          # 3. Initialize a FRESH git repo (no history bloat)
+          # 3. Diagnostics: What are we trying to push?
+          echo "Listing files to be pushed:"
+          ls -la
+          
+          # 4. Initialize FRESH git repo
           git init
           git lfs install
           git lfs track "*.pkl"
@@ -36,10 +41,10 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
           
-          # 4. Add files and commit
+          # 5. Add files and commit
           git add .
           git commit -m "Deploy ML service (LFS + Clean Build)"
           
-          # 5. Push to HF (using HEAD to be branch-agnostic)
+          # 6. Push to HF (using HEAD to be branch-agnostic)
           git remote add hf https://RebecaS:${HF_TOKEN}@huggingface.co/spaces/RebecaS/multicardiox-ml
           git push hf HEAD:main --force
