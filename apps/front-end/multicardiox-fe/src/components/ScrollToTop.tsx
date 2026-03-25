@@ -8,7 +8,7 @@ import { ArrowUp } from "lucide-react";
 const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
-  // Show button when page is scrolled down
+  //Show button when page is scrolled down
   const toggleVisibility = () => {
     if (window.pageYOffset > 400) {
       setIsVisible(true);
@@ -17,7 +17,7 @@ const ScrollToTop = () => {
     }
   };
 
-  // Set the top scroll position
+  //Set the top scroll position
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
