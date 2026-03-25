@@ -37,10 +37,9 @@ jobs:
           git config user.name "github-actions[bot]"
           
           # 4. Add files and commit
-          git add .gitattributes
           git add .
           git commit -m "Deploy ML service (LFS + Clean Build)"
           
-          # 5. Push to HF
+          # 5. Push to HF (using HEAD to be branch-agnostic)
           git remote add hf https://RebecaS:${HF_TOKEN}@huggingface.co/spaces/RebecaS/multicardiox-ml
-          git push hf master:main --force
+          git push hf HEAD:main --force

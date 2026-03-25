@@ -6,8 +6,7 @@ import torch
 
 def get_target_itemids():
     """
-    Returns the list of MIMIC-IV itemIDs for the model.
-    Includes Kidney, Diabetes, Electrolytes, Cardiac, Lipids, and Vitals.
+    Returns the list of MIMIC-IV itemIDs for the model. Includes Kidney, Diabetes, Electrolytes, Cardiac, Lipids, and Vitals.
     """
     return [
         # Kidney (CKD)
