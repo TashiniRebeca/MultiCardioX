@@ -8,6 +8,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Represents a prediction request with various health parameters.
+ */
 public class PredictionRequest {
     @JsonProperty("age")
     private int age;

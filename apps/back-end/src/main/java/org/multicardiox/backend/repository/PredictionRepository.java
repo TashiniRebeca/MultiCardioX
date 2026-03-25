@@ -6,23 +6,26 @@ import java.util.List;
 import java.util.Optional;
 
 
+/**
+ * This interface represents a repository for PredictionResult entities.
+ */
 public interface PredictionRepository extends JpaRepository<PredictionResult, Long> {
     // Find the most recent prediction for a given patient ID
     Optional<PredictionResult> findTopByPatientIdOrderByTimestampDesc(String patientId);
 
-    // Find the absolute most recent prediction (for "View Latest" feature)
+    // Find the absolute most recent prediction 
     Optional<PredictionResult> findTopByOrderByTimestampDesc();
 
-    // All predictions, newest first (for Patient List page)
+    // All predictions, newest first 
     List<PredictionResult> findAllByOrderByTimestampDesc();
 
-    // Count by risk level (case-insensitive) — for analytics stats
+    // Count by risk level — for analytics stats
     long countByRiskLevelIgnoreCase(String riskLevel);
 
-    // Find the most recent prediction for a specific patient USERNAME (for patient's own visualizations)
+    // Find the most recent prediction for a specific patient USERNAME 
     Optional<PredictionResult> findTopByPatientNameOrderByTimestampDesc(String patientName);
 
-    // Find ALL predictions for a specific patient USERNAME (history)
+    // Find ALL predictions for a specific patient USERNAME 
     List<PredictionResult> findAllByPatientNameOrderByTimestampDesc(String patientName);
 }
 

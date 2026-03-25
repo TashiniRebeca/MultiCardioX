@@ -6,6 +6,9 @@ import lombok.Data;
 @Entity
 @Table(name = "users")
 @Data
+/**
+ * Represents a user entity with basic information such as id, username, email, password, and role.
+ */
 public class Users {
 
         @Id

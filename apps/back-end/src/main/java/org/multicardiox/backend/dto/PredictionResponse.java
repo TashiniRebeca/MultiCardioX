@@ -4,6 +4,9 @@ import java.util.List;
 import lombok.Data;
 
 @Data
+/**
+ * PredictionResponse class represents the response object containing disease prediction results, explainable AI data, and advice.
+ */
 public class PredictionResponse {
     private List<DiseaseResult> report; // Matches 'report' in your Visulizations.tsx
     private List<ShapItem> xaiData;     //BarCharts

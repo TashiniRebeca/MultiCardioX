@@ -10,14 +10,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Formats the XAI data from a list of PredictionResponse.ShapItem objects into a list of maps.
+ */
 public class XaiService {
 
-    /**
-     * Transforms internal model weights into a format digestible by the front-end visualization library.
-     * Implements the clinical standard for risk color-coding: 
-     * - Red (#FF4D4D) for factors that drive risk UP.
-     * - Teal (#00CBA9) for protective factors that drive risk DOWN.
-     */
     public List<Map<String, Object>> formatXaiData(List<PredictionResponse.ShapItem> rawData) {
         if (rawData == null || rawData.isEmpty()) {
             return new ArrayList<>();

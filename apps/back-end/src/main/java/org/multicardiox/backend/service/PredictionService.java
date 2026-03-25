@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 @Service
+/**
+ * A service class for making predictions using a machine learning model.
+ */
 public class PredictionService {
 
     private final RestTemplate restTemplate;

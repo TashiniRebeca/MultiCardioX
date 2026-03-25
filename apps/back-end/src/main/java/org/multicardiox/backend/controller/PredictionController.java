@@ -34,7 +34,6 @@ public class PredictionController {
 
     /**
      * Primary endpoint for requesting a new patient cardiovascular risk analysis.
-     * Orchestrates the call to the ML layer and persists the resulting metrics for longitudinal tracking.
      */
     @PostMapping("/predict")
     public ResponseEntity<?> getPrediction(@RequestBody PredictionRequest request) {
@@ -64,7 +63,7 @@ public class PredictionController {
                     String reportJson = objectMapper.writeValueAsString(aiResponse.getReport());
                     String adviceJson = objectMapper.writeValueAsString(aiResponse.getAdvice());
 
-                    // Simplify the nuanced multi-label risk into an 'Overall' status for tabular views.
+                    // Determine overall risk level for this patient based on the most severe risk found in the report.
                     String overallRisk = "Low";
                     if (aiResponse.getReport() != null) {
                         boolean hasHigh = aiResponse.getReport().stream().anyMatch(r ->
@@ -128,7 +127,7 @@ public class PredictionController {
         }
     }
 
-    //  GET /api/ai/predictions/stats  –  Aggregate analytics data
+    //  GET /api/ai/predictions/stats – Analytics summary for dashboard (total patients, risk distribution, top comorbidities)
     @GetMapping("/predictions/stats")
 
     public ResponseEntity<?> getAnalyticsStats() {
@@ -172,7 +171,6 @@ public class PredictionController {
 
                         if (rl.contains("high")) {
                             recordHasHigh = true;
-                            // Count as comorbidity (latest state for this patient)
                             if (disease != null) comorbidities.merge(disease, 1, Integer::sum);
                         } else if (rl.contains("medium")) {
                             recordHasMedium = true;
@@ -210,7 +208,7 @@ public class PredictionController {
         }
     }
 
-    //  GET /api/ai/predictions/all  –  All records for Patient List
+    //  GET /api/ai/predictions/all – All records for Patient List
     @GetMapping("/predictions/all")
 
     public ResponseEntity<?> getAllPredictions() {
@@ -223,7 +221,7 @@ public class PredictionController {
     }
 
     
-    //  GET /api/ai/predictions/{id}  –  Single prediction by DB ID
+    //  GET /api/ai/predictions/{id} – Single prediction by DB ID
     @GetMapping("/predictions/{id}")
 
     public ResponseEntity<?> getPredictionById(@PathVariable Long id) {
@@ -232,7 +230,7 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //  GET /api/ai/predictions/{patientId}/latest (kept for compat)
+    //  GET /api/ai/predictions/{patientId}/latest 
     @GetMapping("/predictions/{patientId}/latest")
     public ResponseEntity<?> getLatestPrediction(@PathVariable String patientId) {
         Optional<PredictionResult> result = predictionRepository.findTopByPatientIdOrderByTimestampDesc(patientId);
@@ -240,7 +238,7 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //  GET /api/ai/predictions/latest  –  Global latest
+    //  GET /api/ai/predictions/latest – Global latest
     @GetMapping("/predictions/latest")
     public ResponseEntity<?> getGlobalLatestPrediction() {
         Optional<PredictionResult> result = predictionRepository.findTopByOrderByTimestampDesc();
@@ -248,8 +246,7 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //  GET /api/ai/predictions/my-latest/{username}
-    //  Patient's OWN latest prediction (for Visualizations page)
+    //  GET /api/ai/predictions/my-latest/{username} - Patient's OWN latest prediction (for Visualizations page)
     @GetMapping("/predictions/my-latest/{username}")
 
     public ResponseEntity<?> getMyLatestPrediction(@PathVariable String username) {
@@ -258,8 +255,7 @@ public class PredictionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //  GET /api/ai/predictions/my-history/{username}
-    //  All of a patient's own predictions (for history view)
+    //  GET /api/ai/predictions/my-history/{username} - All of a patient's own predictions (for history view)
     @GetMapping("/predictions/my-history/{username}")
 
     public ResponseEntity<?> getMyPredictionHistory(@PathVariable String username) {

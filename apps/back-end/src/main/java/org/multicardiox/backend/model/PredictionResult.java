@@ -5,6 +5,10 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "prediction_results")
+/**
+ * Represents the result of a prediction made for a patient.
+ * Contains information such as patient details, risk level, timestamp, input data, SHAP data, report, and advice.
+ */
 public class PredictionResult {
 
     @Id
@@ -13,20 +17,14 @@ public class PredictionResult {
 
     private String patientId;
 
-    private String patientName; // Display name / username of the patient
+    private String patientName; 
 
-    /**
-     * Aggregated risk summary. 
-     * In a multi-label environment, this typically represents the 'ceiling' (highest) risk 
-     * identified among all 6 comorbidities.
-     */
     private String riskLevel;
 
     private LocalDateTime timestamp;
 
     /**
      * Serialized JSON payloads. 
-     * We use TEXT columns to avoid strict schema constraints while the ML feature vector evolves.
      */
     @Column(columnDefinition = "TEXT")
     private String inputData; // Raw clinical vitals at time of submission.

@@ -2,6 +2,9 @@ package org.multicardiox.backend.dto;
 
 import java.util.Map;
 
+/**
+ * This class is used to transfer patient analytics data between different layers of the application.
+ */
 public class PatientAnalyticsDTO {
 
     private long totalPatients;

@@ -26,4 +26,5 @@ jobs:
           git remote add hf https://RebecaS:${HF_TOKEN}@huggingface.co/spaces/RebecaS/multicardiox-backend
           
           # 3. Push the backend subdirectory to HF main branch
-          git subtree push --prefix apps/back-end hf main --force
+          # Using split + push force because 'subtree push --force' is not supported in all git versions
+          git push hf $(git subtree split --prefix apps/back-end main):main --force
