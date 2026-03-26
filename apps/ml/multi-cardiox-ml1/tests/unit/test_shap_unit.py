@@ -9,6 +9,7 @@ class MockModel:
         return np.random.rand(data.shape[0], 6)
 
 def test_shap_explainer():
+    """Test the SHAP explainer generates explanations with correct JSON keys."""
     print("Testing SHAP Explainer...")
     
     feature_names = ['HbA1c', 'Glucose', 'Total_Cholesterol', 'Systolic_BP']
@@ -23,7 +24,6 @@ def test_shap_explainer():
     # Test Data 
     data = np.random.rand(1, 4)
     
-    # Explain
     try:
         explanation = explainer.explain(data)
         print("Explanation generated successfully!")
@@ -31,8 +31,7 @@ def test_shap_explainer():
         print("Actionable Advice:", explanation['actionable_advice'])
         
         # Check if advice is generated for 'high' shap values
-        # We can't strictly control shap values here without a real model, 
-        # but we can check if the structure is correct.
+        # We can't strictly control shap values here without a real model, but we can check if the structure is correct.
         assert 'feature_importances' in explanation
         assert 'actionable_advice' in explanation
         

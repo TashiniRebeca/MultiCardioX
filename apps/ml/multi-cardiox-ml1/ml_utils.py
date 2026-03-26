@@ -1,10 +1,8 @@
 import numpy as np
 import torch
-import joblib
 
 import torch.nn as nn
 
-# Use GPU if available (for the MLP part of the ensemble), else fallback to CPU.
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class MultiLabelNN(nn.Module):
@@ -57,7 +55,7 @@ class HeartEnsemble:
         else:
             p2 = tb_raw
             
-        # 3. Custom MLP (Must use sigmoid for probability stacking!)
+        # 3. Custom MLP (Must use sigmoid for probability stacking)
         self.mlp.eval()
         with torch.no_grad():
             inputs = torch.tensor(X.astype('float32')).to(self.device)

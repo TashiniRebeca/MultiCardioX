@@ -58,7 +58,6 @@ def pivot_labs(extracted_labs_list):
     final_labs = pd.concat(extracted_labs_list, ignore_index=True)
     
     print("Pivoting data to create Patient-Feature Matrix...")
-    # This converts Long Format (Item-Value) to Wide Format 
     final_labs_wide = final_labs.pivot_table(
         index='hadm_id', 
         columns='itemid', 
@@ -66,7 +65,7 @@ def pivot_labs(extracted_labs_list):
         aggfunc='mean' # Average if multiple measurements exist
     ).reset_index()
     
-    # Fill missing columns for features we WANT but might be missing (like Heart Rate). This ensures the model structure is consistent even if data is missing
+    # Fill missing columns for features we want but might be missing (like Heart Rate). This ensures the model structure is consistent even if data is missing
     targets = get_target_itemids()
     for req_id in targets:
         if req_id not in final_labs_wide.columns:

@@ -11,7 +11,6 @@ class TabularSHAPExplainer(BaseExplainer):
         self.background_data = background_data
         
         # Initialize KernelExplainer with the model's predict_proba function and background data
-        # We use a summary of the background data to speed up computation if it's large
         self.explainer = shap.KernelExplainer(self.model.predict_proba, self.background_data)
 
     def generate_advice(self, feature_name, value, shap_value):
@@ -41,7 +40,7 @@ class TabularSHAPExplainer(BaseExplainer):
             # Demographics
             'anchor_age': "Age is a non-modifiable risk factor. Focus on managing controllable risk factors such as diet, exercise, and blood pressure.",
             'gender': "Biological sex influences cardiovascular risk profiles. Ensure gender-specific screening guidelines are followed.",
-            # Derived interaction features
+            # Derived clinical features
             'BUN_Creatinine_Ratio': "An elevated BUN-to-Creatinine ratio suggests dehydration or pre-renal kidney stress. Increase fluid intake and monitor kidney function.",
             'Age_Glucose_Load': "The combined effect of age and glucose levels is increasing your risk. Prioritize blood sugar control, especially as you age.",
             'Cardiac_Workload': "High cardiac workload (heart rate × systolic BP) puts strain on the heart. Managing both blood pressure and heart rate is critical."
@@ -67,12 +66,10 @@ class TabularSHAPExplainer(BaseExplainer):
         if isinstance(shap_values, list):
             shap_values_for_class = shap_values[predicted_class_idx]
         elif hasattr(shap_values, 'ndim') and shap_values.ndim == 3:
-            # Shift from [samples, features, classes] to [samples, features]
             shap_values_for_class = shap_values[:, :, predicted_class_idx]
         else:
             shap_values_for_class = shap_values
 
-        # It returns (n_samples, n_features), we want the first sample
         if hasattr(shap_values_for_class, 'ndim') and shap_values_for_class.ndim > 1:
             instance_shap_values = shap_values_for_class[0]
         else:
@@ -96,13 +93,12 @@ class TabularSHAPExplainer(BaseExplainer):
 
         for i, feature_name in enumerate(self.feature_names):
             try:
-                # Ensure we get a scalar
                 val = instance_shap_values[i]
                 shap_val = float(val) if not hasattr(val, '__len__') else float(val[0])
             except (TypeError, ValueError):
                 shap_val = 0.0
 
-            feature_val = data[0][i] # Assuming data is (1, n_features)
+            feature_val = data[0][i] 
             
             advice = self.generate_advice(feature_name, feature_val, shap_val)
             if advice:
@@ -118,7 +114,6 @@ class TabularSHAPExplainer(BaseExplainer):
         # Sort by absolute shap value magnitude (importance)
         feature_importance.sort(key=lambda x: abs(x['impact']), reverse=True)
 
-        # safe float conversion for base_val
         try:
             if isinstance(expected_value, (list, np.ndarray)):
                  base_val = float(expected_value[0]) if len(expected_value) > 0 else 0.0
@@ -131,5 +126,5 @@ class TabularSHAPExplainer(BaseExplainer):
             "shap_values": instance_shap_values.tolist() if hasattr(instance_shap_values, 'tolist') else list(instance_shap_values),
             "base_value": base_val,
             "feature_importances": feature_importance,
-            "actionable_advice": list(set(actionable_advice)) # Deduplicate
+            "actionable_advice": list(set(actionable_advice)) 
         }

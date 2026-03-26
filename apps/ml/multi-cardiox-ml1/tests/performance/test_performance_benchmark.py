@@ -11,26 +11,16 @@ HOW TO INSTALL:
 
 HOW TO RUN:
     pytest test_performance_benchmark.py -v --benchmark-min-rounds=3
-
-    For a detailed histogram:
-    pytest test_performance_benchmark.py -v --benchmark-histogram
-
-PASS CRITERIA:
-    - Mean prediction latency < 8 000ms (HuggingFace free tier)
-    - Each individual call < 30 000ms (includes cold start)
-    - Response structure always valid (no data corruption under load)
 """
 
-import pytest
 import requests
-import json
 import time
 
 # Configuration
 ML_SERVICE_URL   = "https://rebecas-fyp-25-26.hf.space/predict"
 BACKEND_BASE_URL = "https://rebecas-multicardiox-backend.hf.space"
 
-REQUEST_TIMEOUT  = 120  # allow for cold start
+REQUEST_TIMEOUT  = 120  
 
 SAMPLE_PAYLOAD = {
     "age": 52,
@@ -95,16 +85,15 @@ class TestMLServiceBenchmark:
         """
         result = benchmark(call_ml_predict)
 
-        # Validate result structure after benchmark completes
         assert isinstance(result["report"], list)
-        assert len(result["report"]) == 6  # 6 comorbidity predictions
+        assert len(result["report"]) == 6  
         assert isinstance(result["xaiData"], list)
         assert len(result["xaiData"]) > 0
 
         # Check benchmark stats against threshold
         stats = benchmark.stats
         mean_ms = stats["mean"] * 1000
-        # Increased to 12s for HF free tier stability
+        
         assert mean_ms < 12000, \
             f"Mean latency {mean_ms:.0f}ms exceeds 12 000ms threshold"
 
@@ -139,7 +128,7 @@ class TestBackendAPIBenchmark:
                 json={"username": "tashi", "password": "tashi123"},
                 timeout=30,
             )
-            # Accept 200 (success) or 401 (wrong creds — still measures latency)
+            
             assert response.status_code in (200, 401), \
                 f"Unexpected status {response.status_code}"
             return response
@@ -148,7 +137,7 @@ class TestBackendAPIBenchmark:
 
         stats = benchmark.stats
         mean_ms = stats["mean"] * 1000
-        # Increased to 3s for Cold Start / HF stability
+        
         assert mean_ms < 3000, \
             f"Login latency {mean_ms:.0f}ms exceeds 3 000ms threshold"
 
@@ -167,7 +156,7 @@ class TestBackendAPIBenchmark:
 
         stats = benchmark.stats
         mean_ms = stats["mean"] * 1000
-        # Increased to 6s
+        
         assert mean_ms < 6000, \
             f"Patient list latency {mean_ms:.0f}ms exceeds 6 000ms threshold"
 
@@ -185,7 +174,7 @@ class TestBackendAPIBenchmark:
 
         stats = benchmark.stats
         mean_ms = stats["mean"] * 1000
-        # Increased to 4s
+        
         assert mean_ms < 4000, \
             f"Stats latency {mean_ms:.0f}ms exceeds 4 000ms threshold"
 
@@ -199,7 +188,7 @@ class TestBackendAPIBenchmark:
         assert "report" in result
         stats = benchmark.stats
         mean_ms = stats["mean"] * 1000
-        # Increased to 20s for full pipeline on free tier
+        
         assert mean_ms < 20000, \
             f"Full pipeline latency {mean_ms:.0f}ms exceeds 20 000ms threshold"
 
@@ -232,7 +221,7 @@ class TestRawResponseTime:
 
         print(f"\n  /api/auth/login response time: {elapsed * 1000:.0f}ms")
         assert elapsed < 3.0, f"Login took {elapsed * 1000:.0f}ms — exceeds 3 000ms limit"
-        # 200 or 401 both acceptable — we're measuring speed only
+        
         assert response.status_code in (200, 401)
 
     def test_patient_list_under_4s(self):

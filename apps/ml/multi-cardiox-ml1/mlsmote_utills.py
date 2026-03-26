@@ -59,8 +59,7 @@ def nearest_neighbour(X):
 def MLSMOTE(X, y, n_sample, target_label=None):
     """
     Multi-Label Synthetic Minority Over-sampling Technique.
-    Generates new samples by interpolating between existing minority instances 
-    and their neighbors, adjusting the multiple labels accordingly.
+    Generates new samples by interpolating between existing minority instances and their neighbors, adjusting the multiple labels accordingly.
     """
     X = X.reset_index(drop=True).astype(float)
     y = y.reset_index(drop=True)

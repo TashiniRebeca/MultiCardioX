@@ -52,7 +52,10 @@ CLINICAL_DEFAULTS = {
     'Heart_Rate': 75,           
     'Systolic_BP': 120,         
     'Diastolic_BP': 80,         
-    'Mean_BP': 93               
+    'Mean_BP': 93,
+    'BUN_Creatinine_Ratio': 13.6, 
+    'Age_Glucose_Load': 50.0,      
+    'Cardiac_Workload': 90.0   
 }
 
 # Initializing the model and SHAP global objects.
@@ -127,9 +130,15 @@ def map_frontend_to_model(data):
                 pass 
 
     # Clinical Feature Engineering
-    features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
-    features['Age_Glucose_Load']     = features['anchor_age'] * features['Glucose'] / 100.0
-    features['Cardiac_Workload']     = features['Heart_Rate'] * features['Systolic_BP'] / 100.0
+    # We only recalculate if the user actually provided BOTH inputs
+    if data.get('BUN') is not None and data.get('Creatinine') is not None:
+        features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
+    
+    if data.get('Age') is not None and data.get('Glucose') is not None:
+        features['Age_Glucose_Load'] = features['anchor_age'] * features['Glucose'] / 100.0
+        
+    if data.get('Max_HR') is not None and data.get('Systolic_BP') is not None:
+        features['Cardiac_Workload'] = features['Heart_Rate'] * features['Systolic_BP'] / 100.0
 
     feature_vector = [features[col] for col in MODEL_FEATURES]
     return np.array(feature_vector).reshape(1, -1)

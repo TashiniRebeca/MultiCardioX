@@ -4,13 +4,6 @@ Functional tests for the MultiCardioX ML Flask service (app.py).
 Run with:
     cd apps/ml/multi-cardiox-ml1
     pytest test_predict.py -v
-
-Tests cover:
-- Valid payload → 200 with report, xaiData, advice
-- New field names (systolicBp, diastolicBp, glucose) parsed correctly
-- Missing fields → clinical defaults used gracefully (no crash)
-- MAP (Mean Arterial Pressure) formula correctness
-- Feature output contains all 18 expected model features
 """
 
 import pytest
@@ -46,7 +39,6 @@ def valid_payload():
         "thalach": 72,
         "patientUsername": "tashi",
     }
-
 
 #  /predict Endpoint — Integration Tests
 class TestPredictEndpoint:
@@ -128,7 +120,6 @@ class TestPredictEndpoint:
             content_type="application/json",
         )
         assert response.status_code == 200
-
 
 # map_frontend_to_model — Unit Tests
 class TestMapFrontendToModel:
@@ -218,14 +209,12 @@ class TestMapFrontendToModel:
             "Glucose": None,
         }
         vector = map_frontend_to_model(data)
-        # Should not raise — shape must still be (1, 16)
+        # Shape must still be (1, 16)
         assert vector.shape == (1, 16), \
             f"Expected (1, 16) even on invalid input, got {vector.shape}"
 
     def test_java_camelcase_keys_parsed_correctly(self):
         """Java backend sends camelCase keys — the /predict route must remap them."""
-        # This is handled in the /predict route before calling map_frontend_to_model,
-        # so test the full endpoint rather than just the mapping function.
         import flask
         with app.test_client() as c:
             java_payload = {

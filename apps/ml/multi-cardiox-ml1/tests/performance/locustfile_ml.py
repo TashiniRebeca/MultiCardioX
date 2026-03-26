@@ -1,7 +1,5 @@
 """
 Performance Load Tests — MultiCardioX ML Service (Flask)
-=========================================================
-Tool: Locust (https://locust.io)
 
 This file targets the Python ML service on HuggingFace DIRECTLY
 (bypassing the Java backend), to isolate ML performance.
@@ -11,16 +9,6 @@ HOW TO RUN (interactive UI):
 
     Then open:  http://localhost:8089
     Set host to: https://rebecas-fyp-25-26.hf.space
-
-HOW TO RUN (headless):
-    locust -f locustfile_ml.py \
-        --host=https://rebecas-fyp-25-26.hf.space \
-        --users=20 --spawn-rate=2 --run-time=60s --headless
-
-PASS CRITERIA:
-    - /predict endpoint: avg < 8 000ms, P95 < 15 000ms, failure rate < 5%
-      NOTE: First request after cold start may take 30–60s on HuggingFace
-            free tier. Warm subsequent requests should be < 5s.
 """
 
 from locust import HttpUser, task, between, events
@@ -73,7 +61,7 @@ class MLServiceUser(HttpUser):
             json=payload,
             catch_response=True,
             name="POST /predict (ML Service)",
-            timeout=120,   # HuggingFace cold start can be slow
+            timeout=120,   
         ) as response:
             elapsed = (time.time() - start) * 1000
 
