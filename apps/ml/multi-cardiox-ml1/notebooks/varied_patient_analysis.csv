@@ -1,0 +1,16 @@
+Patient Index,Actual Status,Predicted Status,Match Result,Confidence
+2037,Hypertension,"Hypertension, Hyperlipidemia",Over-Predicted,Hypertension: 58.7% | Diabetes: 11.1% | CAD: 23.0% | Heart_Failure: 21.2% | CKD: 6.7% | Hyperlipidemia: 35.0%
+2727,None (Healthy),None,Perfect Match,Hypertension: 7.3% | Diabetes: 4.4% | CAD: 1.9% | Heart_Failure: 1.5% | CKD: 1.0% | Hyperlipidemia: 3.9%
+9825,None (Healthy),"Hypertension, Hyperlipidemia",Incorrect,Hypertension: 52.4% | Diabetes: 8.2% | CAD: 28.7% | Heart_Failure: 10.1% | CKD: 2.6% | Hyperlipidemia: 41.1%
+19973,"Hypertension, Diabetes, CKD","Hypertension, Diabetes, CAD, Heart_Failure, CKD, Hyperlipidemia",Over-Predicted,Hypertension: 90.1% | Diabetes: 91.6% | CAD: 40.5% | Heart_Failure: 46.8% | CKD: 50.5% | Hyperlipidemia: 67.1%
+29520,"Hypertension, Diabetes, Hyperlipidemia",None,Incorrect,Hypertension: 35.1% | Diabetes: 19.4% | CAD: 13.0% | Heart_Failure: 4.0% | CKD: 3.7% | Hyperlipidemia: 18.2%
+30182,Diabetes,"Hypertension, Hyperlipidemia",Incorrect,Hypertension: 59.3% | Diabetes: 18.3% | CAD: 15.2% | Heart_Failure: 22.0% | CKD: 2.4% | Hyperlipidemia: 35.3%
+33804,"Hypertension, Diabetes, CAD, Heart_Failure, CKD, Hyperlipidemia","Hypertension, CAD, Heart_Failure, CKD, Hyperlipidemia",Under-Predicted,Hypertension: 93.2% | Diabetes: 16.0% | CAD: 42.8% | Heart_Failure: 74.8% | CKD: 87.6% | Hyperlipidemia: 45.3%
+61838,"Hypertension, Diabetes, CKD, Hyperlipidemia","Hypertension, Diabetes, CAD, Heart_Failure, CKD, Hyperlipidemia",Over-Predicted,Hypertension: 95.1% | Diabetes: 92.0% | CAD: 50.9% | Heart_Failure: 78.3% | CKD: 89.6% | Hyperlipidemia: 66.3%
+66933,None (Healthy),"Hypertension, Hyperlipidemia",Incorrect,Hypertension: 65.5% | Diabetes: 11.1% | CAD: 26.6% | Heart_Failure: 14.7% | CKD: 21.9% | Hyperlipidemia: 39.1%
+67672,Hypertension,"Hypertension, Hyperlipidemia",Over-Predicted,Hypertension: 58.5% | Diabetes: 20.0% | CAD: 10.4% | Heart_Failure: 6.9% | CKD: 2.7% | Hyperlipidemia: 31.1%
+83342,None (Healthy),None,Perfect Match,Hypertension: 8.0% | Diabetes: 5.0% | CAD: 1.8% | Heart_Failure: 1.5% | CKD: 1.0% | Hyperlipidemia: 4.2%
+89831,"Hypertension, Diabetes, Hyperlipidemia","Hypertension, Diabetes, CAD, CKD, Hyperlipidemia",Over-Predicted,Hypertension: 88.2% | Diabetes: 88.5% | CAD: 55.1% | Heart_Failure: 23.5% | CKD: 52.1% | Hyperlipidemia: 66.4%
+92868,Hypertension,"Hypertension, Hyperlipidemia",Over-Predicted,Hypertension: 55.2% | Diabetes: 7.7% | CAD: 15.7% | Heart_Failure: 9.8% | CKD: 2.4% | Hyperlipidemia: 39.2%
+94085,CAD,"Hypertension, CAD, CKD, Hyperlipidemia",Over-Predicted,Hypertension: 89.0% | Diabetes: 19.7% | CAD: 37.2% | Heart_Failure: 25.1% | CKD: 83.4% | Hyperlipidemia: 54.6%
+102203,None (Healthy),None,Perfect Match,Hypertension: 4.6% | Diabetes: 3.0% | CAD: 1.4% | Heart_Failure: 1.2% | CKD: 0.7% | Hyperlipidemia: 3.0%
