@@ -302,22 +302,27 @@ const DoctorPatientAnalysis = () => {
                 <h4 className="font-bold mb-3 flex items-center gap-2">
                   <Info size={18} className="text-blue-500" /> Interpretability
                 </h4>
-                <div className="text-sm leading-relaxed opacity-80">
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="w-3 h-3 bg-red-500 rounded-sm"></div>
-                    <span>
-                      <span className="font-bold text-red-500">Red Bars</span>:
-                      Factors increasing risk.
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-green-500 rounded-sm"></div>
-                    <span>
-                      <span className="font-bold text-green-500">
-                        Green Bars
+                <div className="text-sm leading-relaxed opacity-80 space-y-3">
+                  <p className="text-xs text-gray-500 font-medium mb-2 border-b pb-2">
+                    The horizontal length of each bar represents the absolute magnitude of that biomarker's influence on the AI's final decision.
+                  </p>
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2">
+                      <div className="w-3 h-3 bg-red-500 rounded-sm mt-1 shrink-0"></div>
+                      <span className="leading-tight">
+                        <span className="font-bold text-red-500 block">Red Variables (Elevating Risk)</span>
+                        Clinical values pushing the patient's risk profile higher than the population baseline.
                       </span>
-                      : Factors decreasing risk.
-                    </span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <div className="w-3 h-3 bg-green-500 rounded-sm mt-1 shrink-0"></div>
+                      <span className="leading-tight">
+                        <span className="font-bold text-green-500 block">
+                          Green Variables (Protective)
+                        </span>
+                        Normal or well-managed clinical values acting to keep the patient's overall risk score low.
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>

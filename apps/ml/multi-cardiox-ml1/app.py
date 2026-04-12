@@ -10,7 +10,6 @@ import shap
 import __main__
 from explainers import TabularSHAPExplainer
 
-# Import custom ensemble and component classes from the shared utilities module.
 try:
     import ml_utils
     sys.modules['ml_utils'] = ml_utils
@@ -21,7 +20,6 @@ except ImportError:
 app = Flask(__name__)
 CORS(app)
 
-# Injecting classes into __main__ to support legacy pickle loading if necessary.
 __main__.MultiLabelNN = MultiLabelNN
 __main__.HeartEnsemble = HeartEnsemble
 setattr(__main__, "MultiLabelNN", MultiLabelNN)
@@ -30,7 +28,7 @@ setattr(__main__, "HeartEnsemble", HeartEnsemble)
 # Core clinical target labels
 DISEASE_LABELS = ['Hypertension', 'Diabetes', 'CAD', 'Heart_Failure', 'CKD', 'Hyperlipidemia']
 
-# Finalized 16-feature list (aligned with notebook training)
+# Finalized 16-feature list
 MODEL_FEATURES = [
     'gender', 'anchor_age', 'HbA1c', 'Total_Cholesterol', 'Creatinine', 
     'Glucose', 'Potassium', 'Sodium', 'BUN', 'Heart_Rate', 
@@ -117,7 +115,6 @@ def map_frontend_to_model(data):
         'Glucose': glucose
     })
 
-    # Mean Arterial Pressure (MAP) calculation
     features['Mean_BP'] = diastolic + (systolic - diastolic) / 3.0
 
     # Overriding with secondary clinical labs if provided.
@@ -130,7 +127,6 @@ def map_frontend_to_model(data):
                 pass 
 
     # Clinical Feature Engineering
-    # We only recalculate if the user actually provided BOTH inputs
     if data.get('BUN') is not None and data.get('Creatinine') is not None:
         features['BUN_Creatinine_Ratio'] = features['BUN'] / (features['Creatinine'] + 0.1)
     
@@ -264,7 +260,6 @@ def shap_html_report():
         except Exception as e:
             print(f"DEBUG: shap.getjs() failed: {str(e)}")
             
-        # Fallback: Try reading bundle.js directly
         if not shap_js or len(shap_js) < 1000:
             try:
                 import os
@@ -277,8 +272,6 @@ def shap_html_report():
             except Exception as e:
                 print(f"DEBUG: Failed to read bundle.js fallback: {str(e)}")
 
-        # CRITICAL: Strip <script> tags if present! shap.getjs() often includes them.
-        # This prevents SyntaxError: Unexpected token '<' during variable injection.
         shap_js = shap_js.strip()
         if shap_js.startswith("<script"):
             shap_js = shap_js.split(">", 1)[1]
@@ -291,7 +284,6 @@ def shap_html_report():
         if not shap_js:
             print("WARNING: SHAP JS is empty! Force plots will not render.")
 
-        # Construct HTML with Base64 injection for absolute robustness
         import base64
         encoded_js = base64.b64encode(shap_js.encode('utf-8')).decode('utf-8')
         
@@ -332,15 +324,21 @@ def shap_html_report():
 <body>
     <div id='header'>
         <h2 style='color: #005f87;'>Clinical SHAP Analytics Profile</h2>
-        <p style='color: #666;'>Interactive breakdown of biomarker contributions to AI predictions. 
-        <span style='color: #e53e3e;'>Red</span> increases risk, <span style='color: #3182ce;'>Blue</span> decreases it.</p>
+        <p style='color: #666; font-size: 14px; line-height: 1.5;'>
+            <strong>Clinical Guide to SHAP Force Plots:</strong><br/>
+            • <strong>Base value:</strong> The average risk score across the standard patient population.<br/>
+            • <strong>f(x):</strong> The final predicted risk score tailored for <em>this specific patient</em>.<br/>
+            • <span style='color: #e53e3e; font-weight: bold;'>Red arrows (pushing right):</span> Clinical values pushing the patient's risk higher than the baseline.<br/>
+            • <span style='color: #3182ce; font-weight: bold;'>Blue arrows (pushing left):</span> Normal or protective values keeping the patient's risk lower.<br/>
+            <em>* The physical width of each arrow indicates the absolute magnitude of that biomarker's impact.</em>
+        </p>
     </div>
 """
         html_content = html_template.replace("[ENCODED_JS]", encoded_js)
 
         for i, disease in enumerate(DISEASE_LABELS):
             print(f"DEBUG: Processing disease {i}: {disease}")
-            # Ensure we have the shap values for this class as a 1D array
+            # The shap values for this class as a 1D array
             if isinstance(shap_vals, list):
                 class_vals = shap_vals[i]
             else:

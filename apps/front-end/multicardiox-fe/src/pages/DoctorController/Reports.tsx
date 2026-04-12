@@ -217,6 +217,26 @@ const DoctorReports = () => {
                   <Activity className="text-[#00cba9]" /> Authentic SHAP Force
                   Plots
                 </h3>
+                <div className="bg-white border border-[#005f87]/20 p-5 rounded-2xl mb-6 text-[#005f87] shadow-sm">
+                  <h4 className="font-extrabold mb-3 flex items-center gap-2">
+                    <Activity size={18} className="text-red-500" /> How to Read Force Plots (Clinical Guide)
+                  </h4>
+                  <ul className="space-y-2 text-sm opacity-90 pl-2">
+                    <li className="flex items-start gap-2">
+                      <div className="w-3 h-3 bg-red-500 mt-1 shrink-0"></div>
+                      <span><strong className="text-red-600">Red Arrows (Pushing Right):</strong> Clinical features elevating the patient's risk above the average baseline.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <div className="w-3 h-3 bg-blue-500 mt-1 shrink-0"></div>
+                      <span><strong className="text-blue-600">Blue Arrows (Pushing Left):</strong> Normal or protective features lowering the risk.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <div className="w-3 h-3 bg-gray-400 rounded-full mt-1 shrink-0"></div>
+                      <span><strong>Arrow Width:</strong> The longer the arrow, the greater the absolute magnitude of its impact on the decision.</span>
+                    </li>
+                  </ul>
+                </div>
+
                 <p className="text-sm opacity-80 mb-6">
                   These highly interactive HTML plots are dynamically streamed
                   directly from the Python Machine Learning Jupyter Notebook

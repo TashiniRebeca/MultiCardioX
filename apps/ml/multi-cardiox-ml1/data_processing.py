@@ -1,7 +1,5 @@
 import pandas as pd
 import numpy as np
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
 import torch
 
 def get_target_itemids():
@@ -30,7 +28,7 @@ def get_target_itemids():
         50907, 50904, # Cholesterol (Total), HDL
         50905, 51000, # LDL (Calculated), Triglycerides
         
-        # Vitals (For Frontend Alignment)
+        # Vitals
         220045,       # Heart Rate
         220181, 220050, 220051 # BP (Mean, Sys, Dias)
     ]
@@ -65,7 +63,7 @@ def pivot_labs(extracted_labs_list):
         aggfunc='mean' # Average if multiple measurements exist
     ).reset_index()
     
-    # Fill missing columns for features we want but might be missing (like Heart Rate). This ensures the model structure is consistent even if data is missing
+    # Fill missing columns for features we want but might be missing (like Heart Rate).
     targets = get_target_itemids()
     for req_id in targets:
         if req_id not in final_labs_wide.columns:

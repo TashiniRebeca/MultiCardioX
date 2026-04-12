@@ -55,7 +55,7 @@ class HeartEnsemble:
         else:
             p2 = tb_raw
             
-        # 3. Custom MLP (Must use sigmoid for probability stacking)
+        # 3. Custom MLP (sigmoid for probability stacking)
         self.mlp.eval()
         with torch.no_grad():
             inputs = torch.tensor(X.astype('float32')).to(self.device)

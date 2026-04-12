@@ -60,7 +60,6 @@ class TabularSHAPExplainer(BaseExplainer):
         # 2. 3D array (shape: [samples, features, classes])
         
         probs = self.model.predict_proba(data)
-        # HeartEnsemble.predict_proba returns (n_samples, n_classes)
         predicted_class_idx = np.argmax(probs, axis=1)[0]
         
         if isinstance(shap_values, list):
